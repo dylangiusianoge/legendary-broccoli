@@ -2,7 +2,7 @@
  "name": "Le Rituel de Minuit",
  "short_name": "Rituel",
  "start_url": "./index.html",
- "display": "fullscreen",
+ "display": "standalone",
  "orientation": "any",
  "background_color": "#0b0706",
  "theme_color": "#0b0706",
@@ -10,12 +10,20 @@
   {
    "src": "icon-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "icon-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   }
+ ],
+ "id": "./index.html",
+ "scope": "./",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
  ]
 }
