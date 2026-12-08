@@ -463,21 +463,21 @@ const T0={
 const DOCS=[
  {id:'brief',t:'Le briefing (l\'histoire)',k:'brief'},{id:'journal',t:'Journal de Louis Fauvel',k:'d_journal'},
  {id:'pan1',t:'Sur la trappe',k:'d_pan1',big:1},{id:'pan2',t:'Près du cadenas',k:'d_pan2',big:1},
- {id:'pan3',t:'Sur la porte sans poignée',k:'d_pan3',big:1},{id:'grim',t:'Les quatre chiffres',k:'d_grim'},
- {id:'pan4',t:'Sur la porte de retour',k:'d_pan4',big:1},{id:'lettre',t:'Lettre d\'Angélique',k:'d_lettre',big:1},
+ {id:'pan3',t:'Sur la porte',k:'d_pan3',big:1},{id:'grim',t:'Le mot de papa',k:'d_grim'},
+ {id:'pan4',t:'Sur l\'autre porte',k:'d_pan4',big:1},{id:'lettre',t:'Lettre d\'Angélique',k:'d_lettre',big:1},
 ];
 const STAGES=[
- {id:'s1',t:'La trappe verrouillée',room:'SALLE 1',short:'Salle 1',sub:'Un cadenas, une chaîne, un câble. Trouvez comment ouvrir la trappe.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:['journal','pan1','pan2']},
- {id:'s2',t:'La porte de la salle 2',room:'SALLE 2',short:'Salle 2',sub:'Il faut une clé… et un outil pour remplacer la poignée.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:['pan3']},
- {id:'s3',t:'Les quatre chiffres',room:'SALLE 3',short:'Salle 3',sub:'Quatre chiffres sont cachés. Trouvez-les, puis ouvrez la porte.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:['grim','pan4'],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
- {id:'s4',t:'Libérer Angélique',room:'SALLE 2 · LA CLINCHE',short:'Libération',sub:'Restez appuyés sur la clinche du mur, tous ensemble.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:['lettre']},
+ {id:'s1',t:'Une trappe fermée',room:'SALLE 1',short:'Salle 1',sub:'Elle ne s\'ouvrira pas toute seule.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:['journal','pan1','pan2']},
+ {id:'s2',t:'Une porte fermée',room:'SALLE 2',short:'Salle 2',sub:'Il faut trouver comment l\'ouvrir.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:['pan3']},
+ {id:'s3',t:'Les secrets de papa',room:'SALLE 3',short:'Salle 3',sub:'Papa cache quelque chose ici.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:['grim','pan4'],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
+ {id:'s4',t:'Libérer Angélique',room:'SALLE 2 · LA CLINCHE',short:'Libération',sub:'Une dernière chose à faire, tous ensemble.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:['lettre']},
 ];
 const PUZ={
- p1:{lab:'La trappe (cadenas, chaîne, câble)',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
- p2:{lab:'La porte de la salle 2 (clé et outil)',ok:[],sfx:[]},
- p3:{lab:'Les quatre chiffres',ans:['7426'],ok:[],sfx:['15_grondement_du_passage']},
- p4:{lab:'Ouvrir la porte avec le tournevis',ok:[],sfx:['15_grondement_du_passage']},
- p5:{lab:'Tenir la clinche du mur (salle 2)',final:1},
+ p1:{lab:'Ouvrir la trappe',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
+ p2:{lab:'Franchir la porte',det:'Porte salle 2 : gant noir (clé) + tournevis',ok:[],sfx:[]},
+ p3:{lab:'Le secret de papa',det:'4 chiffres cachés (code 7426)',ans:['7426'],ok:[],sfx:['15_grondement_du_passage']},
+ p4:{lab:'La porte de retour',det:'Tournevis comme clinche → salle 1',ok:[],sfx:['15_grondement_du_passage']},
+ p5:{lab:'La dernière épreuve',det:'Tenir la clinche du mur (salle 2)',final:1},
 };
 const ORDER=['p1','p2','p3','p4','p5'];
 const TIMED=[900,600,300,60];
@@ -999,7 +999,7 @@ function renderMJ(){
   const st=STAGES[MJS.stage||0];$('mjStage').textContent=MJS.ended?(MJS.win?'Victoire !':'Défaite'):`Étape ${(MJS.stage||0)+1} / 4 · ${st.t}`;
   $('mjStats').textContent=`Indices : ${MJS.hintCount||0} · Mauvais mots : ${MJS.wrong||0}`;
   $('mjPz').innerHTML=ORDER.map(p=>{const s=MJS.solved&&MJS.solved[p];const isCur=STAGES[MJS.stage||0].p.includes(p)&&!s;const h=(MJS.hintLvl&&MJS.hintLvl[p])||0;
-    return `<div class="mjpz ${s?'done':isCur?'cur':''}"><div><div class="nm">${s?'✓':isCur?'▶':'·'} ${esc(PUZ[p].lab)}${PUZ[p].ans?` <span class="muted" style="font-family:var(--type);font-size:.75rem">(${esc(PUZ[p].ans[0])})</span>`:''}</div>
+    return `<div class="mjpz ${s?'done':isCur?'cur':''}"><div><div class="nm">${s?'✓':isCur?'▶':'·'} ${esc(PUZ[p].det||PUZ[p].lab)}${PUZ[p].ans?` <span class="muted" style="font-family:var(--type);font-size:.75rem">(${esc(PUZ[p].ans[0])})</span>`:''}</div>
     <div class="meta">${s?'réussi à '+hhmm(s):isCur?'en cours':'à venir'} · indices ${h}/3</div></div>
     <div class="row" style="flex-wrap:nowrap">${!s?`<button class="uv sm" data-c="hint" data-a="${p}" ${h>=3?'disabled':''}>+ indice</button><button class="ok sm" data-c="solve" data-a="${p}">✓</button>`:''}</div></div>`}).join('');
   $('mjLog').innerHTML=(MJS.log||[]).slice().reverse().map(l=>`<div><b>${hhmm(l.t)}</b>${esc(l.m)}</div>`).join('')||'<div class="muted">Rien pour l\'instant.</div>';
