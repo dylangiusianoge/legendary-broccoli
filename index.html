@@ -412,79 +412,81 @@ button.sm{min-height:40px}
 // CONTENU
 // =====================================================================
 const T0={
- brief_ext:"Bienvenue.\nVoici le jeu, en simple : vous êtes enfermés dans une vieille maison. Vous avez un temps limité, affiché sur la tablette, pour résoudre des énigmes et en sortir. Cherchez, fouillez, parlez-vous : tout se joue en équipe.\nSur la tablette, vous voyez le temps qui reste, vos étapes et vos documents. Quand vous trouvez un mot ou un code, donnez-le sur la tablette. Si vous êtes bloqués, demandez un indice.\nNe forcez rien, ne cassez rien.\nPrêts ? Entrez.",
- brief:"« Nous sommes le 31 décembre 1909. Augustin Fauvel vous a invités à fêter la nouvelle année dans sa maison. Il voulait vous montrer sa découverte : un grimoire qui décrit un rituel capable d'ouvrir un passage vers l'autre monde, à minuit pile. »",
- brief2:"« Fauvel n'a pas attendu minuit. Il a commencé le rituel seul, et personne ne l'a revu. Depuis, le passage est entrouvert, et quelque chose s'y glisse. Vous avez jusqu'à minuit pour trouver la formule et refermer le rituel. Après, il ne se refermera plus. Et vous resterez avec moi. »",
- intro:"« Encore des invités… Fauvel aussi était pressé. »",
- st_s1:"« Le grenier de Fauvel… La porte est fermée. Trouvez un autre chemin. »",
- st_s2:"« Séparez-vous. Que certains passent de l'autre côté… les autres, restez avec moi. »",
- st_s3:"« Vous voilà réunis… Quatre sceaux protègent la porte de l'autel. »",
- st_s4:"« Vous êtes devant l'autel… Rendez ce qui l'a ouvert, et lisez la formule, tous ensemble. »",
- ok_p1:"« Une trappe… Fauvel l'avait cachée. Ne passez pas tous : certains doivent rester. »",
- ok_p2:"« Le gant de Fauvel… Mais une clé ne suffira pas. »",
- ok_p3:"« Son outil… Faites-le passer de l'autre côté. »",
- ok_p4:"« Les sceaux sont justes. Mais la porte ne cède qu'à ceux qui ne lâchent pas : gardez la clinche appuyée en poussant. »",
- wrong:"« Ce mot ne m'appartient pas… »",
- notyet:"« Pas encore… »",
- t600:"« Vous sentez ce froid ? Fauvel l'a senti aussi… juste avant. »",
- t1800:"« Vous sentez ce froid ? Fauvel l'a senti aussi… juste avant. »",
- t900:"« Un quart d'heure… Le passage s'élargit. »",
- t300:"« Cinq minutes… Je vous vois. »",
- t60:"« Une minute. Une seule. »",
- nudge:"« Vous tournez en rond… Demandez-moi, si vous l'osez. »",
- win:"« Non… NON… Le passage… se referme… »",
- lose:"« Minuit… Trop tard. Vous restez avec moi. »",
- h_p1_0:"« Cette porte ne s'ouvrira pas d'ici… Ce qui est enfermé ne sort pas par là. »",
- h_p1_1:"« Regardez à côté de la porte… et lisez ce qui est écrit près du cadenas. Qu'est-ce qui pend, ici ? »",
- h_p1_2:"« Tirez la chaîne jusqu'au bout : la clé du cadenas y est attachée. Puis tirez sur le câble. Le mot vous attend derrière la trappe. »",
- h_p2_0:"« Fauvel a ôté quelque chose avant de toucher le grimoire… »",
- h_p2_1:"« Fouillez l'établi, parmi les outils rouillés. »",
- h_p2_2:"« La clé et le mot sont dans le gant noir. Criez le mot à ceux qui tiennent la tablette. »",
- h_p3_0:"« Ceux qui sont restés ont aussi un rôle… Il manque quelque chose à cette porte. »",
- h_p3_1:"« Relisez le journal : Fauvel dit où il a caché son outil. »",
- h_p3_2:"« Le tournevis est caché sous la poutre où la date est gravée. Le mot est dessus. Passez l'outil par la trappe. »",
- h_p4_0:"« Le grimoire vous dit où dorment les sceaux : le souffle, la lumière violette, l'ombre, les flammes. »",
- h_p4_1:"« Soufflez sur le miroir… Éclairez les murs de violet… Posez la lampe sur la marque au sol… Comptez… »",
- h_p4_2:"« Un lys : le miroir. Deux lys : l'encre violette. Trois lys : l'ombre. Quatre lys : le nombre de bougies. Donnez-moi les quatre chiffres. »",
- h_p5_0:"« Trois objets ont ouvert le passage… Les avez-vous encore ? »",
- h_p5_1:"« La chaîne, la main, l'outil… Regardez les dessins dans le cercle. »",
- h_p5_2:"« Posez la clé de la chaîne, le gant et le tournevis sur leurs symboles, puis lisez la formule tous ensemble, à voix haute. »",
- d_journal:"3 décembre 1909. Je l'ai enfin. Le grimoire du moine de Ravel, introuvable depuis deux siècles. Le vendeur tremblait en me le tendant.\n\n11 décembre. J'ai traduit le rituel. Il faut l'accomplir à minuit pile, la nuit où l'année bascule. Alors le passage s'ouvre.\n\n17 décembre. L'an dernier, ils étaient quatre à essayer avant moi. Il ne reste que leurs initiales, gravées sous la date.\n\n28 décembre. Je n'ai pas pu attendre. Cette nuit, j'ai détaché la chaîne, j'ai ôté mon gant pour toucher le grimoire, et j'ai arraché la poignée. Le passage s'est ouvert. Il chuchote.\n\n29 décembre. Je dois le refermer. Les trois objets qui l'ont ouvert doivent retourner à l'autel, et la formule doit être lue. Je l'ai cachée en trois morceaux.\n\n30 décembre. J'ai caché mon outil là où j'ai gravé la date. Et j'ai scellé la porte de l'autel avec quatre sceaux : il faut les lire dans l'ordre des lys.\n\n31 décembre 1909. Il est là. Il dit qu'il a de la place pour",
- d_pan1:"« Ce qui est enfermé ici\nne doit jamais sortir\npar là. »",
+ brief_ext:"Bienvenue.\nVoici le jeu, en simple : vous êtes enfermés dans un vieux cabanon hanté. Vous avez un temps limité, affiché sur la tablette, pour résoudre des énigmes et en sortir. Cherchez, fouillez, parlez-vous : tout se joue en équipe.\nSur la tablette, vous voyez le temps qui reste, vos étapes et vos documents. Quand vous trouvez un mot ou un code, donnez-le sur la tablette. Si vous êtes bloqués, demandez un indice.\nNe forcez rien, ne cassez rien.\nPrêts ? Entrez.",
+ brief:"« Je m'appelle Angélique. Mon père, Louis Fauvel, et moi sommes morts dans ce cabanon, il y a très longtemps. Nous n'avons jamais pu en sortir. Une seule nuit par an, le 31 décembre, vous pouvez nous entendre. »",
+ brief2:"« Louis Fauvel. Ma fille veut partir… moi, non. Je ne vous laisserai pas la libérer. »",
+ brief3:"« Aidez-moi à ouvrir les portes avant minuit. Après, nous resterons enfermés une année de plus. »",
+ intro:"« Vous êtes là… La trappe s'est refermée. C'est papa. Il ne veut pas que vous avanciez. »",
+ st_s1:"« Mon père a fermé la porte de l'autre côté… Il doit exister un autre chemin. »",
+ st_s2:"« Séparez-vous, si vous le pouvez. Il faut une clé… et un outil. »",
+ st_s3:"« Vous avancez… Papa devient fou de rage. Il reste un code à quatre chiffres. »",
+ st_s4:"« La dernière porte… Je sens papa trembler. Faites-le ensemble. »",
+ ok_p1:"« La trappe… Merci. Ne passez pas tous : certains doivent rester. »",
+ ok_p2:"« La clé… C'était dans le gant de mon père. Il l'a gardé jusqu'au bout. »",
+ ok_p3:"« L'outil de papa… Faites-le passer de l'autre côté. »",
+ ok_p4:"« Le code est juste… Gardez la clinche appuyée en poussant la porte. »",
+ wrong:"« Non. Ce n'est pas la bonne réponse… Ha ha ha… »",
+ notyet:"« Pas encore… Vous êtes bien trop pressés. »",
+ t600:"« Il fait froid, n'est-ce pas ? C'est moi. »",
+ t1800:"« Il fait froid, n'est-ce pas ? C'est moi. »",
+ t900:"« Un quart d'heure, avant que l'année recommence… sans elle. »",
+ t300:"« Cinq minutes. Je vous vois. »",
+ t60:"« Une minute. Elle restera avec moi. »",
+ nudge:"« Vous cherchez toujours ? Demandez-moi un indice… Papa ne m'entend pas quand je murmure. »",
+ win:"« Merci… Je sens la lumière. Je pars enfin. »",
+ win2:"« Non… Angélique… Ne me laisse pas… »",
+ lose:"« Minuit. Trop tard. Elle reste avec moi… pour toujours. »",
+ h_p1_0:"« Papa a tout fermé… Cette porte ne s'ouvrira pas d'ici. »",
+ h_p1_1:"« Regardez près du cadenas… Quelque chose pend. »",
+ h_p1_2:"« Tirez la chaîne : la clé du cadenas est au bout. Puis tirez sur le câble pour ouvrir la trappe. »",
+ h_p2_0:"« Papa gardait toujours quelque chose sur lui… Un gant noir. »",
+ h_p2_1:"« Cherchez un gant noir, de l'autre côté. »",
+ h_p2_2:"« La clé de la porte est dans le gant noir. »",
+ h_p3_0:"« Cette porte n'a pas de poignée… Il faut un outil. »",
+ h_p3_1:"« Cherchez sous la table. »",
+ h_p3_2:"« Le tournevis est caché sous la table. Il remplace la poignée. Passez-le de l'autre côté. »",
+ h_p4_0:"« Papa a caché quatre chiffres dans la pièce… Cherchez des chiffres. »",
+ h_p4_1:"« Quatre chiffres, à quatre endroits différents. Regardez partout. »",
+ h_p4_2:"« Quand vous avez les quatre chiffres, donnez-les-moi dans le bon ordre. »",
+ h_p5_0:"« Il reste la dernière porte. Elle est verrouillée par la clinche… »",
+ h_p5_1:"« Regardez la clinche. Elle ne cède que si on la maintient. »",
+ h_p5_2:"« Restez appuyés sur la clinche en même temps que vous ouvrez la porte. »",
+ d_journal:"31 décembre. La neige bloque tout. Angélique est de plus en plus faible. Le médecin ne peut plus venir.\n\nNuit. Elle ne respire plus. Je ne peux pas la laisser partir. J'ai fermé la porte à clé et j'ai glissé la clé dans mon gant.\n\nJe n'ouvrirai plus. Plus jamais.\n\n— Louis Fauvel",
+ d_pan1:"« Papa a tout fermé.\nPersonne ne sort. »",
  d_pan2:"« La clé pend\nau bout de ce qui retient. »",
  d_f1:"I / III\n« Par la chaîne qui retient, »",
  d_pan3:"« J'ai arraché la poignée\npour que rien ne sorte.\nSans mon outil,\ncette porte n'est qu'un mur. »",
  d_f2:"II / III\n« par la main qui a touché,\npar l'outil qui a ouvert, »",
- d_grim:"DES QUATRE SCEAUX\n\nQuatre sceaux gardent la porte de l'autel.\nChacun porte un nombre, et des lys.\nLisez-les dans l'ordre des lys :\ndu plus seul au plus nombreux.\n\n⚜⚜⚜⚜ « Combien de bougies veillent sur moi ? »\n\nLe souffle, la lumière violette, l'ombre et les flammes :\nvoilà où dorment mes sceaux.",
- d_f3:"III / III\n« je referme ce qui fut ouvert.\nQue minuit passe… et nous laisse. »",
- d_pan4:"« Le sceau ne tient\nque si vous ne le lâchez pas.\nFranchissez le seuil\nsans relâcher. »",
- d_form:"« Par la chaîne qui retient,\npar la main qui a touché,\npar l'outil qui a ouvert,\nje referme ce qui fut ouvert.\nQue minuit passe… et nous laisse. »",
+ d_grim:"LES QUATRE CHIFFRES\n\nPapa les a cachés en quatre endroits.\nUn seul chiffre à chaque endroit.\nTrouvez-les tous, puis donnez-les-moi.",
+ d_f3:"III / III\n« je referme ce qui fut ouvert.\nQue minuit passe… et libère-nous. »",
+ d_pan4:"« Appuie et ne lâche pas\nen franchissant le seuil. »",
+ d_form:"« Par la chaîne qui retient,\npar la main qui a touché,\npar l'outil qui a ouvert,\nje referme ce qui fut ouvert.\nQue minuit passe… et libère-nous. »",
 };
 const DOCS=[
- {id:'brief',t:'Le briefing (l\'histoire)',k:'brief'},{id:'journal',t:'Journal de Fauvel',k:'d_journal'},
+ {id:'brief',t:'Le briefing (l\'histoire)',k:'brief'},{id:'journal',t:'Journal de Louis Fauvel',k:'d_journal'},
  {id:'pan1',t:'Sur la porte du grenier',k:'d_pan1',big:1},{id:'pan2',t:'Près du cadenas',k:'d_pan2',big:1},
  {id:'f1',t:'Formule · morceau I',k:'d_f1',big:1},{id:'pan3',t:'Sur la porte sans poignée',k:'d_pan3',big:1},
- {id:'f2',t:'Formule · morceau II',k:'d_f2',big:1},{id:'grim',t:'Grimoire : les sceaux',k:'d_grim'},
+ {id:'f2',t:'Formule · morceau II',k:'d_f2',big:1},{id:'grim',t:'Les quatre chiffres',k:'d_grim'},
  {id:'f3',t:'Formule · morceau III',k:'d_f3',big:1},{id:'pan4',t:'Sur la porte de l\'autel',k:'d_pan4',big:1},
  {id:'form',t:'La formule complète',k:'d_form',big:1},
 ];
 const STAGES=[
  {id:'s1',t:'Sortir du grenier',room:'SALLE 1 · LE GRENIER',short:'Le grenier',sub:'La porte est fermée de l\'autre côté. Il faut un autre chemin.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:['journal','pan1','pan2']},
  {id:'s2',t:'Ouvrir la porte du cabinet',room:'SÉPAREZ-VOUS',short:'Séparés',sub:'Les uns de l\'autre côté, les autres dans le grenier. Il faudra une clé… et un outil.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2','p3'],docs:['pan3']},
- {id:'s3',t:'Ouvrir la porte de l\'autel',room:'SALLE 2 · LE CABINET',short:'Les sceaux',sub:'Quatre sceaux, quatre chiffres. Les lys donnent l\'ordre.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p4'],docs:['grim','pan4'],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
- {id:'s4',t:'Refermer le rituel',room:'SALLE 3 · L\'AUTEL',short:'L\'autel',sub:'Rendez à l\'autel ce qui l\'a ouvert, puis lisez la formule tous ensemble.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:['form']},
+ {id:'s3',t:'Ouvrir la porte de l\'autel',room:'SALLE 2 · LE CABINET',short:'Les sceaux',sub:'Quatre chiffres cachés dans la pièce. Il faut tous les trouver.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p4'],docs:['grim','pan4'],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
+ {id:'s4',t:'Libérer Angélique',room:'SALLE 3 · LA DERNIÈRE PORTE',short:'Libération',sub:'Restez appuyés sur la clinche en ouvrant la porte, tous ensemble.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:['form']},
 ];
 const PUZ={
  p1:{lab:'Le passage du grenier',ans:['CORBEAU'],ok:['f1'],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
  p2:{lab:'La clé (de l\'autre côté)',ans:['CENDRE'],ok:['f2'],sfx:[]},
- p3:{lab:'L\'outil de Fauvel (dans le grenier)',ans:['LIERRE'],ok:[],sfx:['10_pas_lourds_au_plafond']},
- p4:{lab:'Les quatre sceaux',ans:['7426'],ok:['f3'],sfx:['15_grondement_du_passage']},
- p5:{lab:'Le rituel',final:1},
+ p3:{lab:'L\'outil (dans le grenier)',ans:['LIERRE'],ok:[],sfx:['10_pas_lourds_au_plafond']},
+ p4:{lab:'Le code à quatre chiffres',ans:['7426'],ok:['f3'],sfx:['15_grondement_du_passage']},
+ p5:{lab:'La dernière porte',final:1},
 };
 const ORDER=['p1','p2','p3','p4','p5'];
 const TIMED=[900,600,300,60];
 const SNDS=['01_ambiance_rituel_boucle_6min','02_trappe_qui_claque','03_chuchotements','04_battement_coeur_qui_accelere','05_gong_de_minuit','06_rituel_final_montee_et_impact','07_defaite_trop_tard','08_horloge_qui_sarrete','09_porte_qui_grince','10_pas_lourds_au_plafond','11_chaine_qui_traine','12_coups_frappes','13_respiration_lourde','14_douze_coups_de_minuit','15_grondement_du_passage','16_vent_hurlant_boucle_3min','17_sursaut_jumpscare','18_gouttes_eau_boucle_2min','19_tic_tac_horloge_boucle_2min','20_ambiance_autel_tension_boucle_4min'];
-const ESSENTIAL=[['brief_ext','Briefing EXTÉRIEUR (simple, avant d\'entrer)'],['brief','Briefing INTÉRIEUR 1/2 (histoire · petite fille)'],['brief2','Briefing INTÉRIEUR 2/2 (menace · démon)'],['intro','La trappe se referme'],['st_s1','Étape 1 : le grenier'],['ok_p1','Mot CORBEAU trouvé'],['st_s2','Étape 2 : séparez-vous'],['ok_p2','Mot CENDRE trouvé'],['ok_p3','Mot LIERRE trouvé'],['st_s3','Étape 3 : les sceaux'],['ok_p4','Code 7426 trouvé (+ consigne clinche)'],['st_s4','Étape 4 : l\'autel'],['wrong','Mauvais mot'],['t600','Il reste 10 min'],['t300','Il reste 5 min'],['t60','Il reste 1 min'],['nudge','Relance (bloqués)'],['win','Victoire'],['lose','Défaite']];
+const ESSENTIAL=[['brief_ext','Briefing EXTÉRIEUR (simple, avant d\'entrer)'],['brief','Briefing INTÉRIEUR 1/3 (Angélique)'],['brief2','Briefing INTÉRIEUR 2/3 (Louis · démon)'],['brief3','Briefing INTÉRIEUR 3/3 (Angélique)'],['intro','La trappe se referme'],['st_s1','Étape 1 : le grenier'],['ok_p1','Mot CORBEAU trouvé'],['st_s2','Étape 2 : séparez-vous'],['ok_p2','Mot CENDRE trouvé'],['ok_p3','Mot LIERRE trouvé'],['st_s3','Étape 3 : les sceaux'],['ok_p4','Code 7426 trouvé (+ consigne clinche)'],['st_s4','Étape 4 : l\'autel'],['wrong','Mauvais mot'],['t600','Il reste 10 min'],['t300','Il reste 5 min'],['t60','Il reste 1 min'],['nudge','Relance (bloqués)'],['win2','Victoire · Louis (démon)'],['win','Victoire · Angélique (merci)'],['lose','Défaite']];
 
 // =====================================================================
 // ÉTAT LOCAL
@@ -638,7 +640,7 @@ const PRESETS={
  naturel:{n:'🎙 Naturel (léger écho)'},
 };
 if(!S.fx)S.fx={};
-const DEMON_KEYS=new Set(['brief2','wrong','t600','t300','t60','t900','t1800','win','lose','nudge']);
+const DEMON_KEYS=new Set(['brief2','win2','wrong','notyet','t600','t300','t60','t900','t1800','lose']);
 function autoVoice(k){if(/^d_/.test(k)||k==='brief_ext')return 'naturel';return DEMON_KEYS.has(k)?'demon':'fillette'}
 function fxOf(k){const f=S.fx[k];let p=f&&PRESETS[f.p]?f.p:(S.defP&&PRESETS[S.defP]?S.defP:'auto');const a=f&&PRESETS[f.p]?f.a:(S.defA==null?.5:S.defA);if(p==='auto')p=autoVoice(k);return{p,a}}
 const PROC={};
@@ -713,7 +715,7 @@ function fmt(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.fl
 function tick(){
   if(ROLE!=='player'||!S.started||S.ended)return;const r=remOf(S);
   $('clock').textContent=fmt(r);$('clock').classList.toggle('low',r<=300);
-  if(!S.said.trap&&now()-S.startAt>=S.trap*1000){S.said.trap=1;save();sfx('02_trappe_qui_claque');logE('La trappe se referme');setTimeout(()=>{say('intro');say('brief');say('brief2');announceStage()},1300)}
+  if(!S.said.trap&&now()-S.startAt>=S.trap*1000){S.said.trap=1;save();sfx('02_trappe_qui_claque');logE('La trappe se referme');setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1300)}
   if(S.taunts)TIMED.forEach(k=>{if(r<=k&&r>k-6&&!S.said['t'+k]){S.said['t'+k]=1;save();say('t'+k)}});
   if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere')}
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
@@ -797,9 +799,9 @@ function undo(){const p=S.hist.pop();if(!p)return;delete S.solved[p];const si=ST
 // carnet
 function openDocs(){$('dgrid').innerHTML=DOCS.map(d=>S.docs.includes(d.id)?`<div class="dcard" data-d="${d.id}"><div class="dt">${esc(d.t)}</div>${S.seen.includes(d.id)?'':'<span class="dn">NOUVEAU</span>'}</div>`:`<div class="dcard lock"><div class="dt">🔒 ???</div></div>`).join('');$('mDocs').classList.add('on')}
 let curDoc=null;
-function openDoc(id){const d=DOCS.find(x=>x.id===id);if(!d)return;curDoc=d;if(!S.seen.includes(id)){S.seen.push(id);save();updDocsBadge()}$('docTitle').textContent=d.t;$('docBody').textContent=d.id==='brief'?TX('brief')+'\n\n'+TX('brief2'):TX(d.k);$('docBody').className='paper'+(d.big?' big':'');$('mDocs').classList.remove('on');$('mDoc').classList.add('on')}
+function openDoc(id){const d=DOCS.find(x=>x.id===id);if(!d)return;curDoc=d;if(!S.seen.includes(id)){S.seen.push(id);save();updDocsBadge()}$('docTitle').textContent=d.t;$('docBody').textContent=d.id==='brief'?TX('brief')+'\n\n'+TX('brief2')+'\n\n'+TX('brief3'):TX(d.k);$('docBody').className='paper'+(d.big?' big':'');$('mDocs').classList.remove('on');$('mDoc').classList.add('on')}
 $('dgrid').addEventListener('click',e=>{const c=e.target.closest('.dcard[data-d]');if(c)openDoc(c.dataset.d)});
-$('docRead').onclick=()=>{if(!curDoc)return;if(curDoc.id==='brief'){sayNow('brief');say('brief2')}else sayNow(curDoc.k)};$('docBack').onclick=()=>$('mDoc').classList.remove('on');
+$('docRead').onclick=()=>{if(!curDoc)return;if(curDoc.id==='brief'){sayNow('brief');say('brief2');say('brief3')}else sayNow(curDoc.k)};$('docBack').onclick=()=>$('mDoc').classList.remove('on');
 
 // rituel (secours / mode automatique)
 let objsOn=[0,0,0],holdStart=0,holdRaf=null;
@@ -961,7 +963,7 @@ function finish(win,afterRise){
   logE(win?'VICTOIRE':'DÉFAITE');
   if(win){$('endKick').textContent='LE PASSAGE EST REFERMÉ';$('endTitle').textContent='Vous êtes libres !';
     $('endText').innerHTML='Le rituel est refermé. Fauvel ne reviendra pas… mais vous, vous pouvez partir.<br><br><b>La trappe s\'ouvre. Descendez… et bonne année !</b>';
-    sayNow('win',{silentText:true});setTimeout(()=>{show('end');sfx('05_gong_de_minuit');$('blackout').classList.remove('on');confetti()},3500)}
+    sayNow('win2',{silentText:true});say('win',{silentText:true});setTimeout(()=>{show('end');sfx('05_gong_de_minuit');$('blackout').classList.remove('on');confetti()},3500)}
   else{$('endKick').textContent='MINUIT';$('endTitle').textContent='Le passage vous a pris';$('endText').textContent=TX('lose');
     sfx('07_defaite_trop_tard');setTimeout(()=>{show('end');$('blackout').classList.remove('on');sayNow('lose',{silentText:true})},3500)}
   $('endStats').textContent=`Temps de jeu : ${fmt(used)} · Indices : ${S.hintCount} · Mauvais mots : ${S.wrong}`;pushState();
