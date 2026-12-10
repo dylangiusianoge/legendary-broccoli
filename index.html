@@ -449,7 +449,7 @@ const T0={
  win:"« Merci… Je sens la lumière. Je pars enfin. »",
  win2:"« Non… Angélique… Ne me laisse pas… »",
  lose:"« Minuit. Trop tard. Elle reste avec moi… pour toujours. »",
- h_p1_0:"« Papa a tout fermé… La trappe est verrouillée par un cadenas. »",
+ h_p1_0:"« Papa a tout fermé… La trappe est verrouillée par un cadenas. Cherchez la clé… »",
  h_p1_1:"« Regardez la chaîne : la clé est tout au bout. »",
  h_p1_2:"« Ouvrez le cadenas avec la clé, puis tirez sur le câble : la trappe s'ouvrira. »",
  h_p2_0:"« Papa gardait toujours quelque chose sur lui… un gant noir. »",
@@ -523,7 +523,7 @@ async function initPeerTablet(){
   try{await loadPeerJS()}catch(e){$('netStat').textContent='⚪ Pas d\'internet : la tablette marche seule (pas de suivi à distance).';return}
   const code=roomCode();
   const mk=()=>{PEER=new Peer(PID(code));
-    PEER.on('open',()=>{$('netStat').textContent='';$('codeNum').textContent=code;$('codeBig').style.display='block';$('codeLink').textContent=CONNS.length?'🟢 '+CONNS.length+' téléphone(s) relié(s)':'(facultatif : le jeu marche sans)'});
+    PEER.on('open',()=>{$('netStat').textContent='';$('codeNum').textContent=code;$('codeBig').style.display='block';$('codeLink').textContent=CONNS.length?'🟢 '+CONNS.length+' téléphone(s) relié(s)':''});
     PEER.on('connection',conn=>{conn.on('open',()=>{CONNS.push(conn);conn.send({t:'state',s:stateObj()});toast('🔗 Téléphone du maître du jeu relié');$('codeLink').textContent='🟢 '+CONNS.length+' téléphone(s) relié(s)'});
       conn.on('data',d=>onPeerData(d,conn));conn.on('close',()=>{CONNS=CONNS.filter(x=>x!==conn)});conn.on('error',()=>{})});
     PEER.on('disconnected',()=>setTimeout(()=>{try{PEER.reconnect()}catch(e){}},3000));
@@ -602,9 +602,12 @@ async function bufOf(k){let c=CLIPS[k];if(!c&&k&&!k.startsWith('snd:')&&!NOFILE[
 function sndURL(n){return CLIPS['snd:'+n]?URL.createObjectURL(CLIPS['snd:'+n].blob):'sons/'+n+'.mp3'}
 const SB={};
 async function sndBuf(n){if(SB[n]!==undefined)return SB[n];let b=null;try{if(CLIPS['snd:'+n])b=await bufOf('snd:'+n);else{const r=await fetch('sons/'+n+'.mp3');if(r.ok)b=await ac().decodeAudioData(await r.arrayBuffer())}}catch(e){b=null}SB[n]=b;return b}
+const SFX_FX={'12_coups_frappes':{lp:1100},'11_chaine_qui_traine':{lp:3000,max:4.1}};
+function shapeStart(n,s,c,dest,when){const f=SFX_FX[n];let o=s;if(f&&f.lp){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=f.lp;lp.Q.value=.5;s.connect(lp);o=lp}
+  if(f&&f.max){const g=c.createGain();g.gain.setValueAtTime(1,when);g.gain.setValueAtTime(1,when+Math.max(.1,f.max-1));g.gain.linearRampToValueAtTime(0,when+f.max);o.connect(g);g.connect(dest);s.start(when);s.stop(when+f.max+.05)}else{o.connect(dest);s.start(when)}}
 async function sfx(n,delay=0){
   if(/boucle/.test(n)){playLoopOnce(n);return}
-  const b=await sndBuf(n);if(!b){fallbackSfx(n);return}const c=ac(),s=c.createBufferSource();s.buffer=b;s.connect(fxBus);s.start(c.currentTime+delay)}
+  const b=await sndBuf(n);if(!b){fallbackSfx(n);return}const c=ac(),s=c.createBufferSource();s.buffer=b;shapeStart(n,s,c,fxBus,c.currentTime+delay)}
 // ambiances : éléments <audio> en boucle (légers en mémoire)
 let ambEls=[],curAmb='';
 function setAmb(list){const key=list.join('|');if(key===curAmb&&ambEls.length)return;curAmb=key;fadeOutAmb(true);if(!S.ambOn){stopBass();return}const c=ac();
@@ -613,9 +616,9 @@ function setAmb(list){const key=list.join('|');if(key===curAmb&&ambEls.length)re
 function fadeOutAmb(keep){if(!keep)stopBass();clearInterval(ambDrift);const c=AC;ambEls.forEach(x=>{try{if(x.g&&c)x.g.gain.setTargetAtTime(0,c.currentTime,.6)}catch(e){}setTimeout(()=>{try{x.a.pause();x.a.src=''}catch(e){}if(x.stop)x.stop()},2500)});ambEls=[]}
 function playLoopOnce(n){const a=new Audio(sndURL(n));a.volume=Math.min(1,S.fxVol);a.play().catch(()=>{});setTimeout(()=>a.pause(),30000)}
 function synthDrone(){const c=ac(),g=c.createGain();g.gain.value=0;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const os=[55,55.6,82.4].map((fq,i)=>{const o=c.createOscillator();o.type=i<2?'sawtooth':'sine';o.frequency.value=fq;o.connect(f);o.start();return o});f.connect(g);g.connect(ambBus);g.gain.setTargetAtTime(.12,c.currentTime,1.5);ambEls.push({a:{pause(){},set src(v){}},g,stop:()=>os.forEach(o=>o.stop())})}
-let duckF=1,ambDrift=0;
+let duckF=1,blankF=1,ambDrift=0;
 function ambLevel(){const r=(typeof ROLE!=='undefined'&&ROLE==='player'&&S.started&&!S.ended)?remOf(S):9999;return S.ambVol*(r<=300?1.25:1)}
-function applyAmb(){if(!ambBus||!AC)return;ambBus.gain.setTargetAtTime(ambLevel()*duckF,AC.currentTime,.3)}
+function applyAmb(){if(!ambBus||!AC)return;ambBus.gain.setTargetAtTime(ambLevel()*duckF*blankF,AC.currentTime,blankF?.3:.25)}
 let BASS=null;
 function noiseBuf(c){if(noiseBuf.b)return noiseBuf.b;const n=c.sampleRate*3,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return noiseBuf.b=b}
 function bassLevel(){return .55*(S.bass==null?.6:S.bass)}
@@ -631,6 +634,36 @@ function ensureBass(root){
   const timer=setInterval(()=>{const t=c.currentTime;lfo.frequency.setTargetAtTime(.04+Math.random()*.2,t,3);lp.frequency.setTargetAtTime(60+Math.random()*130,t,3);rg.gain.setTargetAtTime(.12+Math.random()*.6,t,3);oscs.forEach(o=>o.detune.setTargetAtTime((Math.random()-.5)*40,t,4))},6000);
   out.gain.setTargetAtTime(bassLevel(),c.currentTime,2.5);BASS={out,oscs,lfo,ns,timer}}
 function stopBass(){if(!BASS||!AC)return;const b=BASS;BASS=null;clearInterval(b.timer);try{b.out.gain.setTargetAtTime(0,AC.currentTime,.4)}catch(e){}setTimeout(()=>{try{b.oscs.forEach(o=>o.stop());b.lfo.stop();b.ns.stop()}catch(e){}},2500)}
+function boomEvent(){const c=ac(),t=c.currentTime;
+  const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(26,t+1.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.85,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+2.7);
+  const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(80,t+1.4);const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.9,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(f);f.connect(ng);ng.connect(fxBus);s.start(t);s.stop(t+1.9);
+  logE('BOOM')}
+function bipEvent(k){const c=ac(),t=c.currentTime;k=k==null?Math.floor(Math.random()*2):k;
+  let dest=fxBus;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;pn.connect(fxBus);dest=pn}
+  const o=c.createOscillator(),g=c.createGain();
+  if(k===0){o.type='sine';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(650,t+.32);const m=c.createOscillator(),mg=c.createGain();m.frequency.value=190;mg.gain.value=420;m.connect(mg);mg.connect(o.frequency);m.start(t);m.stop(t+.5);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.42)}
+  else{o.type='sine';o.frequency.setValueAtTime(1400,t);o.frequency.linearRampToValueAtTime(2700,t+.9);const l=c.createOscillator(),lg=c.createGain();l.frequency.value=7;lg.gain.value=45;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+1.1);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.3);g.gain.linearRampToValueAtTime(.0001,t+1)}
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+1.1)}
+function blankEvent(ms){
+  if(RND.blank)return;RND.blank=true;ac();blankF=0;applyAmb();logE('Blanc : silence total');
+  const d=ms||(4000+Math.random()*5000);
+  setTimeout(()=>{if(Math.random()<.6)boomEvent();else{bipEvent(0);setTimeout(()=>bipEvent(1),900)}
+    setTimeout(()=>{blankF=1;applyAmb();RND.blank=false},700)},d)}
+function blankTick(r){
+  if(S.rnd===false||!S.said.trap||r<60)return;
+  if(!RND.blankNext){RND.blankNext=now()+(5+Math.random()*5)*60000;return}
+  if(now()<RND.blankNext)return;
+  if(busy||RND.blank){RND.blankNext=now()+8000;return}
+  blankEvent();RND.blankNext=now()+(5+Math.random()*5)*60000+10000;
+}
+function spikeTick(r){
+  if(RND.blank)return;
+  if(S.rnd===false||!S.said.trap||r<25)return;
+  if(!RND.boomNext){RND.boomNext=now()+120000+Math.random()*80000;RND.bipNext=now()+60000+Math.random()*60000;RND.nBoom=0;return}
+  if(busy)return;
+  if(now()>=RND.boomNext){if(RND.nBoom<5){boomEvent();RND.nBoom++}RND.boomNext=now()+(180+Math.random()*240)*1000*(r<480?.7:1)}
+  else if(now()>=RND.bipNext){const k=Math.floor(Math.random()*2);bipEvent(k);if(Math.random()<.4)setTimeout(()=>bipEvent(1-k),1000+Math.random()*600);RND.bipNext=now()+(70+Math.random()*90)*1000}
+}
 function bassEvent(kk){const c=ac(),t=c.currentTime,k=kk==null?Math.floor(Math.random()*3):kk,v=(.3+Math.random()*.3)*Math.max(.4,S.bass==null?.6:S.bass)*1.5;
   if(k===0){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(30,t+1.8);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(g);g.connect(ambBus);o.start(t);o.stop(t+2.4)}
   else if(k===1){const s=c.createBufferSource();s.buffer=noiseBuf(c);s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(60,t);f.frequency.linearRampToValueAtTime(170,t+2.5);f.frequency.linearRampToValueAtTime(50,t+5);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*1.8,t+2.5);g.gain.linearRampToValueAtTime(.0001,t+5.2);s.connect(f);f.connect(g);g.connect(ambBus);s.start(t);s.stop(t+5.4)}
@@ -734,8 +767,9 @@ function fmt(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.fl
 const RND_POOL=['03_chuchotements','10_pas_lourds_au_plafond','12_coups_frappes','13_respiration_lourde','11_chaine_qui_traine','09_porte_qui_grince'];
 const RND={next:0,last:'',n:0,voiceAt:0};
 function rndGap(r){const base=Math.max(1,+S.rndEvery||2.5)*60000;return base*(r<480?.65:1)*(.6+Math.random()*.8)}
-async function rndSfx(n){const b=await sndBuf(n);if(!b){fallbackSfx(n);return}const c=ac(),src=c.createBufferSource();src.buffer=b;const g=c.createGain();g.gain.value=.45+Math.random()*.4;src.connect(g);let o=g;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;g.connect(pn);o=pn}o.connect(fxBus);src.start()}
+async function rndSfx(n){const b=await sndBuf(n);if(!b){fallbackSfx(n);return}const c=ac(),src=c.createBufferSource();src.buffer=b;const g=c.createGain();g.gain.value=.45+Math.random()*.4;let o=g;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;g.connect(pn);o=pn}o.connect(fxBus);shapeStart(n,src,c,g,c.currentTime)}
 function rndTick(r){
+  if(RND.blank)return;
   if(S.rnd===false||!S.said.trap||r<25)return;
   if(!RND.next){RND.next=now()+90000+Math.random()*60000;return}
   if(now()<RND.next)return;
@@ -744,6 +778,7 @@ function rndTick(r){
   const n=pool[Math.floor(Math.random()*pool.length)];RND.last=n;RND.n++;rndSfx(n);logE('Bruit : '+((LIBID[n]&&LIBID[n].l)||n));RND.next=now()+rndGap(r);
 }
 function bassTick(r){
+  if(RND.blank)return;
   if(S.rnd===false||!S.said.trap||!S.ambOn||S.bass===0||r<20)return;
   if(!RND.bassNext){RND.bassNext=now()+25000+Math.random()*30000;return}
   if(now()<RND.bassNext)return;
@@ -755,13 +790,18 @@ function testName(n){return (LIBID[n]&&LIBID[n].l)||n.replace(/^\d+_/,'').replac
 function openTest(){
   $('testBody').innerHTML=`<h4>Bruits aléatoires</h4><div class="trow"><button class="red" data-t="rnd">🎲 Au hasard</button>${testPool().map(n=>`<button data-t="s" data-n="${n}">${esc(testName(n))}</button>`).join('')}</div>
   <h4>Basses aléatoires</h4><div class="trow"><button class="red" data-t="bass">🎲 Au hasard</button><button data-t="b" data-k="0">Chute</button><button data-t="b" data-k="1">Grondement</button><button data-t="b" data-k="2">Battements</button></div>
-  <h4>Ambiance</h4><div class="trow"><button data-t="amb">▶ Ambiance + nappe grave</button><button data-t="ambstop">⏹ Couper</button><button data-t="duckD">😈 Le démon parle (6 s)</button><button data-t="duckF">👧 La fillette parle (6 s)</button></div>`;
+  <h4>Ambiance</h4><div class="trow"><button data-t="amb">▶ Ambiance + nappe grave</button><button data-t="ambstop">⏹ Couper</button><button data-t="boom">💥 GROS BOOM</button><button data-t="bip0">✦ Bip irréel 1</button><button data-t="bip1">✦ Bip irréel 2</button><button data-t="bip2">✦✦ Deux bips</button><button data-t="blank">🕳 Blanc de 5 s puis BOOM / son bizarre</button><button data-t="duckD">😈 Le démon parle (6 s)</button><button data-t="duckF">👧 La fillette parle (6 s)</button></div>`;
   $('testNote').value=(S.notes&&S.notes.__sons)||'';$('mTest').classList.add('on')}
 $('mTest').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ac();const t=b.dataset.t;
   if(t==='rnd'){const p=testPool(),n=p[Math.floor(Math.random()*p.length)];rndSfx(n);toast('🎲 '+testName(n))}
   else if(t==='s')rndSfx(b.dataset.n);
   else if(t==='bass')bassEvent();
   else if(t==='b')bassEvent(+b.dataset.k);
+  else if(t==='boom')boomEvent();
+  else if(t==='blank')blankEvent(5000);
+  else if(t==='bip0')bipEvent(0);
+  else if(t==='bip1')bipEvent(1);
+  else if(t==='bip2'){bipEvent(0);setTimeout(()=>bipEvent(1),1100)}
   else if(t==='amb'){S.ambOn=true;curAmb='';setAmb(STAGES[S.stage||0].amb)}
   else if(t==='ambstop'){fadeOutAmb();curAmb=''}
   else if(t==='duckD'){duck(true,true);setTimeout(()=>duck(false),6000)}
@@ -778,7 +818,7 @@ function tick(){
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
   if(S.nudge&&S.said.trap&&now()-S.lastAct>S.nudge*60000&&!busy){S.lastAct=now();save();say('nudge');logE('Relance automatique (bloqués)')}
   if(S.stage===3&&S.finale==='mj'&&now()-S.stageAt>120000)$('btnRitual').hidden=false;
-  rndTick(r);bassTick(r);if(now()-(window._au||0)>5000){window._au=now();applyAmb()}
+  rndTick(r);bassTick(r);spikeTick(r);blankTick(r);if(now()-(window._au||0)>5000){window._au=now();applyAmb()}
   if(now()-(window._hu||0)>900){window._hu=now();updHintUI()}
   if(r<=0)finish(false);
 }
