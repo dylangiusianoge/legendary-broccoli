@@ -197,6 +197,13 @@ button.sm{min-height:40px}
 #mjNav button.on{background:#2a0f0f;border-color:var(--blood2);color:var(--parch)}
 #mj [data-tab]{display:none}#mj [data-tab].show{display:block}
 #mj .row[data-tab].show{display:flex}
+.gear{position:absolute;top:10px;right:12px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.35rem;line-height:1;background:#00000066;border:1px solid #4a3526;color:var(--muted);opacity:.75}
+#intro{position:relative}
+.codeBig{display:none;margin:14px auto 0;max-width:560px;border:2px solid var(--gold);border-radius:14px;background:#000000aa;padding:12px 16px;text-align:center}
+.codeBig small{display:block;font-family:var(--type);font-size:.78rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.codeBig b{display:block;font-family:var(--type);font-weight:400;font-size:clamp(2.6rem,9vw,4rem);letter-spacing:.28em;padding-left:.28em;color:var(--parch);text-shadow:0 0 18px #c9a45c66;line-height:1.15}
+.codeBig i{display:block;font-style:normal;font-family:var(--type);font-size:.8rem;color:var(--muted)}
+#mjCode{font-family:var(--type)!important;font-size:2.2rem!important;letter-spacing:.3em;max-width:260px!important;text-transform:none!important}
 </style>
 </head>
 <body>
@@ -211,19 +218,19 @@ button.sm{min-height:40px}
 
 <!-- ============ INTRO / RÔLE ============ -->
 <section class="screen on" id="intro">
+  <button class="gear" id="btnSet1" aria-label="Réglages" title="Réglages">⚙</button>
   <div class="kick">31 DÉCEMBRE · LE CABANON DES FAUVEL</div>
   <h1 class="t">Les Esprits du Cabanon</h1>
   <div class="brief" id="briefTxt"></div>
   <div id="introPlayer">
     <div class="row">
-      <button class="uv" id="btnBrief">🔊 Écouter la consigne</button>
-      <button class="red" id="btnStart">▶ Démarrer sans le téléphone</button>
+      <button class="red" id="btnStart">▶ Démarrer</button>
     </div>
   </div>
   <div class="row" style="margin-top:16px">
-    <button class="ghost" id="btnSet1">⚙ Réglages</button>
     <button class="ghost" id="btnToMJ">🎛 Ouvrir en maître du jeu (téléphone)</button>
   </div>
+  <div class="codeBig" id="codeBig"><small>Code de la partie · pour le téléphone du maître du jeu</small><b id="codeNum"></b><i id="codeLink"></i></div>
   <p class="muted" style="font-size:.8rem;margin-top:10px" id="netStat"></p>
 </section>
 
@@ -267,13 +274,11 @@ button.sm{min-height:40px}
   </div>
   <div class="actions" style="margin-top:8px" id="finalZone" hidden>
     <button class="uv" id="btnFormula" hidden>📜 La formule</button>
-    <p class="muted" style="width:100%;text-align:center;font-size:1.25rem;margin:4px 0">Tenez la clinche du mur de la salle 2, tous ensemble.</p>
-    <button class="red" id="btnRitual">🚪 Nous tenons la clinche</button>
+    <button class="red" id="btnRitual">✅ Nous avons terminé</button>
   </div>
   <div class="actions" style="margin-top:8px">
     <button class="uv" id="btnHint">👁 Demander un indice</button>
     <button class="ok" id="btnDone">✅ On a réussi</button>
-    <button class="rel" id="btnDocs">📜 Carnet<span class="badge" id="docBadge" style="display:none">0</span></button>
   </div>
 </section>
 
@@ -290,7 +295,7 @@ button.sm{min-height:40px}
 <section class="screen" id="mj">
   <div class="card" id="mjCodeBox" style="display:none;margin-bottom:10px;text-align:center"><h3 style="font-family:var(--sc);color:var(--gold);font-weight:400;margin:0 0 6px">Relier à la tablette</h3>
     <p class="muted" style="margin:0 0 8px;font-size:.9rem">Entre le code affiché sur l'écran d'accueil de la tablette.</p>
-    <div class="word" style="justify-content:center"><input id="mjCode" inputmode="numeric" maxlength="6" placeholder="Code" style="max-width:180px;text-align:center"><button class="red" id="mjConnect">🔗 Relier</button></div></div>
+    <div class="word" style="justify-content:center"><input id="mjCode" inputmode="numeric" maxlength="6" placeholder="00000" style="text-align:center"><button class="red" id="mjConnect">🔗 Relier</button></div></div>
   <div id="mjTop"><div class="mjh"><div><span class="dot" id="mjDot"></span><span class="muted" id="mjConn" style="font-family:var(--type);font-size:.8rem">Connexion…</span></div>
     <button class="ghost sm" id="mjBack">← Accueil</button></div>
   <div style="text-align:center;margin-top:6px"><div class="clock" id="mjClock" style="font-size:3rem">--:--</div>
@@ -338,11 +343,6 @@ button.sm{min-height:40px}
 <div class="modal" id="mPick"><div class="panel"><h2>Sur quoi bloquez-vous ?</h2><div class="pick" id="pickList"></div>
   <div class="row" style="margin-top:12px"><button class="ghost" data-close>Fermer</button></div></div></div>
 
-<div class="modal" id="mDocs"><div class="panel"><h2>📜 Carnet de Fauvel</h2><div class="dgrid" id="dgrid"></div>
-  <div class="row" style="margin-top:12px"><button class="ghost" data-close>Fermer</button></div></div></div>
-<div class="modal" id="mDoc"><div class="panel"><h2 id="docTitle"></h2><div class="paper" id="docBody"></div>
-  <div class="row" style="margin-top:12px"><button class="uv" id="docRead">🔊 Écouter</button><button class="ghost" id="docBack">Fermer</button></div></div></div>
-
 <div class="modal" id="mRitual"><div class="panel"><h2>Refermer le rituel</h2>
   <p class="muted" style="margin:0">1. Les trois objets sont-ils posés sur leurs symboles ? Touchez-les.</p>
   <div class="objs" id="objs">
@@ -369,6 +369,8 @@ button.sm{min-height:40px}
     <label>Volume ambiances : <input type="range" id="setAmbVol" min="0" max="1" step="0.05" value="0.55"></label>
     <label>Volume effets : <input type="range" id="setFxVol" min="0" max="1" step="0.05" value="1"></label>
     <label><input type="checkbox" id="setTaunts" checked> L'esprit parle tout seul au fil du temps</label>
+    <label><input type="checkbox" id="setRnd" checked> Bruits aléatoires dans le cabanon (pas, coups, chuchotements…)</label>
+    <label>Un bruit environ toutes les <input type="number" id="setRndEvery" min="1" max="10" step="0.5" style="width:70px"> min</label>
     <div class="row" style="justify-content:flex-start"><button class="red" id="btnRec">🎙 Enregistrer / modifier les textes</button><button id="btnTestSnd">▶ Tester le son</button></div>
     <p class="muted" style="font-size:.85rem;margin:6px 0 0" id="sndStat"></p>
     <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="sm" id="btnImport">📂 Importer les sons (version fichier)</button></div>
@@ -413,19 +415,19 @@ button.sm{min-height:40px}
 // CONTENU
 // =====================================================================
 const T0={
- brief_ext:"Bienvenue.\nVoici le jeu, en simple : vous êtes enfermés dans un vieux cabanon hanté. Vous avez un temps limité, affiché sur la tablette, pour résoudre des énigmes et en sortir. Cherchez, fouillez, parlez-vous : tout se joue en équipe.\nSur la tablette, vous voyez le temps qui reste, vos étapes et vos documents. Quand vous trouvez un mot ou un code, donnez-le sur la tablette. Si vous êtes bloqués, demandez un indice.\nNe forcez rien, ne cassez rien.\nPrêts ? Entrez.",
+ brief_ext:"Bienvenue.\nVoici le jeu, en simple : vous êtes enfermés dans un vieux cabanon hanté. Vous avez un temps limité, affiché sur la tablette, pour résoudre des énigmes et en sortir. Cherchez, fouillez, parlez-vous : tout se joue en équipe.\nSur la tablette, vous voyez le temps qui reste et votre avancement. Quand vous avez une réponse, donnez-la sur la tablette. Si vous êtes bloqués, demandez un indice.\nNe forcez rien, ne cassez rien.\nPrêts ? Entrez.",
  brief:"« Je m'appelle Angélique. Mon père, Louis Fauvel, et moi sommes morts dans ce cabanon, il y a très longtemps. Nous n'avons jamais pu en sortir. Une seule nuit par an, le 31 décembre, vous pouvez nous entendre. »",
  brief2:"« Louis Fauvel. Ma fille veut partir… moi, non. Je ne vous laisserai pas la libérer. »",
  brief3:"« Aidez-moi à ouvrir les portes avant minuit. Après, nous resterons enfermés une année de plus. »",
  intro:"« Vous êtes là… La trappe s'est refermée. C'est papa. Il ne veut pas que vous avanciez. »",
- st_s1:"« Papa a verrouillé la trappe d'accès. Cherchez le cadenas… »",
- st_s2:"« Vous voilà dans la salle 2. Une porte est fermée. Il vous faut une clé… et un outil. »",
- st_s3:"« La salle 3… Papa a caché quatre chiffres. Plus vous avancez, plus il hurle. »",
- st_s4:"« Plus qu'une chose… la clinche du mur, dans la salle 2. Tenez-la, tous ensemble. »",
- ok_p1:"« La trappe s'ouvre… Merci. Elle mène à la salle 2. »",
- ok_p2:"« La porte cède… Papa gardait sa clé dans son gant, et son outil près de lui. »",
- ok_p3:"« Les quatre chiffres… Papa va devenir fou de rage. »",
- ok_p4:"« Vous retrouvez la salle 1… Il reste une dernière chose. »",
+ st_s1:"« Vous êtes dans la salle 1… Papa vous observe. »",
+ st_s2:"« La salle 2… Papa grogne. »",
+ st_s3:"« La salle 3… Papa hurle. »",
+ st_s4:"« Dernière étape… Faites-le ensemble. »",
+ ok_p1:"« Bien… Un pas de plus. »",
+ ok_p2:"« Papa grogne… Continuez. »",
+ ok_p3:"« Papa hurle… Vous approchez. »",
+ ok_p4:"« Vous y êtes presque… »",
  wrong:"« Non. Ce n'est pas la bonne réponse… Ha ha ha… »",
  notyet:"« Pas encore… Vous êtes bien trop pressés. »",
  t600:"« Il fait froid, n'est-ce pas ? C'est moi. »",
@@ -452,32 +454,20 @@ const T0={
  h_p5_0:"« Il reste une dernière chose, dans la salle 2… »",
  h_p5_1:"« Cherchez la clinche dans le mur de la salle 2. »",
  h_p5_2:"« Restez appuyés sur la clinche : tant que vous la tenez, l'accès entre la salle 1 et la salle 3 reste ouvert. »",
- d_journal:"31 décembre. La neige bloque tout. Angélique est de plus en plus faible. Le médecin ne peut plus venir.\n\nNuit. Elle ne respire plus. Je ne peux pas la laisser partir. J'ai fermé la porte à clé et j'ai glissé la clé dans mon gant.\n\nJe n'ouvrirai plus. Plus jamais.\n\n— Louis Fauvel",
- d_pan1:"« Papa a tout fermé.\nPersonne ne sort. »",
- d_pan2:"« La clé pend\nau bout de ce qui retient. »",
- d_pan3:"« J'ai arraché la poignée\npour que rien ne sorte.\nSans mon outil,\ncette porte n'est qu'un mur. »",
- d_grim:"LES QUATRE CHIFFRES DE PAPA\n\nDeux dorment sous le code.\nUn se cache derrière un souvenir.\nLe dernier, derrière la lumière.\n\nTrouvez-les tous, puis donnez-les-moi.",
- d_lettre:"Papa,\n\nJe ne suis pas partie parce que tu m'as retenue.\nTiens la clinche, et laisse-moi partir.\nEt toi aussi, laisse-toi partir.\n\n— Angélique",
- d_pan4:"« Pour ouvrir cette porte,\nil faut ce que papa tenait toujours :\nson outil. »",
 };
-const DOCS=[
- {id:'brief',t:'Le briefing (l\'histoire)',k:'brief'},{id:'journal',t:'Journal de Louis Fauvel',k:'d_journal'},
- {id:'pan1',t:'Sur la trappe',k:'d_pan1',big:1},{id:'pan2',t:'Près du cadenas',k:'d_pan2',big:1},
- {id:'pan3',t:'Sur la porte',k:'d_pan3',big:1},{id:'grim',t:'Le mot de papa',k:'d_grim'},
- {id:'pan4',t:'Sur l\'autre porte',k:'d_pan4',big:1},{id:'lettre',t:'Lettre d\'Angélique',k:'d_lettre',big:1},
-];
+const DOCS=[];
 const STAGES=[
- {id:'s1',t:'Une trappe fermée',room:'SALLE 1',short:'Salle 1',sub:'Elle ne s\'ouvrira pas toute seule.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:['journal','pan1','pan2']},
- {id:'s2',t:'Une porte fermée',room:'SALLE 2',short:'Salle 2',sub:'Il faut trouver comment l\'ouvrir.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:['pan3']},
- {id:'s3',t:'Les secrets de papa',room:'SALLE 3',short:'Salle 3',sub:'Papa cache quelque chose ici.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:['grim','pan4'],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
- {id:'s4',t:'Libérer Angélique',room:'SALLE 2 · LA CLINCHE',short:'Libération',sub:'Une dernière chose à faire, tous ensemble.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:['lettre']},
+ {id:'s1',t:'Sortir de la salle 1',room:'SALLE 1',short:'Salle 1',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:[]},
+ {id:'s2',t:'Avancer',room:'SALLE 2',short:'Salle 2',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:[]},
+ {id:'s3',t:'Continuer',room:'SALLE 3',short:'Salle 3',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:[],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
+ {id:'s4',t:'Libérer Angélique',room:'DERNIÈRE ÉTAPE',short:'Libération',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:[]},
 ];
 const PUZ={
- p1:{lab:'Ouvrir la trappe',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
- p2:{lab:'Franchir la porte',det:'Porte salle 2 : gant noir (clé) + tournevis',ok:[],sfx:[]},
- p3:{lab:'Le secret de papa',det:'4 chiffres cachés (code 7426)',ans:['7426'],ok:[],sfx:['15_grondement_du_passage']},
- p4:{lab:'La porte de retour',det:'Tournevis comme clinche → salle 1',ok:[],sfx:['15_grondement_du_passage']},
- p5:{lab:'La dernière épreuve',det:'Tenir la clinche du mur (salle 2)',final:1},
+ p1:{lab:'Épreuve 1',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
+ p2:{lab:'Épreuve 2',det:'Porte salle 2 : gant noir (clé) + tournevis',ok:[],sfx:[]},
+ p3:{lab:'Épreuve 3',det:'4 chiffres cachés (code 7426)',ans:['7426'],ok:[],sfx:['15_grondement_du_passage']},
+ p4:{lab:'Épreuve 4',det:'Tournevis comme clinche → salle 1',ok:[],sfx:['15_grondement_du_passage']},
+ p5:{lab:'Épreuve finale',det:'Tenir la clinche du mur (salle 2)',final:1},
 };
 const ORDER=['p1','p2','p3','p4','p5'];
 const TIMED=[900,600,300,60];
@@ -491,10 +481,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const DEF={started:false,ended:false,win:false,mode:'duree',dur:25,cfgV:2,briefV:1,hintPen:0,hintEvery:3,lastHintAt:0,endAt:0,startAt:0,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:0,
- maxHints:0,nudge:4,trap:20,finale:'mj',grave:.86,echo:.35,taunts:true,ambVol:.55,fxVol:1,ambOn:true,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
+ maxHints:0,nudge:4,trap:20,finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,rnd:true,rndEvery:2.5,ambVol:.55,fxVol:1,ambOn:true,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
 let S=JSON.parse(JSON.stringify(DEF));
 function save(){try{localStorage.setItem('rituel4',JSON.stringify(S))}catch(e){}}
-try{const x=JSON.parse(localStorage.getItem('rituel4')||'null');if(x){if(x.cfgV!==2){['mode','dur','maxHints','nudge','defP','defA','fx'].forEach(k=>delete x[k])}if(x.briefV!==1){if(x.txt)delete x.txt.brief;x.briefV=1}S=Object.assign(S,x)}}catch(e){}
+try{const x=JSON.parse(localStorage.getItem('rituel4')||'null');if(x){if(x.cfgV!==2){['mode','dur','maxHints','nudge','defP','defA','fx'].forEach(k=>delete x[k])}if(x.autoV!==1){x.finale='auto';x.autoV=1}if(x.briefV!==1){if(x.txt)delete x.txt.brief;x.briefV=1}S=Object.assign(S,x)}}catch(e){}
 const TX=k=>(S.txt&&S.txt[k]!=null)?S.txt[k]:(T0[k]||k);
 function now(){return Date.now()}
 function hhmm(t){const d=new Date(t);return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
@@ -523,8 +513,8 @@ async function initPeerTablet(){
   try{await loadPeerJS()}catch(e){$('netStat').textContent='⚪ Pas d\'internet : la tablette marche seule (pas de suivi à distance).';return}
   const code=roomCode();
   const mk=()=>{PEER=new Peer(PID(code));
-    PEER.on('open',()=>{$('netStat').innerHTML='🟢 Code de la partie pour le téléphone du maître du jeu : <b style="font-size:1.4rem;color:var(--gold);letter-spacing:.15em">'+code+'</b>'+(CONNS.length?' · '+CONNS.length+' téléphone(s) relié(s)':'')});
-    PEER.on('connection',conn=>{conn.on('open',()=>{CONNS.push(conn);conn.send({t:'state',s:stateObj()});toast('🔗 Téléphone du maître du jeu relié');$('netStat').innerHTML=$('netStat').innerHTML.replace(/ · \d+ téléphone.*$/,'')+' · '+CONNS.length+' téléphone(s) relié(s)'});
+    PEER.on('open',()=>{$('netStat').textContent='';$('codeNum').textContent=code;$('codeBig').style.display='block';$('codeLink').textContent=CONNS.length?'🟢 '+CONNS.length+' téléphone(s) relié(s)':'(facultatif : le jeu marche sans)'});
+    PEER.on('connection',conn=>{conn.on('open',()=>{CONNS.push(conn);conn.send({t:'state',s:stateObj()});toast('🔗 Téléphone du maître du jeu relié');$('codeLink').textContent='🟢 '+CONNS.length+' téléphone(s) relié(s)'});
       conn.on('data',d=>onPeerData(d,conn));conn.on('close',()=>{CONNS=CONNS.filter(x=>x!==conn)});conn.on('error',()=>{})});
     PEER.on('disconnected',()=>setTimeout(()=>{try{PEER.reconnect()}catch(e){}},3000));
     PEER.on('error',e=>{if(e.type==='unavailable-id'){$('netStat').textContent='⚠ Le code '+code+' est déjà utilisé (la page est-elle ouverte deux fois ?). Nouvel essai…';setTimeout(()=>{try{PEER.destroy()}catch(x){}mk()},8000)}else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){$('netStat').textContent='⚠ Liaison coupée, nouvel essai…';setTimeout(()=>{try{PEER.destroy()}catch(x){}mk()},6000)}});
@@ -609,11 +599,14 @@ async function sfx(n,delay=0){
 let ambEls=[],curAmb='';
 function setAmb(list){const key=list.join('|');if(key===curAmb&&ambEls.length)return;curAmb=key;fadeOutAmb();if(!S.ambOn)return;const c=ac();
   list.forEach((n,i)=>{const a=new Audio();a.src=sndURL(n);a.loop=true;a.crossOrigin='anonymous';let g;try{const src=c.createMediaElementSource(a);g=c.createGain();g.gain.value=0;src.connect(g);g.connect(ambBus);g.gain.setTargetAtTime(i?0.6:1,c.currentTime,1.5)}catch(e){a.volume=S.ambVol}
-    a.play().catch(()=>{});a.onerror=()=>{if(!ambEls.some(x=>!x.err))synthDrone()};ambEls.push({a,g})})}
-function fadeOutAmb(){const c=AC;ambEls.forEach(x=>{try{if(x.g&&c)x.g.gain.setTargetAtTime(0,c.currentTime,.6)}catch(e){}setTimeout(()=>{try{x.a.pause();x.a.src=''}catch(e){}if(x.stop)x.stop()},2500)});ambEls=[]}
+    a.play().catch(()=>{});a.onerror=()=>{if(!ambEls.some(x=>!x.err))synthDrone()};ambEls.push({a,g})});clearInterval(ambDrift);ambDrift=setInterval(()=>{const c=AC;if(!c)return;ambEls.forEach((x,i)=>{if(i&&x.g)try{x.g.gain.setTargetAtTime(.3+Math.random()*.5,c.currentTime,6)}catch(e){}})},20000)}
+function fadeOutAmb(){clearInterval(ambDrift);const c=AC;ambEls.forEach(x=>{try{if(x.g&&c)x.g.gain.setTargetAtTime(0,c.currentTime,.6)}catch(e){}setTimeout(()=>{try{x.a.pause();x.a.src=''}catch(e){}if(x.stop)x.stop()},2500)});ambEls=[]}
 function playLoopOnce(n){const a=new Audio(sndURL(n));a.volume=Math.min(1,S.fxVol);a.play().catch(()=>{});setTimeout(()=>a.pause(),30000)}
 function synthDrone(){const c=ac(),g=c.createGain();g.gain.value=0;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const os=[55,55.6,82.4].map((fq,i)=>{const o=c.createOscillator();o.type=i<2?'sawtooth':'sine';o.frequency.value=fq;o.connect(f);o.start();return o});f.connect(g);g.connect(ambBus);g.gain.setTargetAtTime(.12,c.currentTime,1.5);ambEls.push({a:{pause(){},set src(v){}},g,stop:()=>os.forEach(o=>o.stop())})}
-function duck(on){if(!ambBus)return;ambBus.gain.setTargetAtTime(on?S.ambVol*.25:S.ambVol,AC.currentTime,.25)}
+let duckF=1,ambDrift=0;
+function ambLevel(){const r=(typeof ROLE!=='undefined'&&ROLE==='player'&&S.started&&!S.ended)?remOf(S):9999;return S.ambVol*(r<=300?1.25:1)}
+function applyAmb(){if(!ambBus||!AC)return;ambBus.gain.setTargetAtTime(ambLevel()*duckF,AC.currentTime,.3)}
+function duck(on,demon){duckF=!on?1:(demon?.3:.7);applyAmb()}
 function tone(f,t,d,v,type='sine'){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+d+.05)}
 function chime(){const t=ac().currentTime;[523,659,784].forEach((f,i)=>tone(f,t+i*.12,1.2,.18))}
 function stab(){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(220,c.currentTime);o.frequency.exponentialRampToValueAtTime(55,c.currentTime+.6);g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.8);o.connect(g);g.connect(fxBus);o.start();o.stop(c.currentTime+.9)}
@@ -693,11 +686,12 @@ function say(k,o={}){Q.push({k,...o});if(!busy)nextSay()}
 function sayNow(k,o={}){Q=[];if(curSrc){try{curSrc.stop()}catch(e){}}busy=false;say(k,o)}
 function eyes(on){document.body.classList.toggle('speaking',on);$('eyes').style.display=on?'none':'';$('eyesOpen').style.display=on?'':'none'}
 async function nextSay(){
+  RND.voiceAt=now();
   const it=Q.shift();if(!it){busy=false;eyes(false);duck(false);return}
   busy=true;const txt=it.text!=null?it.text:TX(it.k);
   if(!it.silentText)$('speech').textContent=txt.length>360?txt.slice(0,360)+'…':txt;
   eyes(true);let dur=0;
-  if(it.k){try{if(CLIPS[it.k]||!NOFILE[it.k]){duck(true);dur=await playVoice(it.k)}}catch(e){dur=0}}
+  if(it.k){try{if(CLIPS[it.k]||!NOFILE[it.k]){duck(true,fxOf(it.k).p==='demon');dur=await playVoice(it.k)}}catch(e){dur=0}}
   if(dur){setTimeout(nextSay,dur*1000+350);return}
   whisper();setTimeout(nextSay,Math.min(6000,Math.max(2500,txt.length*45)));
 }
@@ -708,6 +702,18 @@ async function nextSay(){
 function midnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);return m.getTime()}
 function remOf(st){return((st.mode==='minuit'?midnight():st.endAt)-now())/1000-(st.penalty||0)*60}
 function fmt(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')}
+const RND_POOL=['03_chuchotements','10_pas_lourds_au_plafond','12_coups_frappes','13_respiration_lourde','11_chaine_qui_traine','09_porte_qui_grince'];
+const RND={next:0,last:'',n:0,voiceAt:0};
+function rndGap(r){const base=Math.max(1,+S.rndEvery||2.5)*60000;return base*(r<480?.65:1)*(.6+Math.random()*.8)}
+async function rndSfx(n){const b=await sndBuf(n);if(!b){fallbackSfx(n);return}const c=ac(),src=c.createBufferSource();src.buffer=b;const g=c.createGain();g.gain.value=.45+Math.random()*.4;src.connect(g);let o=g;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;g.connect(pn);o=pn}o.connect(fxBus);src.start()}
+function rndTick(r){
+  if(S.rnd===false||!S.said.trap||r<25)return;
+  if(!RND.next){RND.next=now()+90000+Math.random()*60000;return}
+  if(now()<RND.next)return;
+  if(busy||now()-RND.voiceAt<20000||RND.n>=14){RND.next=now()+8000;return}
+  const pool=RND_POOL.concat(LIB.filter(x=>x.th==='Peur'&&!x.loop&&CLIPS['snd:'+x.id]).map(x=>x.id)).filter(x=>x!==RND.last);
+  const n=pool[Math.floor(Math.random()*pool.length)];RND.last=n;RND.n++;rndSfx(n);logE('Bruit : '+((LIBID[n]&&LIBID[n].l)||n));RND.next=now()+rndGap(r);
+}
 function tick(){
   if(ROLE!=='player'||!S.started||S.ended)return;const r=remOf(S);
   $('clock').textContent=fmt(r);$('clock').classList.toggle('low',r<=300);
@@ -717,6 +723,7 @@ function tick(){
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
   if(S.nudge&&S.said.trap&&now()-S.lastAct>S.nudge*60000&&!busy){S.lastAct=now();save();say('nudge');logE('Relance automatique (bloqués)')}
   if(S.stage===3&&S.finale==='mj'&&now()-S.stageAt>120000)$('btnRitual').hidden=false;
+  rndTick(r);if(now()-(window._au||0)>5000){window._au=now();applyAmb()}
   if(now()-(window._hu||0)>900){window._hu=now();updHintUI()}
   if(r<=0)finish(false);
 }
@@ -736,8 +743,8 @@ function render(){
   $('sroom').textContent=st.room;$('stitle').textContent=st.t;$('ssub').textContent=st.sub;
   $('plist').innerHTML=st.p.filter(p=>!PUZ[p].final).map(p=>`<div class="pz ${S.solved[p]?'done':''}"><span class="ic">${S.solved[p]?'✓':'·'}</span>${esc(PUZ[p].lab)}</div>`).join('');
   const fin=S.stage===3;
-  $('wordZone').hidden=fin||!st.p.some(p=>!S.solved[p]&&PUZ[p].ans);$('finalZone').hidden=!fin;$('btnRitual').hidden=fin&&S.finale==='mj'&&now()-S.stageAt<120000;
-  updHintUI();updDocsBadge();
+  $('wordZone').hidden=fin;$('finalZone').hidden=!fin;$('btnRitual').hidden=fin&&S.finale==='mj'&&now()-S.stageAt<120000;
+  updHintUI();
   $('hintCount').textContent=`Indices utilisés : ${S.hintCount}`;
 }
 let hintFocus=null;
@@ -754,8 +761,6 @@ function updHintUI(){
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3500)}
 function flash(gold){$('flash').classList.add('on');if(gold)$('flash').classList.add('gold');setTimeout(()=>$('flash').classList.remove('on','gold'),220)}
 function announceStage(){const st=curStage();if(!S.said['st_'+st.id]){S.said['st_'+st.id]=1;save();say('st_'+st.id)}}
-function unlockDocs(list){let n=0;(list||[]).forEach(d=>{if(!S.docs.includes(d)){S.docs.push(d);n++}});if(n){save();updDocsBadge();setTimeout(()=>toast(`📜 ${n} nouvelle${n>1?'s':''} page${n>1?'s':''} dans le carnet`),900)}}
-function updDocsBadge(){const n=S.docs.filter(d=>!S.seen.includes(d)).length;$('docBadge').style.display=n?'':'none';$('docBadge').textContent=n}
 
 // =====================================================================
 // PARTIE : actions
@@ -785,21 +790,14 @@ function submitWord(){
 function solve(p,fromMJ){
   if(S.solved[p])return;const P=PUZ[p];S.solved[p]=now();S.hist.push(p);S.lastAct=now();hintFocus=null;save();
   chime();flash(true);(P.sfx||[]).forEach((n,i)=>sfx(n,i*1.8));if(P.after)setTimeout(()=>sfx(P.after),9000);
-  unlockDocs(P.ok);sayNow('ok_'+p);logE(`${fromMJ?'MJ → ':''}Réussi : ${P.lab}`);
+  sayNow('ok_'+p);logE(`${fromMJ?'MJ → ':''}Réussi : ${P.lab}`);
   if(!openPuzzles().length&&S.stage<STAGES.length-1){
-    S.stage++;S.stageAt=now();save();const ns=curStage();unlockDocs(ns.docs);(ns.sfx||[]).forEach((n,i)=>setTimeout(()=>sfx(n),2500+i*1800));
+    S.stage++;S.stageAt=now();save();const ns=curStage();(ns.sfx||[]).forEach((n,i)=>setTimeout(()=>sfx(n),2500+i*1800));
     setAmb(ns.amb);setTimeout(()=>toast(`🔓 Étape ${S.stage+1} : ${ns.t}`),500);announceStage();logE(`Étape ${S.stage+1} : ${ns.t}`);
   }
   render();pushState();
 }
 function undo(){const p=S.hist.pop();if(!p)return;delete S.solved[p];const si=STAGES.findIndex(s=>s.p.includes(p));S.stage=si;S.stageAt=now();save();render();setAmb(curStage().amb);toast('↩ Annulé : '+PUZ[p].lab);logE('Annulé : '+PUZ[p].lab)}
-
-// carnet
-function openDocs(){$('dgrid').innerHTML=DOCS.map(d=>S.docs.includes(d.id)?`<div class="dcard" data-d="${d.id}"><div class="dt">${esc(d.t)}</div>${S.seen.includes(d.id)?'':'<span class="dn">NOUVEAU</span>'}</div>`:`<div class="dcard lock"><div class="dt">🔒 ???</div></div>`).join('');$('mDocs').classList.add('on')}
-let curDoc=null;
-function openDoc(id){const d=DOCS.find(x=>x.id===id);if(!d)return;curDoc=d;if(!S.seen.includes(id)){S.seen.push(id);save();updDocsBadge()}$('docTitle').textContent=d.t;$('docBody').textContent=d.id==='brief'?TX('brief')+'\n\n'+TX('brief2')+'\n\n'+TX('brief3'):TX(d.k);$('docBody').className='paper'+(d.big?' big':'');$('mDocs').classList.remove('on');$('mDoc').classList.add('on')}
-$('dgrid').addEventListener('click',e=>{const c=e.target.closest('.dcard[data-d]');if(c)openDoc(c.dataset.d)});
-$('docRead').onclick=()=>{if(!curDoc)return;if(curDoc.id==='brief'){sayNow('brief');say('brief2');say('brief3')}else sayNow(curDoc.k)};$('docBack').onclick=()=>$('mDoc').classList.remove('on');
 
 // rituel (secours / mode automatique)
 let objsOn=[0,0,0],holdStart=0,holdRaf=null;
@@ -817,7 +815,7 @@ function runCmd(c){
   else if(c.c==='start'){if(!S.started)start({remote:true})}
   else if(c.c==='snd')playSnd(a);
   else if(c.c==='stopall')stopAllSnd();
-  else if(c.c==='vol'){const [k,v]=String(a).split(':');if(k==='amb')S.ambVol=+v;else S.fxVol=+v;ac();ambBus.gain.value=S.ambVol;fxBus.gain.value=S.fxVol;save();pushState()}
+  else if(c.c==='vol'){const [k,v]=String(a).split(':');if(k==='amb')S.ambVol=+v;else S.fxVol=+v;ac();applyAmb();fxBus.gain.value=S.fxVol;save();pushState()}
   else if(c.c==='say')sayNow(a);
   else if(c.c==='msg'){sayNow(null,{text:'« '+String(a).slice(0,300)+' »'});logE('MJ → message');}
   else if(c.c==='hint')giveHint(a,true);
@@ -953,7 +951,7 @@ async function keepAwake(){try{if('wakeLock' in navigator)await navigator.wakeLo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ROLE==='player'&&S.started&&!S.ended)keepAwake()});
 function start(opts){
   ac();keepAwake();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
-  if(!S.started){Object.assign(S,{started:true,ended:false,win:false,startAt:now(),endAt:now()+S.dur*60000,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:now(),said:{},docs:['brief'],seen:['brief'],lastAct:now(),hist:[],log:[]});unlockDocs(STAGES[0].docs);logE('Partie lancée');save()}
+  if(!S.started){Object.assign(S,{started:true,ended:false,win:false,startAt:now(),endAt:now()+S.dur*60000,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:now(),said:{},docs:['brief'],seen:['brief'],lastAct:now(),hist:[],log:[]});logE('Partie lancée');save()}
   if(DB)loadRemoteVoices();show('game');render();setAmb(curStage().amb);
   if(opts&&opts.remote&&!S.said.trap){S.said.trap=1;save();setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1200)}
   tick();if(S.said.trap)announceStage();pushState();
@@ -1026,14 +1024,14 @@ function updSndStat(){const n=SNDS.filter(s=>CLIPS['snd:'+s]).length;$('sndStat'
 $('btnImport').onclick=()=>$('sndFiles').click();
 $('sndFiles').onchange=async e=>{let n=0;for(const f of e.target.files){const base=f.name.replace(/\.[^.]+$/,'');const m=LIB.map(x=>x.id).find(s=>s===base)||SNDS.find(s=>base.startsWith(s.slice(0,3)));if(m){CLIPS['snd:'+m]={blob:f};delete SB[m];await idbPut('snd:'+m,f);n++}}e.target.value='';updSndStat();toast(`🔊 ${n} son(s) importé(s)`)};
 $('btnTestSnd').onclick=()=>{ac();sfx('02_trappe_qui_claque')};
-function openSet(){renderLib();document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;updSndStat();$('mSet').classList.add('on')}
+function openSet(){renderLib();document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;$('setRnd').checked=S.rnd!==false;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.nudge=+$('setNudge').value;S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||3);S.finale=$('setFinale').value;
-  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;if(ambBus){ambBus.gain.value=S.ambVol;fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
-['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;ambBus.gain.value=S.ambVol;fxBus.gain.value=S.fxVol}));
+  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.rnd=$('setRnd').checked;S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
+['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('btnUndo').onclick=undo;
-$('btnReset').onclick=async()=>{if(!(await ask('Remettre la partie à zéro ? (les voix sont conservées)')))return;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','ambVol','fxVol','txt','lastCmd'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();show('intro');$('mSet').classList.remove('on');pushState()};
+$('btnReset').onclick=async()=>{if(!(await ask('Remettre la partie à zéro ? (les voix sont conservées)')))return;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','rnd','rndEvery','ambVol','fxVol','txt','lastCmd'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();show('intro');$('mSet').classList.remove('on');pushState()};
 
 function recGroups(){
   const hints=[];ORDER.forEach(p=>[0,1,2].forEach(n=>hints.push([`h_${p}_${n}`,`${PUZ[p].lab} · indice ${n+1}`])));
@@ -1124,7 +1122,6 @@ function ask(t){return new Promise(res=>{$('askT').textContent=t;$('mAsk').class
 // =====================================================================
 let ROLE=(location.hash==='#mj'||localStorage.getItem('rituelRole')==='mj')?'mj':'player';
 $('briefTxt').textContent=TX('brief_ext');
-$('btnBrief').onclick=()=>{ac();say('brief_ext',{silentText:true})};
 $('btnStart').onclick=()=>start();$('btnSet1').onclick=openSet;
 $('btnToMJ').onclick=()=>{ROLE='mj';try{localStorage.setItem('rituelRole','mj')}catch(e){}if(PEER&&!DB){try{PEER.destroy()}catch(e){}PEER=null}show('mj');startMJ();renderMJ()};
 let pickMode='hint';
@@ -1133,7 +1130,7 @@ $('btnDone').onclick=async()=>{const open=openPuzzles().filter(p=>!PUZ[p].final)
 $('btnNextHint').onclick=()=>hintFocus&&giveHint(hintFocus);
 $('btnFoundW').onclick=()=>{$('hintbox').classList.remove('on');hintFocus=null;$('wordIn').focus()};
 $('btnWord').onclick=submitWord;$('wordIn').addEventListener('keydown',e=>{if(e.key==='Enter')submitWord()});
-$('btnDocs').onclick=openDocs;$('btnRitual').onclick=async()=>{if(await ask('Tout le monde tient la clinche et l\'accès est ouvert ?'))runCmd({c:'final',a:'rise'})};
+$('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière épreuve ?'))runCmd({c:'final',a:'rise'})};
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
 $('btnRestart').onclick=async()=>{if(!(await ask('Nouvelle partie ?')))return;S.started=false;S.ended=false;save();show('intro')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
