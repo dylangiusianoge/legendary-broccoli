@@ -393,7 +393,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label>Basses des ambiances : 0 ◀ <input type="range" id="setBass" min="0" max="1" step="0.05"> ▶ fortes</label>
     <div class="smsb"><b>📨 Indices par SMS (Brevo)</b>
       <label><input type="checkbox" id="setSmsOn"> Envoyer l'indice par SMS aux joueurs</label>
-      <label>Quand ?<select id="setSmsMode"><option value="once">Une seule fois : au 3e indice (ou 2e si salle 2 atteinte)</option><option value="each">À chaque indice</option></select></label>
+      <label>Quand ?<select id="setSmsMode"><option value="once">Tous les indices à partir du cadenas à 4 chiffres</option><option value="each">Tous les indices dès le début</option></select></label>
       <label>Adresse du relais Cloudflare<input type="text" id="setSmsUrl" placeholder="https://xxxx.workers.dev" autocomplete="off"></label>
       <label>Mot de passe du relais<input type="password" id="setSmsTok" autocomplete="off"></label>
       <label>Numéros des joueurs (un par ligne)<textarea id="setSmsNums" rows="4" placeholder="06 12 34 56 78"></textarea></label>
@@ -883,7 +883,7 @@ function announceStage(){const st=curStage();if(!S.said['st_'+st.id]){S.said['st
 // =====================================================================
 // ---------- SMS (Brevo via relais Cloudflare) ----------
 function smsNums(){const out=[];String((S.sms||{}).nums||'').split(/[\n,;]+/).forEach(l=>{let d=l.replace(/\D/g,'');if(!d)return;if(d.length===10&&d[0]==='0')d='33'+d.slice(1);else if(d.startsWith('0033'))d=d.slice(2);if(d.length>=9&&d.length<=15&&!out.includes(d))out.push(d)});return out}
-function smsDue(){const m=S.sms||{};if(!m.on||!m.url||!m.token||!smsNums().length)return false;if(m.mode==='each')return true;if(S.smsDone)return false;const k=S.hintCount+1;return k>=3||(k>=2&&S.stage>=1)}
+function smsDue(){const m=S.sms||{};if(!m.on||!m.url||!m.token||!smsNums().length)return false;if(m.mode==='each')return true;return S.stage>=2}
 const GSM=/[A-Za-z0-9 \n@£$¥èéùìòÇØøÅåÆæßÉ!"#%&'()*+,\-.\/:;<=>?¡ÄÖÑÜ§¿äöñüà]/;
 function smsClean(t){t=t.replace(/[«»]/g,'').replace(/…/g,'...').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,'oe').replace(/\s+/g,' ').trim();
   return Array.from(t).map(ch=>{if(GSM.test(ch))return ch;const d=ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return GSM.test(d)?d:''}).join('')}
@@ -902,7 +902,7 @@ function glitchOn(ms){
   setTimeout(()=>{g.classList.remove('on','fade');document.body.classList.remove('glitching');clearInterval(glTimer)},ms)}
 function glitchSound(ms){try{const c=ac();stab();for(let i=0;i<16;i++){const t=c.currentTime+Math.random()*(ms/1000-1),s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=900+Math.random()*700;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.04+Math.random()*.12);s.connect(f);f.connect(g);g.connect(fxBus);s.start(t,Math.random()*2);s.stop(t+.25)}}catch(e){}}
 function smsHint(p,n){
-  glitchOn(6500);sayNow('sms_pre');
+  const first=!S.said.smsPre;S.said.smsPre=1;glitchOn(first?6500:4500);if(first)sayNow('sms_pre');
   const msgs=smsSplit(TX(`h_${p}_${n}`),smsNums());
   setTimeout(async()=>{let ok=false;try{ok=(await smsSend(msgs)).ok}catch(e){}
     if(ok)logE(`SMS envoyés (${msgs.length})`);
