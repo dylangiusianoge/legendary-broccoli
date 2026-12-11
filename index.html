@@ -206,6 +206,15 @@ button.sm{min-height:40px}
 #mjCode{font-family:var(--type)!important;font-size:2.2rem!important;letter-spacing:.3em;max-width:260px!important;text-transform:none!important}
 #testNote{background:#000;color:var(--parch);border:1px solid #5a4030;border-radius:10px;padding:10px;font-family:var(--serif)}
 .trow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.trow button{padding:10px 14px;font-size:.95rem}
+#glitch{position:fixed;inset:0;z-index:200;display:none;pointer-events:none;transition:opacity .8s}
+#glitch.on{display:block}#glitch.fade{opacity:0}
+#glNoise{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.55;mix-blend-mode:screen}
+#glCrack{position:absolute;inset:0;width:100%;height:100%}
+#glCrack path{fill:none;stroke:#fff;stroke-width:.35;opacity:.85;filter:drop-shadow(0 0 1px #000)}
+body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(1) contrast(1.7) brightness(.9)}
+@keyframes glj{0%{transform:translate(0,0)}25%{transform:translate(-7px,2px) skewX(2deg)}50%{transform:translate(6px,-3px)}75%{transform:translate(-3px,4px) skewX(-3deg)}}
+.smsb{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.smsb label{display:block}.smsb input[type=text],.smsb input[type=password],.smsb textarea,.smsb select{width:100%;font-size:1rem;background:#000;color:var(--parch);border:1px solid #5a4030;border-radius:8px;padding:8px;margin:3px 0 8px}
 </style>
 </head>
 <body>
@@ -216,6 +225,7 @@ button.sm{min-height:40px}
 </svg>
 <div class="flash" id="flash"></div>
 <div class="blackout" id="blackout"></div>
+<div id="glitch"><canvas id="glNoise" width="160" height="100"></canvas><svg id="glCrack" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
 <div class="toast" id="toast"></div>
 
 <!-- ============ INTRO / RÔLE ============ -->
@@ -228,6 +238,7 @@ button.sm{min-height:40px}
   <div id="introPlayer">
     <div class="row">
       <button class="red" id="btnStart">▶ Démarrer</button>
+      <button class="ghost" id="btnNew" hidden>🔄 Nouvelle partie</button>
     </div>
   </div>
   <div class="row" style="margin-top:16px">
@@ -266,6 +277,7 @@ button.sm{min-height:40px}
       <div class="actions">
         <button class="uv" id="btnNextHint">👁 Un autre indice</button>
         <button class="ok" id="btnFoundW">✒ Nous avons trouvé</button>
+        <button class="ghost" id="btnNoSms" hidden>📵 Il manque un message</button>
       </div>
     </div>
   </div>
@@ -379,6 +391,14 @@ button.sm{min-height:40px}
     <label>Volume effets : <input type="range" id="setFxVol" min="0" max="1" step="0.05" value="1"></label>
     <label><input type="checkbox" id="setTaunts" checked> L'esprit parle tout seul au fil du temps</label>
     <label>Basses des ambiances : 0 ◀ <input type="range" id="setBass" min="0" max="1" step="0.05"> ▶ fortes</label>
+    <div class="smsb"><b>📨 Indices par SMS (Brevo)</b>
+      <label><input type="checkbox" id="setSmsOn"> Envoyer l'indice par SMS aux joueurs</label>
+      <label>Quand ?<select id="setSmsMode"><option value="once">Une seule fois : au 3e indice (ou 2e si salle 2 atteinte)</option><option value="each">À chaque indice</option></select></label>
+      <label>Adresse du relais Cloudflare<input type="text" id="setSmsUrl" placeholder="https://xxxx.workers.dev" autocomplete="off"></label>
+      <label>Mot de passe du relais<input type="password" id="setSmsTok" autocomplete="off"></label>
+      <label>Numéros des joueurs (un par ligne)<textarea id="setSmsNums" rows="4" placeholder="06 12 34 56 78"></textarea></label>
+      <label>Tester un seul numéro (choisis dans la liste ou tape-en un)<input type="text" id="smsTestNum" list="smsNumList" inputmode="tel" placeholder="06 12 34 56 78" autocomplete="off"></label><datalist id="smsNumList"></datalist>
+      <div class="row" style="justify-content:flex-start"><button class="sm" id="smsTest1">📨 Tester ce numéro</button><button class="sm" id="smsTest">📨 Tester tous les numéros</button><button class="sm" id="smsTestHint">📨 Simuler un indice découpé</button></div><p class="muted" id="smsStat" style="font-size:.85rem;margin:6px 0 0"></p></div>
     <label><input type="checkbox" id="setRnd" checked> Bruits aléatoires dans le cabanon (pas, coups, chuchotements…)</label>
     <label>Un bruit environ toutes les <input type="number" id="setRndEvery" min="1" max="10" step="0.5" style="width:70px"> min</label>
     <div class="row" style="justify-content:flex-start"><button class="red" id="btnRec">🎙 Enregistrer / modifier les textes</button><button id="btnTestSnd">▶ Tester le son</button></div>
@@ -429,10 +449,11 @@ const T0={
  brief:"« Je suis la fille de Louis Fauvel. Mon père et moi sommes morts dans ce cabanon, il y a très longtemps. Nous n'avons jamais pu en sortir. Une seule nuit par an, le 31 décembre, vous pouvez nous entendre. »",
  brief2:"« Louis Fauvel. Ma fille veut partir… moi, non. Je ne vous laisserai pas la libérer. »",
  brief3:"« Aidez-moi à ouvrir les portes avant minuit. Après, nous resterons enfermés une année de plus. »",
+ sms_pre:"« Chut… Papa nous écoute. Je vais vous parler autrement… »",
  intro:"« Vous êtes là… La trappe s'est refermée. C'est papa. Il ne veut pas que vous avanciez. »",
- st_s1:"« Vous êtes dans la salle 1… Papa vous observe. »",
- st_s2:"« La salle 2… Papa grogne. »",
- st_s3:"« La salle 3… Papa hurle. »",
+ st_s1:"« Vous voici au Seuil… Papa vous observe. »",
+ st_s2:"« L'atelier de Louis… Papa grogne. »",
+ st_s3:"« Le Cabinet des Ombres… Papa hurle. »",
  st_s4:"« Dernière étape… Faites-le ensemble. »",
  ok_p1:"« Bien… Un pas de plus. »",
  ok_p2:"« Papa grogne… Continuez. »",
@@ -467,10 +488,10 @@ const T0={
 };
 const DOCS=[];
 const STAGES=[
- {id:'s1',t:'Sortir de la salle 1',room:'SALLE 1',short:'Salle 1',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:[]},
- {id:'s2',t:'Avancer',room:'SALLE 2',short:'Salle 2',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:[]},
- {id:'s3',t:'Continuer',room:'SALLE 3',short:'Salle 3',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:[],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
- {id:'s4',t:'Terminer',room:'DERNIÈRE ÉTAPE',short:'Libération',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:[]},
+ {id:'s1',t:'Sortir',room:'LE SEUIL',short:'Le Seuil',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:[]},
+ {id:'s2',t:'Avancer',room:'L\'ATELIER DE LOUIS',short:'Atelier de Louis',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:[]},
+ {id:'s3',t:'Continuer',room:'LE CABINET DES OMBRES',short:'Cabinet des Ombres',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:[],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
+ {id:'s4',t:'Terminer',room:'DERNIÈRE ÉTAPE',short:'Fin',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:[]},
 ];
 const PUZ={
  p1:{lab:'Épreuve 1',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
@@ -482,7 +503,7 @@ const PUZ={
 const ORDER=['p1','p2','p3','p4','p5'];
 const TIMED=[900,600,300,60];
 const SNDS=['01_ambiance_rituel_boucle_6min','02_trappe_qui_claque','03_chuchotements','04_battement_coeur_qui_accelere','05_gong_de_minuit','06_rituel_final_montee_et_impact','07_defaite_trop_tard','08_horloge_qui_sarrete','09_porte_qui_grince','10_pas_lourds_au_plafond','11_chaine_qui_traine','12_coups_frappes','13_respiration_lourde','14_douze_coups_de_minuit','15_grondement_du_passage','16_vent_hurlant_boucle_3min','17_sursaut_jumpscare','18_gouttes_eau_boucle_2min','19_tic_tac_horloge_boucle_2min','20_ambiance_autel_tension_boucle_4min'];
-const ESSENTIAL=[['brief_ext','Briefing EXTÉRIEUR (simple, avant d\'entrer)'],['brief','Briefing INTÉRIEUR 1/3 (Angélique)'],['brief2','Briefing INTÉRIEUR 2/3 (Louis · démon)'],['brief3','Briefing INTÉRIEUR 3/3 (Angélique)'],['intro','La trappe se referme'],['st_s1','Étape 1 : salle 1 (trappe)'],['ok_p1','Trappe ouverte'],['st_s2','Étape 2 : salle 2 (porte)'],['ok_p2','Porte de la salle 2 ouverte'],['st_s3','Étape 3 : salle 3 (4 chiffres)'],['ok_p3','Les 4 chiffres trouvés'],['ok_p4','Retour en salle 1'],['st_s4','Étape 4 : la clinche du mur'],['wrong','Mauvais code'],['t600','Il reste 10 min'],['t300','Il reste 5 min'],['t60','Il reste 1 min'],['nudge','Relance (bloqués)'],['win2','Victoire · Louis (démon)'],['win','Victoire · Angélique (merci)'],['lose','Défaite']];
+const ESSENTIAL=[['sms_pre','Avant l\'indice par SMS (Angélique)'],['brief_ext','Briefing EXTÉRIEUR (simple, avant d\'entrer)'],['brief','Briefing INTÉRIEUR 1/3 (Angélique)'],['brief2','Briefing INTÉRIEUR 2/3 (Louis · démon)'],['brief3','Briefing INTÉRIEUR 3/3 (Angélique)'],['intro','La trappe se referme'],['st_s1','Étape 1 : salle 1 (trappe)'],['ok_p1','Trappe ouverte'],['st_s2','Étape 2 : salle 2 (porte)'],['ok_p2','Porte de la salle 2 ouverte'],['st_s3','Étape 3 : salle 3 (4 chiffres)'],['ok_p3','Les 4 chiffres trouvés'],['ok_p4','Retour en salle 1'],['st_s4','Étape 4 : la clinche du mur'],['wrong','Mauvais code'],['t600','Il reste 10 min'],['t300','Il reste 5 min'],['t60','Il reste 1 min'],['nudge','Relance (bloqués)'],['win2','Victoire · Louis (démon)'],['win','Victoire · Angélique (merci)'],['lose','Défaite']];
 
 // =====================================================================
 // ÉTAT LOCAL
@@ -491,7 +512,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const DEF={started:false,ended:false,win:false,mode:'duree',dur:25,cfgV:2,briefV:1,hintPen:0,hintEvery:3,lastHintAt:0,endAt:0,startAt:0,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:0,
- maxHints:0,nudge:4,trap:20,finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,rnd:true,rndEvery:2.5,bass:.6,ambVol:.55,fxVol:1,ambOn:true,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
+ maxHints:0,nudge:4,trap:20,finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,sms:{on:false,mode:'once',url:'',token:'',nums:''},rnd:true,rndEvery:2.5,bass:.6,ambVol:.55,fxVol:1,ambOn:true,smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
 let S=JSON.parse(JSON.stringify(DEF));
 function save(){try{localStorage.setItem('rituel4',JSON.stringify(S))}catch(e){}}
 try{const x=JSON.parse(localStorage.getItem('rituel4')||'null');if(x){if(x.cfgV!==2){['mode','dur','maxHints','nudge','defP','defA','fx'].forEach(k=>delete x[k])}if(x.autoV!==1){x.finale='auto';x.autoV=1}if(x.briefV!==1){if(x.txt)delete x.txt.brief;x.briefV=1}S=Object.assign(S,x)}}catch(e){}
@@ -754,8 +775,8 @@ async function nextSay(){
   if(!it.silentText)$('speech').textContent=txt.length>360?txt.slice(0,360)+'…':txt;
   eyes(true);let dur=0;
   if(it.k){try{if(CLIPS[it.k]||!NOFILE[it.k]){duck(true,fxOf(it.k).p==='demon');dur=await playVoice(it.k)}}catch(e){dur=0}}
-  if(dur){setTimeout(nextSay,dur*1000+350);return}
-  whisper();setTimeout(nextSay,Math.min(6000,Math.max(2500,txt.length*45)));
+  if(dur){setTimeout(nextSay,dur*1000+1200);return}
+  whisper();setTimeout(nextSay,Math.min(16000,Math.max(4500,txt.length*95)));
 }
 
 // =====================================================================
@@ -848,9 +869,9 @@ function hintWait(){const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(
 function updHintUI(){
   const left=hintAvail();
   if(hintFocus&&!S.solved[hintFocus]&&(S.hintLvl[hintFocus]||0)>0){const n=S.hintLvl[hintFocus];$('hintbox').classList.add('on');
-    $('hintLab').textContent=`INDICE ${n} / 3 · ${PUZ[hintFocus].lab.toUpperCase()}`;$('hintTxt').textContent=TX(`h_${hintFocus}_${n-1}`);
+    $('hintLab').textContent=`INDICE ${n} / 3 · ${PUZ[hintFocus].lab.toUpperCase()}`;const mk=S.smsMask===hintFocus+'_'+(n-1);$('hintTxt').textContent=mk?'Un message vient d\'arriver. Lisez-le ensemble.':TX(`h_${hintFocus}_${n-1}`);$('btnNoSms').hidden=!mk;
     $('btnNextHint').disabled=n>=3||left<=0;$('btnNextHint').textContent=n>=3?'Plus d\'indice':'👁 Un autre indice';$('btnFoundW').hidden=PUZ[hintFocus].final}
-  else $('hintbox').classList.remove('on');
+  else{$('hintbox').classList.remove('on');$('btnNoSms').hidden=true}
   $('btnHint').disabled=left<=0;$('btnHint').textContent=left<=0?'👁 Prochain indice dans '+fmt(hintWait()):'👁 Demander un indice'+(left>1?' ('+left+' disponibles)':'');
 }
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3500)}
@@ -860,6 +881,43 @@ function announceStage(){const st=curStage();if(!S.said['st_'+st.id]){S.said['st
 // =====================================================================
 // PARTIE : actions
 // =====================================================================
+// ---------- SMS (Brevo via relais Cloudflare) ----------
+function smsNums(){const out=[];String((S.sms||{}).nums||'').split(/[\n,;]+/).forEach(l=>{let d=l.replace(/\D/g,'');if(!d)return;if(d.length===10&&d[0]==='0')d='33'+d.slice(1);else if(d.startsWith('0033'))d=d.slice(2);if(d.length>=9&&d.length<=15&&!out.includes(d))out.push(d)});return out}
+function smsDue(){const m=S.sms||{};if(!m.on||!m.url||!m.token||!smsNums().length)return false;if(m.mode==='each')return true;if(S.smsDone)return false;const k=S.hintCount+1;return k>=3||(k>=2&&S.stage>=1)}
+const GSM=/[A-Za-z0-9 \n@£$¥èéùìòÇØøÅåÆæßÉ!"#%&'()*+,\-.\/:;<=>?¡ÄÖÑÜ§¿äöñüà]/;
+function smsClean(t){t=t.replace(/[«»]/g,'').replace(/…/g,'...').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,'oe').replace(/\s+/g,' ').trim();
+  return Array.from(t).map(ch=>{if(GSM.test(ch))return ch;const d=ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return GSM.test(d)?d:''}).join('')}
+function smsSplit(text,nums){const words=smsClean(text).split(' ').filter(Boolean),P=Math.max(1,Math.min(nums.length,words.length)),per=Math.ceil(words.length/P),parts=[];
+  for(let i=0;i<P;i++)parts.push(words.slice(i*per,(i+1)*per).join(' '));
+  return nums.map((to,i)=>({to,text:i<parts.length&&parts[i]?(P>1?`(${i+1}/${P}) `:'')+parts[i]:'Ecoutez les autres...'}))}
+async function smsSend(msgs){const m=S.sms||{};const r=await fetch(m.url,{method:'POST',headers:{'content-type':'application/json','x-token':m.token},body:JSON.stringify({messages:msgs})});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok&&j.ok!==false,j}}
+let glTimer=0;
+function glitchOn(ms){
+  const g=$('glitch'),cv=$('glNoise'),x=cv.getContext('2d'),id=x.createImageData(160,100),sv=$('glCrack');
+  let d='';const ox=15+Math.random()*70,oy=15+Math.random()*70;for(let k=0;k<9;k++){let px=ox,py=oy,a=Math.random()*6.28;d+=`M${px.toFixed(1)} ${py.toFixed(1)}`;for(let s2=0;s2<6;s2++){a+=(Math.random()-.5)*1.1;const l=4+Math.random()*13;px+=Math.cos(a)*l;py+=Math.sin(a)*l;d+=`L${px.toFixed(1)} ${py.toFixed(1)}`}}
+  sv.innerHTML=`<path d="${d}"/>`;g.classList.remove('fade');g.classList.add('on');document.body.classList.add('glitching');
+  clearInterval(glTimer);glTimer=setInterval(()=>{for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255|0;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=Math.random()<.5?255:0}x.putImageData(id,0,0)},70);
+  glitchSound(ms);
+  setTimeout(()=>g.classList.add('fade'),Math.max(500,ms-800));
+  setTimeout(()=>{g.classList.remove('on','fade');document.body.classList.remove('glitching');clearInterval(glTimer)},ms)}
+function glitchSound(ms){try{const c=ac();stab();for(let i=0;i<16;i++){const t=c.currentTime+Math.random()*(ms/1000-1),s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=900+Math.random()*700;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.04+Math.random()*.12);s.connect(f);f.connect(g);g.connect(fxBus);s.start(t,Math.random()*2);s.stop(t+.25)}}catch(e){}}
+function smsHint(p,n){
+  glitchOn(6500);sayNow('sms_pre');
+  const msgs=smsSplit(TX(`h_${p}_${n}`),smsNums());
+  setTimeout(async()=>{let ok=false;try{ok=(await smsSend(msgs)).ok}catch(e){}
+    if(ok)logE(`SMS envoyés (${msgs.length})`);
+    else{S.smsMask=null;save();updHintUI();toast('SMS impossible : l\'indice est affiché ici');logE('Échec SMS : indice affiché sur la tablette')}},2500)}
+$('btnNoSms').onclick=()=>{if(!hintFocus)return;const n=S.hintLvl[hintFocus]||1;S.smsMask=null;save();updHintUI();sayNow(`h_${hintFocus}_${n-1}`)};
+function smsFillList(){$('smsNumList').innerHTML=smsNums().map(n=>`<option value="0${n.slice(2)}">`).join('')}
+function smsOne(txt){const d=$('smsTestNum').value.replace(/\D/g,'');let n=d;if(n.length===10&&n[0]==='0')n='33'+n.slice(1);else if(n.startsWith('0033'))n=n.slice(2);return n.length>=9&&n.length<=15?n:''}
+async function smsRun(msgs,label){readSet();if(!S.sms.url||!S.sms.token){$('smsStat').textContent='⚠ Remplis l\'adresse et le mot de passe du relais.';return}
+  if(!msgs.length){$('smsStat').textContent='⚠ Aucun numéro valide.';return}
+  $('smsStat').textContent='⏳ Envoi…';try{const r=await smsSend(msgs);$('smsStat').textContent=r.ok?'✅ '+label+' ('+msgs.length+' SMS). Vérifie les téléphones.':'⚠ Échec : '+JSON.stringify(r.j).slice(0,140)}catch(e){$('smsStat').textContent='⚠ Relais injoignable (adresse ou connexion).'}}
+$('setSmsNums').addEventListener('input',smsFillList);
+$('smsTest1').onclick=()=>{const n=smsOne();if(!n){$('smsStat').textContent='⚠ Numéro invalide (ex. 06 12 34 56 78).';return}smsRun([{to:n,text:'Test OK. Message de la tablette du cabanon.'}],'Test envoyé')};
+$('smsTestHint').onclick=()=>{readSet();smsRun(smsSplit(TX('h_p1_0'),smsNums()),'Indice de test découpé')};
+$('smsTest').onclick=async()=>{readSet();const nums=smsNums();if(!nums.length||!S.sms.url||!S.sms.token){$('smsStat').textContent='⚠ Remplis l\'adresse, le mot de passe et au moins un numéro.';return}
+  $('smsStat').textContent='⏳ Envoi…';try{const r=await smsSend(nums.map(to=>({to,text:'Test OK. Message de la tablette du cabanon.'})));$('smsStat').textContent=r.ok?'✅ '+nums.length+' SMS envoyé(s). Vérifie les téléphones.':'⚠ Échec : '+JSON.stringify(r.j).slice(0,140)}catch(e){$('smsStat').textContent='⚠ Relais injoignable (adresse ou connexion).'}};
 function askHint(){
   const open=openPuzzles();if(!open.length)return;
   if(open.length===1){giveHint(open[0]);return}
@@ -869,7 +927,12 @@ $('pickList').addEventListener('click',e=>{const b=e.target.closest('button[data
 function giveHint(p,fromMJ){
   const n=S.hintLvl[p]||0;if(n>=3){hintFocus=p;updHintUI();return}
   if(!fromMJ&&hintAvail()<=0){toast('Prochain indice dans '+fmt(hintWait()));return}
-  S.hintLvl[p]=n+1;if(!fromMJ){S.hintCount++;S.lastHintAt=now();if(S.hintPen){S.penalty+=S.hintPen}}S.lastAct=now();hintFocus=p;save();render();stab();sayNow(`h_${p}_${n}`);
+  const viaSms=!fromMJ&&smsDue();
+  S.hintLvl[p]=n+1;if(!fromMJ){S.hintCount++;S.lastHintAt=now();if(S.hintPen){S.penalty+=S.hintPen}}S.lastAct=now();hintFocus=p;
+  if(viaSms){S.smsDone=true;S.smsMask=p+'_'+n}
+  save();render();
+  if(viaSms){smsHint(p,n);logE(`Indice ${n+1} par SMS : ${PUZ[p].lab}`);return}
+  stab();sayNow(`h_${p}_${n}`);
   logE(`${fromMJ?'MJ → ':''}Indice ${n+1} : ${PUZ[p].lab}`);
 }
 function submitWord(){
@@ -981,16 +1044,16 @@ const EDCODE='0909';
 function lbl(k){const e=ESSENTIAL.find(x=>x[0]===k);if(e)return e[1];const m=k.match(/^h_(p\d)_(\d)$/);if(m)return `Indice ${+m[2]+1} · ${PUZ[m[1]]?PUZ[m[1]].lab:m[1]}`;const d=DOCS.find(x=>x.k===k);if(d)return 'Document : '+d.t;return k}
 function applyEd(){
   Object.entries(S.ed.puz||{}).forEach(([p,v])=>{if(PUZ[p]){if(v.lab)PUZ[p].lab=v.lab;if(v.ans&&PUZ[p].ans)PUZ[p].ans=v.ans}});
-  Object.entries(S.ed.st||{}).forEach(([id,v])=>{const st=STAGES.find(x=>x.id===id);if(st){if(v.t)st.t=v.t;if(v.sub)st.sub=v.sub}});
+  Object.entries(S.ed.st||{}).forEach(([id,v])=>{const st=STAGES.find(x=>x.id===id);if(st){if(v.t)st.t=v.t;if(v.sub)st.sub=v.sub;if(v.room){st.room=v.room;st.short=v.room.charAt(0)+v.room.slice(1).toLowerCase()}}});
 }
 applyEd();
 const noteBox=(k)=>`<input class="edn" data-note="${esc(k)}" placeholder="📝 Note : ce qui ne va pas, ce que tu changerais…" value="${esc(S.notes[k]||'')}">`;
 function renderEd(){
   let h='';
   h+=`<details open><summary>📝 Notes générales</summary><textarea class="edt" data-g="1" rows="3" placeholder="Remarques sur l'ensemble : rythme, ambiance, durée, ce qui manque…">${esc(S.gnote||'')}</textarea></details>`;
-  h+=`<details><summary>🚪 Étapes (${STAGES.length})</summary>`+STAGES.map(st=>`<div class="edi"><b class="muted">${esc(st.id)} · ${esc(st.room)}</b><input class="edt1" data-st="${st.id}" data-f="t" value="${esc(st.t)}"><input class="edt1" data-st="${st.id}" data-f="sub" value="${esc(st.sub)}">${noteBox('st:'+st.id)}</div>`).join('')+'</details>';
+  h+=`<details><summary>🚪 Étapes (${STAGES.length})</summary>`+STAGES.map(st=>`<div class="edi"><b class="muted">${esc(st.id)} · ${esc(st.room)}</b><input class="edt1" data-st="${st.id}" data-f="room" value="${esc(st.room)}" placeholder="Nom de la salle"><input class="edt1" data-st="${st.id}" data-f="t" value="${esc(st.t)}"><input class="edt1" data-st="${st.id}" data-f="sub" value="${esc(st.sub)}">${noteBox('st:'+st.id)}</div>`).join('')+'</details>';
   h+=`<details><summary>🧩 Énigmes et mots à trouver (${ORDER.length})</summary>`+ORDER.map(p=>`<div class="edi"><b class="muted">${p}</b><input class="edt1" data-pl="${p}" value="${esc(PUZ[p].lab)}">${PUZ[p].ans?`<label class="muted" style="font-size:.8rem">Réponse(s) acceptée(s), séparées par une virgule : <input class="edt1" data-pa="${p}" value="${esc(PUZ[p].ans.join(', '))}"></label>`:'<span class="muted" style="font-size:.8rem">Énigme finale (pas de mot)</span>'}${noteBox('puz:'+p)}</div>`).join('')+'</details>';
-  const keys=Object.keys(T0);const grp=[['🗣 Briefings et phrases de l\'esprit',keys.filter(k=>/^(brief|intro|st_|ok_|wrong|notyet|t\d|nudge|win|lose)/.test(k))],['💡 Indices',keys.filter(k=>/^h_/.test(k))],['📜 Documents (papiers, journal, formule)',keys.filter(k=>/^d_/.test(k))],['Autres',keys.filter(k=>!/^(brief|intro|st_|ok_|wrong|notyet|t\d|nudge|win|lose|h_|d_)/.test(k))]];
+  const keys=Object.keys(T0);const grp=[['🗣 Briefings et phrases de l\'esprit',keys.filter(k=>/^(brief|intro|sms_|st_|ok_|wrong|notyet|t\d|nudge|win|lose)/.test(k))],['💡 Indices',keys.filter(k=>/^h_/.test(k))],['📜 Documents (papiers, journal, formule)',keys.filter(k=>/^d_/.test(k))],['Autres',keys.filter(k=>!/^(brief|intro|st_|ok_|wrong|notyet|t\d|nudge|win|lose|h_|d_)/.test(k))]];
   grp.forEach(([t,ks])=>{if(!ks.length)return;h+=`<details><summary>${t} (${ks.length})</summary>`+ks.map(k=>`<div class="edi"><b class="muted">${esc(lbl(k))}</b><textarea class="edt" data-k="${k}" rows="${Math.min(9,Math.ceil(TX(k).length/80)+TX(k).split('\n').length-1)}">${esc(TX(k))}</textarea>${noteBox(k)}</div>`).join('')+'</details>'});
   $('edBody').innerHTML=h;
 }
@@ -1001,7 +1064,7 @@ $('edBody').addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.note)S.notes[t.dataset.note]=t.value;
   else if(t.dataset.pl){S.ed.puz[t.dataset.pl]=Object.assign(S.ed.puz[t.dataset.pl]||{},{lab:t.value});PUZ[t.dataset.pl].lab=t.value}
   else if(t.dataset.pa){const a=t.value.split(',').map(x=>x.trim()).filter(Boolean);S.ed.puz[t.dataset.pa]=Object.assign(S.ed.puz[t.dataset.pa]||{},{ans:a});if(a.length)PUZ[t.dataset.pa].ans=a}
-  else if(t.dataset.st){S.ed.st[t.dataset.st]=Object.assign(S.ed.st[t.dataset.st]||{},{[t.dataset.f]:t.value});const st=STAGES.find(x=>x.id===t.dataset.st);if(st)st[t.dataset.f]=t.value}
+  else if(t.dataset.st){S.ed.st[t.dataset.st]=Object.assign(S.ed.st[t.dataset.st]||{},{[t.dataset.f]:t.value});const st=STAGES.find(x=>x.id===t.dataset.st);if(st){st[t.dataset.f]=t.value;if(t.dataset.f==='room')st.short=t.value.charAt(0)+t.value.slice(1).toLowerCase()}}
   else return;
   save()});
 function buildExport(){
@@ -1028,7 +1091,7 @@ $('edFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   if(d.textes)Object.entries(d.textes).forEach(([k,v])=>{if(v.modifie&&T0[k]!==undefined)S.txt[k]=v.text});
   if(d.notes)S.notes=d.notes;if(d.notes_generales!=null)S.gnote=d.notes_generales;
   if(d.enigmes)d.enigmes.forEach(x=>{if(PUZ[x.id]){S.ed.puz[x.id]={lab:x.libelle,ans:x.reponses||undefined}}});
-  if(d.etapes)d.etapes.forEach(x=>{S.ed.st[x.id]={t:x.titre,sub:x.sous_titre}});
+  if(d.etapes)d.etapes.forEach(x=>{S.ed.st[x.id]={t:x.titre,sub:x.sous_titre,room:x.salle}});
   save();applyEd();renderEd();toast('📥 Importé')}catch(x){toast('⚠ Fichier non reconnu')}};
 $('edTest').onclick=()=>{$('mEd').classList.remove('on');show('intro');toast('Test : touche « Monter chez Fauvel »')};
 
@@ -1046,7 +1109,7 @@ async function keepAwake(){try{if('wakeLock' in navigator)await navigator.wakeLo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ROLE==='player'&&S.started&&!S.ended)keepAwake()});
 function start(opts){
   ac();keepAwake();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
-  if(!S.started){Object.assign(S,{started:true,ended:false,win:false,startAt:now(),endAt:now()+S.dur*60000,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:now(),said:{},docs:['brief'],seen:['brief'],lastAct:now(),hist:[],log:[]});logE('Partie lancée');save()}
+  if(!S.started){Object.assign(S,{started:true,ended:false,win:false,startAt:now(),endAt:now()+S.dur*60000,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:now(),smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:now(),hist:[],log:[]});logE('Partie lancée');save()}
   if(DB)loadRemoteVoices();show('game');render();setAmb(curStage().amb);
   if(opts&&opts.remote&&!S.said.trap){S.said.trap=1;save();setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1200)}
   tick();if(S.said.trap)announceStage();pushState();
@@ -1119,14 +1182,16 @@ function updSndStat(){const n=SNDS.filter(s=>CLIPS['snd:'+s]).length;$('sndStat'
 $('btnImport').onclick=()=>$('sndFiles').click();
 $('sndFiles').onchange=async e=>{let n=0;for(const f of e.target.files){const base=f.name.replace(/\.[^.]+$/,'');const m=LIB.map(x=>x.id).find(s=>s===base)||SNDS.find(s=>base.startsWith(s.slice(0,3)));if(m){CLIPS['snd:'+m]={blob:f};delete SB[m];await idbPut('snd:'+m,f);n++}}e.target.value='';updSndStat();toast(`🔊 ${n} son(s) importé(s)`)};
 $('btnTestSnd').onclick=()=>{ac();sfx('02_trappe_qui_claque')};
-function openSet(){renderLib();document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){renderLib();document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.nudge=+$('setNudge').value;S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||3);S.finale=$('setFinale').value;
-  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
+  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
 ['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('btnUndo').onclick=undo;
-$('btnReset').onclick=async()=>{if(!(await ask('Remettre la partie à zéro ? (les voix sont conservées)')))return;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();show('intro');$('mSet').classList.remove('on');pushState()};
+async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
+$('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
+$('btnNew').onclick=()=>resetGame('Commencer une autre partie ? La partie en cours sera effacée (voix et réglages conservés).');
 
 function recGroups(){
   const hints=[];ORDER.forEach(p=>[0,1,2].forEach(n=>hints.push([`h_${p}_${n}`,`${PUZ[p].lab} · indice ${n+1}`])));
@@ -1230,7 +1295,7 @@ $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textConten
 $('btnRestart').onclick=async()=>{if(!(await ask('Nouvelle partie ?')))return;S.started=false;S.ended=false;save();show('intro')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
 idbLoad();
-if(S.started&&!S.ended)$('btnStart').textContent='▶ Reprendre la partie';
+if(S.started&&!S.ended){$('btnStart').textContent='▶ Reprendre la partie';$('btnNew').hidden=false}
 if(S.ended){S.started=false;S.ended=false;save()}
 if(ROLE==='mj'){show('mj')}
 initDB();
