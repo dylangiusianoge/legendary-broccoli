@@ -494,7 +494,7 @@ const STAGES=[
  {id:'s4',t:'Terminer',room:'LE CABINET DES OMBRES',short:'Cabinet des Ombres',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:[]},
 ];
 const PUZ={
- p1:{lab:'Épreuve 1',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
+ p1:{lab:'Épreuve 1',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['15_grondement_du_passage'],after:'03_chuchotements'},
  p2:{lab:'Épreuve 2',det:'Porte salle 2 : gant noir (clé) + tournevis',ok:[],sfx:[]},
  p3:{lab:'Épreuve 3',det:'Code 1902 : 19 sous le cône, 0 derrière la plus belle photo, 2 derrière la croix en métal',ans:['1902'],ok:[],sfx:['15_grondement_du_passage']},
  p4:{lab:'Épreuve 4',det:'Cadenas à code ouvert : tenir la clinche (salle 2) pendant que la porte de la salle 1 s\'ouvre',ok:[],sfx:['09_porte_qui_grince']},
@@ -623,7 +623,7 @@ async function bufOf(k){let c=CLIPS[k];if(!c&&k&&!k.startsWith('snd:')&&!NOFILE[
 function sndURL(n){return CLIPS['snd:'+n]?URL.createObjectURL(CLIPS['snd:'+n].blob):'sons/'+n+'.mp3'}
 const SB={};
 async function sndBuf(n){if(SB[n]!==undefined)return SB[n];let b=null;try{if(CLIPS['snd:'+n])b=await bufOf('snd:'+n);else{const r=await fetch('sons/'+n+'.mp3');if(r.ok)b=await ac().decodeAudioData(await r.arrayBuffer())}}catch(e){b=null}SB[n]=b;return b}
-const SFX_FX={'12_coups_frappes':{lp:1100},'11_chaine_qui_traine':{lp:3000,max:4.1}};
+const SFX_FX={'12_coups_frappes':{lp:1100},'03_chuchotements':{lp:1500},'11_chaine_qui_traine':{lp:3000,max:4.1}};
 function shapeStart(n,s,c,dest,when){const f=SFX_FX[n];let o=s;if(f&&f.lp){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=f.lp;lp.Q.value=.5;s.connect(lp);o=lp}
   if(f&&f.max){const g=c.createGain();g.gain.setValueAtTime(1,when);g.gain.setValueAtTime(1,when+Math.max(.1,f.max-1));g.gain.linearRampToValueAtTime(0,when+f.max);o.connect(g);g.connect(dest);s.start(when);s.stop(when+f.max+.05)}else{o.connect(dest);s.start(when)}}
 async function sfx(n,delay=0){
@@ -785,7 +785,7 @@ async function nextSay(){
 function midnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);return m.getTime()}
 function remOf(st){return((st.mode==='minuit'?midnight():st.endAt)-now())/1000-(st.penalty||0)*60}
 function fmt(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')}
-const RND_POOL=['03_chuchotements','10_pas_lourds_au_plafond','12_coups_frappes','13_respiration_lourde','11_chaine_qui_traine','09_porte_qui_grince'];
+const RND_POOL=['03_chuchotements','10_pas_lourds_au_plafond','12_coups_frappes','13_respiration_lourde','09_porte_qui_grince'];
 const RND={next:0,last:'',n:0,voiceAt:0};
 function rndGap(r){const base=Math.max(1,+S.rndEvery||2.5)*60000;return base*(r<480?.65:1)*(.6+Math.random()*.8)}
 async function rndSfx(n){const b=await sndBuf(n);if(!b){fallbackSfx(n);return}const c=ac(),src=c.createBufferSource();src.buffer=b;const g=c.createGain();g.gain.value=.45+Math.random()*.4;let o=g;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;g.connect(pn);o=pn}o.connect(fxBus);shapeStart(n,src,c,g,c.currentTime)}
