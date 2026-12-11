@@ -453,8 +453,8 @@ const T0={
  intro:"« Vous êtes là… La trappe s'est refermée. C'est papa. Il ne veut pas que vous avanciez. »",
  st_s1:"« Vous voici au Seuil… Papa vous observe. »",
  st_s2:"« L'atelier de Louis… Papa grogne. »",
- st_s3:"« Le Cabinet des Ombres… Papa hurle. »",
- st_s4:"« Dernière étape… Faites-le ensemble. »",
+ st_s3:"« Le Passage… Papa hurle. »",
+ st_s4:"« Le Cabinet des Ombres… Faites-le ensemble. »",
  ok_p1:"« Bien… Un pas de plus. »",
  ok_p2:"« Papa grogne… Continuez. »",
  ok_p3:"« Papa hurle… Vous approchez. »",
@@ -468,7 +468,7 @@ const T0={
  t60:"« Une minute. Elle restera avec moi. »",
  nudge:"« Vous cherchez toujours ? Demandez-moi un indice… Papa ne m'entend pas quand je murmure. »",
  win:"« Merci… Je sens la lumière. Je pars enfin. »",
- win2:"« Non… Angélique… Ne me laisse pas… »",
+ win2:"« Non… Jeanne… Ne me laisse pas… »",
  lose:"« Minuit. Trop tard. Elle reste avec moi… pour toujours. »",
  h_p1_0:"« Papa a tout fermé… La trappe est verrouillée par un cadenas. Cherchez la clé… »",
  h_p1_1:"« Regardez la chaîne : la clé est tout au bout. »",
@@ -476,34 +476,34 @@ const T0={
  h_p2_0:"« Papa gardait toujours quelque chose sur lui… un gant noir. »",
  h_p2_1:"« Regardez sur la table… et sous l'établi, à côté de la porte. »",
  h_p2_2:"« La clé est dans le gant noir, sur la table. Le tournevis est sous l'établi : il remplace la poignée. »",
- h_p3_0:"« Papa a caché quatre chiffres. Les deux premiers sont sous le code de la salle 1. »",
- h_p3_1:"« Le troisième chiffre est caché derrière une photo. »",
- h_p3_2:"« Le dernier, le plus difficile, est derrière l'applique en métal sur le mur. Donnez-moi les quatre chiffres dans l'ordre. »",
- h_p4_0:"« Une porte reste fermée… et vous avez un outil. »",
- h_p4_1:"« Le tournevis de papa peut servir de clinche. »",
- h_p4_2:"« Utilisez le tournevis comme une clinche pour ouvrir la porte. Vous retrouverez la salle 1. »",
- h_p5_0:"« Il reste une dernière chose, dans la salle 2… »",
- h_p5_1:"« Cherchez la clinche dans le mur de la salle 2. »",
- h_p5_2:"« Restez appuyés sur la clinche : tant que vous la tenez, l'accès entre la salle 1 et la salle 3 reste ouvert. »",
+ h_p3_0:"« Papa a caché quatre chiffres. Les deux premiers sont sous le cône. »",
+ h_p3_1:"« Le troisième est derrière la plus belle photo. »",
+ h_p3_2:"« Le dernier est derrière la croix en métal. Donnez-moi les quatre chiffres dans l'ordre. »",
+ h_p4_0:"« Le cadenas protège quelque chose, dans la salle 2… »",
+ h_p4_1:"« Une clinche, dans le mur. Il faut rester appuyé dessus. »",
+ h_p4_2:"« L'un de vous reste appuyé sur la clinche, dans la salle 2. Pendant ce temps, ouvrez la porte de la salle 1 qui mène plus loin. »",
+ h_p5_0:"« Dans la dernière salle… un tableau. Regardez-le bien. »",
+ h_p5_1:"« C'est un rébus. Dites-le à voix haute, en cherchant les sons. »",
+ h_p5_2:"« Le rébus cache le prénom de ma fille. Hurlez-le, tous ensemble. »",
 };
 const DOCS=[];
 const STAGES=[
  {id:'s1',t:'Sortir',room:'LE SEUIL',short:'Le Seuil',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','16_vent_hurlant_boucle_3min'],p:['p1'],docs:[]},
  {id:'s2',t:'Avancer',room:'L\'ATELIER DE LOUIS',short:'Atelier de Louis',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','18_gouttes_eau_boucle_2min'],p:['p2'],docs:[]},
- {id:'s3',t:'Continuer',room:'LE CABINET DES OMBRES',short:'Cabinet des Ombres',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:[],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
- {id:'s4',t:'Terminer',room:'DERNIÈRE ÉTAPE',short:'Fin',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:[]},
+ {id:'s3',t:'Continuer',room:'LE PASSAGE',short:'Le Passage',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['01_ambiance_rituel_boucle_6min','19_tic_tac_horloge_boucle_2min'],p:['p3','p4'],docs:[],sfx:['09_porte_qui_grince','08_horloge_qui_sarrete']},
+ {id:'s4',t:'Terminer',room:'LE CABINET DES OMBRES',short:'Cabinet des Ombres',sub:'Cherchez. Demandez un indice si vous êtes bloqués.',amb:['20_ambiance_autel_tension_boucle_4min'],p:['p5'],docs:[]},
 ];
 const PUZ={
  p1:{lab:'Épreuve 1',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['11_chaine_qui_traine'],after:'03_chuchotements'},
  p2:{lab:'Épreuve 2',det:'Porte salle 2 : gant noir (clé) + tournevis',ok:[],sfx:[]},
- p3:{lab:'Épreuve 3',det:'4 chiffres cachés (code 7426)',ans:['7426'],ok:[],sfx:['15_grondement_du_passage']},
- p4:{lab:'Épreuve 4',det:'Tournevis comme clinche → salle 1',ok:[],sfx:['15_grondement_du_passage']},
- p5:{lab:'Épreuve finale',det:'Tenir la clinche du mur (salle 2)',final:1},
+ p3:{lab:'Épreuve 3',det:'Code 1902 : 19 sous le cône, 0 derrière la plus belle photo, 2 derrière la croix en métal',ans:['1902'],ok:[],sfx:['15_grondement_du_passage']},
+ p4:{lab:'Épreuve 4',det:'Cadenas à code ouvert : tenir la clinche (salle 2) pendant que la porte de la salle 1 s\'ouvre',ok:[],sfx:['09_porte_qui_grince']},
+ p5:{lab:'Épreuve finale',det:'Salle 3 : rébus du tableau, hurler le prénom (tu déclenches la victoire)',final:1},
 };
 const ORDER=['p1','p2','p3','p4','p5'];
 const TIMED=[900,600,300,60];
 const SNDS=['01_ambiance_rituel_boucle_6min','02_trappe_qui_claque','03_chuchotements','04_battement_coeur_qui_accelere','05_gong_de_minuit','06_rituel_final_montee_et_impact','07_defaite_trop_tard','08_horloge_qui_sarrete','09_porte_qui_grince','10_pas_lourds_au_plafond','11_chaine_qui_traine','12_coups_frappes','13_respiration_lourde','14_douze_coups_de_minuit','15_grondement_du_passage','16_vent_hurlant_boucle_3min','17_sursaut_jumpscare','18_gouttes_eau_boucle_2min','19_tic_tac_horloge_boucle_2min','20_ambiance_autel_tension_boucle_4min'];
-const ESSENTIAL=[['sms_pre','Avant l\'indice par SMS (Angélique)'],['brief_ext','Briefing EXTÉRIEUR (simple, avant d\'entrer)'],['brief','Briefing INTÉRIEUR 1/3 (Angélique)'],['brief2','Briefing INTÉRIEUR 2/3 (Louis · démon)'],['brief3','Briefing INTÉRIEUR 3/3 (Angélique)'],['intro','La trappe se referme'],['st_s1','Étape 1 : salle 1 (trappe)'],['ok_p1','Trappe ouverte'],['st_s2','Étape 2 : salle 2 (porte)'],['ok_p2','Porte de la salle 2 ouverte'],['st_s3','Étape 3 : salle 3 (4 chiffres)'],['ok_p3','Les 4 chiffres trouvés'],['ok_p4','Retour en salle 1'],['st_s4','Étape 4 : la clinche du mur'],['wrong','Mauvais code'],['t600','Il reste 10 min'],['t300','Il reste 5 min'],['t60','Il reste 1 min'],['nudge','Relance (bloqués)'],['win2','Victoire · Louis (démon)'],['win','Victoire · Angélique (merci)'],['lose','Défaite']];
+const ESSENTIAL=[['sms_pre','Avant l\'indice par SMS (Jeanne)'],['brief_ext','Briefing EXTÉRIEUR (simple, avant d\'entrer)'],['brief','Briefing INTÉRIEUR 1/3 (Jeanne)'],['brief2','Briefing INTÉRIEUR 2/3 (Louis · démon)'],['brief3','Briefing INTÉRIEUR 3/3 (Jeanne)'],['intro','La trappe se referme'],['st_s1','Étape 1 : salle 1 (trappe)'],['ok_p1','Trappe ouverte'],['st_s2','Étape 2 : salle 2 (porte)'],['ok_p2','Porte de la salle 2 ouverte'],['st_s3','Étape 3 : salle 3 (4 chiffres)'],['ok_p3','Les 4 chiffres trouvés'],['ok_p4','Retour en salle 1'],['st_s4','Étape 4 : la clinche du mur'],['wrong','Mauvais code'],['t600','Il reste 10 min'],['t300','Il reste 5 min'],['t60','Il reste 1 min'],['nudge','Relance (bloqués)'],['win2','Victoire · Louis (démon)'],['win','Victoire · Jeanne (merci)'],['lose','Défaite']];
 
 // =====================================================================
 // ÉTAT LOCAL
@@ -838,7 +838,7 @@ function tick(){
   if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere')}
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
   if(S.nudge&&S.said.trap&&now()-S.lastAct>S.nudge*60000&&!busy){S.lastAct=now();save();say('nudge');logE('Relance automatique (bloqués)')}
-  if(S.stage===3&&S.finale==='mj'&&now()-S.stageAt>120000)$('btnRitual').hidden=false;
+  
   rndTick(r);bassTick(r);spikeTick(r);blankTick(r);if(now()-(window._au||0)>5000){window._au=now();applyAmb()}
   if(now()-(window._hu||0)>900){window._hu=now();updHintUI()}
   if(r<=0)finish(false);
@@ -859,7 +859,7 @@ function render(){
   $('sroom').textContent=st.room;$('stitle').textContent=st.t;$('ssub').textContent=st.sub;
   $('plist').innerHTML=st.p.filter(p=>!PUZ[p].final).map(p=>`<div class="pz ${S.solved[p]?'done':''}"><span class="ic">${S.solved[p]?'✓':'·'}</span>${esc(PUZ[p].lab)}</div>`).join('');
   const fin=S.stage===3;
-  $('wordZone').hidden=fin;$('finalZone').hidden=!fin;$('btnRitual').hidden=fin&&S.finale==='mj'&&now()-S.stageAt<120000;
+  $('wordZone').hidden=fin;$('finalZone').hidden=true;$('btnRitual').hidden=true;
   updHintUI();
   $('hintCount').textContent=`Indices utilisés : ${S.hintCount}`;
 }
@@ -1119,7 +1119,7 @@ function finish(win,afterRise){
   $('blackout').classList.add('on');
   logE(win?'VICTOIRE':'DÉFAITE');
   if(win){$('endKick').textContent='LES ESPRITS SONT LIBRES';$('endTitle').textContent='Vous les avez libérés !';
-    $('endText').innerHTML='Angélique est enfin libre, et Louis a trouvé le repos. Merci.<br><br><b>La trappe s\'ouvre. Descendez… et bonne année !</b>';
+    $('endText').innerHTML='Jeanne est enfin libre, et Louis a trouvé le repos. Merci.<br><br><b>Bonne année !</b>';
     sayNow('win2',{silentText:true});say('win',{silentText:true});setTimeout(()=>{show('end');sfx('05_gong_de_minuit');$('blackout').classList.remove('on');confetti()},3500)}
   else{$('endKick').textContent='MINUIT';$('endTitle').textContent='Ils restent enfermés';$('endText').textContent=TX('lose');
     sfx('07_defaite_trop_tard');setTimeout(()=>{show('end');$('blackout').classList.remove('on');sayNow('lose',{silentText:true})},3500)}
