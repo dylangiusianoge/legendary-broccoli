@@ -391,6 +391,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label>Volume effets : <input type="range" id="setFxVol" min="0" max="1" step="0.05" value="1"></label>
     <label><input type="checkbox" id="setTaunts" checked> L'esprit parle tout seul au fil du temps</label>
     <label>Basses des ambiances : 0 ◀ <input type="range" id="setBass" min="0" max="1" step="0.05"> ▶ fortes</label>
+    <div class="smsb" style="margin-bottom:8px"><label><input type="checkbox" id="setNoDelay"> <b>🧪 Mode test : indices sans délai</b> (à décocher avant le 31 !)</label></div>
     <div class="smsb"><b>📨 Indices par SMS (Brevo)</b>
       <label><input type="checkbox" id="setSmsOn"> Envoyer l'indice par SMS aux joueurs</label>
       <label>Quand ?<select id="setSmsMode"><option value="once">Tous les indices à partir du cadenas à 4 chiffres</option><option value="each">Tous les indices dès le début</option></select></label>
@@ -429,7 +430,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <p class="muted" style="font-size:.9rem;margin:0">Modifie le texte si tu veux, puis ⏺ pour enregistrer (⏹ pour arrêter). ▶ réécoute avec l'effet. 📂 importe un mémo vocal. Une phrase non enregistrée s'affiche seulement en texte.</p>
   <p id="recStat" style="font-family:var(--type);font-size:.85rem;color:var(--gold)"></p>
   <div id="recMsg" class="hintbox on" style="display:none;text-align:left;margin-bottom:8px"></div>
-  <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button class="sm" id="bkSave">💾 Sauvegarder voix + textes (fichier)</button><button class="sm" id="bkLoad">📥 Restaurer une sauvegarde</button><button class="sm" id="bkSend" style="display:none">📤 Envoyer toutes les voix à la tablette</button></div>
+  <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button class="sm" id="bkSave">💾 Sauvegarder voix + textes (fichier)</button><button class="sm" id="bkLoad">📥 Restaurer une sauvegarde</button><button class="sm" id="bkPub">☁ Publier pour tous les appareils</button><button class="sm" id="bkSend" style="display:none">📤 Envoyer toutes les voix à la tablette</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
   <div class="settings" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px">
     <p class="muted" style="font-size:.85rem;margin:2px 0 6px">Deux voix : <b>😈 Démon</b> (menaces, temps qui passe, défaite) et <b>👧 Petite fille</b> (accueil, indices, étapes). Tu enregistres avec ta voix, l'app la transforme. « Automatique » choisit la voix selon la phrase ; tu peux la changer phrase par phrase.</p>
@@ -864,7 +865,7 @@ function render(){
   $('hintCount').textContent=`Indices utilisés : ${S.hintCount}`;
 }
 let hintFocus=null;
-function hintAvail(){if(!S.started)return 0;const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(now()-S.startAt)/1000);return Math.floor(el/ev)-S.hintCount}
+function hintAvail(){if(!S.started)return 0;if(S.noDelay)return 99;const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(now()-S.startAt)/1000);return Math.floor(el/ev)-S.hintCount}
 function hintWait(){const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(now()-S.startAt)/1000);return Math.ceil(ev*(Math.floor(el/ev)+1)-el)}
 function updHintUI(){
   const left=hintAvail();
@@ -872,7 +873,7 @@ function updHintUI(){
     $('hintLab').textContent=`INDICE ${n} / 3 · ${PUZ[hintFocus].lab.toUpperCase()}`;const mk=S.smsMask===hintFocus+'_'+(n-1);$('hintTxt').textContent=mk?'Un message vient d\'arriver. Lisez-le ensemble.':TX(`h_${hintFocus}_${n-1}`);$('btnNoSms').hidden=!mk;
     $('btnNextHint').disabled=n>=3||left<=0;$('btnNextHint').textContent=n>=3?'Plus d\'indice':'👁 Un autre indice';$('btnFoundW').hidden=PUZ[hintFocus].final}
   else{$('hintbox').classList.remove('on');$('btnNoSms').hidden=true}
-  $('btnHint').disabled=left<=0;$('btnHint').textContent=left<=0?'👁 Prochain indice dans '+fmt(hintWait()):'👁 Demander un indice'+(left>1?' ('+left+' disponibles)':'');
+  $('btnHint').disabled=left<=0;$('btnHint').textContent=left<=0?'👁 Prochain indice dans '+fmt(hintWait()):'👁 Demander un indice'+(S.noDelay?' (test)':left>1?' ('+left+' disponibles)':'');
 }
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3500)}
 function flash(gold){$('flash').classList.add('on');if(gold)$('flash').classList.add('gold');setTimeout(()=>$('flash').classList.remove('on','gold'),220)}
@@ -1182,14 +1183,14 @@ function updSndStat(){const n=SNDS.filter(s=>CLIPS['snd:'+s]).length;$('sndStat'
 $('btnImport').onclick=()=>$('sndFiles').click();
 $('sndFiles').onchange=async e=>{let n=0;for(const f of e.target.files){const base=f.name.replace(/\.[^.]+$/,'');const m=LIB.map(x=>x.id).find(s=>s===base)||SNDS.find(s=>base.startsWith(s.slice(0,3)));if(m){CLIPS['snd:'+m]={blob:f};delete SB[m];await idbPut('snd:'+m,f);n++}}e.target.value='';updSndStat();toast(`🔊 ${n} son(s) importé(s)`)};
 $('btnTestSnd').onclick=()=>{ac();sfx('02_trappe_qui_claque')};
-function openSet(){renderLib();document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){renderLib();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.nudge=+$('setNudge').value;S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||3);S.finale=$('setFinale').value;
-  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
+  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
 ['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('btnUndo').onclick=undo;
-async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
+async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
 $('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
 $('btnNew').onclick=()=>resetGame('Commencer une autre partie ? La partie en cours sera effacée (voix et réglages conservés).');
 
@@ -1268,13 +1269,18 @@ $('btnRec').onclick=()=>{readSet();ac();initDefFx();recNotice();renderRec();$('m
 
 // ---- sauvegarde / restauration des voix et textes ----
 async function b64of(blob){return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(blob)})}
-$('bkSave').onclick=async()=>{const out={app:'rituel-de-minuit',v:1,at:now(),txt:S.txt,fx:S.fx,voix:{}};for(const k of Object.keys(CLIPS)){if(k.startsWith('snd:')||CLIPS[k].file)continue;out.voix[k]={mime:CLIPS[k].blob.type||'audio/wav',b64:await b64of(CLIPS[k].blob)}}
-  const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voix-rituel-de-minuit.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('💾 Sauvegarde : '+Object.keys(out.voix).length+' voix')};
-$('bkLoad').onclick=()=>$('bkFile').click();
-$('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='rituel-de-minuit')throw 0;
+async function makeBundle(){const out={app:'rituel-de-minuit',v:1,at:now(),txt:S.txt,fx:S.fx,voix:{}};for(const k of Object.keys(CLIPS)){if(k.startsWith('snd:')||CLIPS[k].file)continue;out.voix[k]={mime:CLIPS[k].blob.type||'audio/wav',b64:await b64of(CLIPS[k].blob)}}return out}
+function dlJSON(out,name){const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function importBundle(j){if(!j||j.app!=='rituel-de-minuit')throw 0;
   Object.assign(S.txt,j.txt||{});for(const k in (j.fx||{}))if(PRESETS[(j.fx[k]||{}).p])S.fx[k]=j.fx[k];let n=0;
   for(const k in (j.voix||{})){const bin=atob(j.voix[k].b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=new Blob([u],{type:j.voix[k].mime||'audio/wav'});CLIPS[k]={blob,at:now()};dropProc(k);await idbPut(k,blob);if(DB)uploadVoice(k,blob);n++}
-  save();renderRec();$('briefTxt').textContent=TX('brief_ext');toast('📥 '+n+' voix restaurées')}catch(x){toast('⚠ Ce fichier n\'est pas une sauvegarde du Rituel')}};
+  save();renderRec();$('briefTxt').textContent=TX('brief_ext');return n}
+$('bkSave').onclick=async()=>{const out=await makeBundle();dlJSON(out,'voix-rituel-de-minuit.json');toast('💾 Sauvegarde : '+Object.keys(out.voix).length+' voix')};
+$('bkPub').onclick=async()=>{const out=await makeBundle();const n=Object.keys(out.voix).length;if(!n){toast('Aucune voix à publier');return}S.bundleAt=out.at;save();dlJSON(out,'voix.json');
+  const m=$('recMsg');m.style.display='block';m.innerHTML='☁ <b>voix.json</b> ('+n+' voix) est téléchargé. Dans ton dépôt GitHub : <b>Add file → Upload files</b>, glisse <b>voix.json</b> à la racine (à côté de index.html), remplace l\'ancien, <b>Commit</b>. Au prochain lancement du jeu, chaque appareil connecté à internet charge les voix tout seul.'};
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await importBundle(JSON.parse(await f.text()));toast('📥 '+n+' voix restaurées')}catch(x){toast('⚠ Ce fichier n\'est pas une sauvegarde du Rituel')}};
+async function autoBundle(){if(window.claude||location.protocol==='file:')return;try{const r=await fetch('voix.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.app!=='rituel-de-minuit'||!(j.at>(S.bundleAt||0)))return;const n=await importBundle(j);S.bundleAt=j.at;save();toast('☁ '+n+' voix chargées')}catch(e){}}
 $('bkSend').onclick=async()=>{let n=0;for(const k of Object.keys(CLIPS)){if(k.startsWith('snd:')||CLIPS[k].file)continue;await uploadVoice(k,CLIPS[k].blob);n++;await new Promise(r=>setTimeout(r,250))}toast('📤 '+n+' voix envoyées')};
 function ask(t){return new Promise(res=>{$('askT').textContent=t;$('mAsk').classList.add('on');$('askYes').onclick=()=>{$('mAsk').classList.remove('on');res(true)};$('askNo').onclick=()=>{$('mAsk').classList.remove('on');res(false)}})}
 // =====================================================================
@@ -1294,7 +1300,7 @@ $('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière é
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
 $('btnRestart').onclick=async()=>{if(!(await ask('Nouvelle partie ?')))return;S.started=false;S.ended=false;save();show('intro')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
-idbLoad();
+idbLoad().then(autoBundle);
 if(S.started&&!S.ended){$('btnStart').textContent='▶ Reprendre la partie';$('btnNew').hidden=false}
 if(S.ended){S.started=false;S.ended=false;save()}
 if(ROLE==='mj'){show('mj')}
