@@ -391,6 +391,11 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label>Volume effets : <input type="range" id="setFxVol" min="0" max="1" step="0.05" value="1"></label>
     <label><input type="checkbox" id="setTaunts" checked> L'esprit parle tout seul au fil du temps</label>
     <label>Basses des ambiances : 0 ◀ <input type="range" id="setBass" min="0" max="1" step="0.05"> ▶ fortes</label>
+    <div class="smsb" style="margin-bottom:8px"><b>🔈 Intro (« Bienvenue… ») sur la tablette</b>
+      <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Au « Démarrer », la voix « Briefing EXTÉRIEUR » sort sur la sortie choisie ici (ex. le haut-parleur de la tablette). Tout le reste va sur la sortie normale (enceinte Bluetooth). Il faut avoir enregistré cette voix.</p>
+      <label>Sortie : <select id="setIntroSink"></select></label>
+      <div class="row" style="justify-content:flex-start;gap:6px;margin-top:6px"><button class="sm" id="btnSinkScan">🔍 Détecter les sorties</button><button class="sm" id="btnIntroTest">▶ Tester l'intro</button></div>
+      <p id="sinkStat" class="muted" style="font-size:.8rem;margin:4px 0 0"></p></div>
     <div class="smsb" style="margin-bottom:8px"><label><input type="checkbox" id="setNoDelay"> <b>🧪 Mode test : indices sans délai</b> (à décocher avant le 31 !)</label></div>
     <div class="smsb"><b>📨 Indices par SMS (Brevo)</b>
       <label><input type="checkbox" id="setSmsOn"> Envoyer l'indice par SMS aux joueurs</label>
@@ -513,7 +518,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const DEF={started:false,ended:false,win:false,mode:'duree',dur:25,cfgV:2,briefV:1,hintPen:0,hintEvery:3,lastHintAt:0,endAt:0,startAt:0,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:0,
- maxHints:0,nudge:4,trap:20,finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,sms:{on:false,mode:'once',url:'',token:'',nums:''},rnd:true,rndEvery:2.5,bass:.6,ambVol:.55,fxVol:1,ambOn:true,smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
+ maxHints:0,nudge:4,trap:20,finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,sms:{on:false,mode:'once',url:'',token:'',nums:''},rnd:true,rndEvery:2.5,bass:.6,ambVol:.55,fxVol:1,ambOn:true,smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5,introSink:'',introSinkLabel:''};
 let S=JSON.parse(JSON.stringify(DEF));
 function save(){try{localStorage.setItem('rituel4',JSON.stringify(S))}catch(e){}}
 try{const x=JSON.parse(localStorage.getItem('rituel4')||'null');if(x){if(x.cfgV!==2){['mode','dur','maxHints','nudge','defP','defA','fx'].forEach(k=>delete x[k])}if(x.autoV!==1){x.finale='auto';x.autoV=1}if(x.briefV!==1){if(x.txt)delete x.txt.brief;x.briefV=1}S=Object.assign(S,x)}}catch(e){}
@@ -766,6 +771,24 @@ async function playVoice(k){const buf=await procBuf(k);if(!buf)return 0;const c=
   if(P.chorus){const dl=c.createDelay();dl.delayTime.value=.025;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.8;lg.gain.value=.004;lfo.connect(lg);lg.connect(dl.delayTime);lfo.start();const cg=c.createGain();cg.gain.value=.5;comp.connect(dl);dl.connect(cg);cg.connect(out)}
   out.connect(master);src.start();curSrc=src;return buf.duration/P.rate+P.wet*1.4}
 let Q=[],busy=false,SAYTOK=0;
+const INTRO={playing:false};
+function sinkFill(list){const sel=$('setIntroSink');let h='<option value="">Par défaut (comme le reste du jeu)</option>';const seen=new Set(['']);
+  for(const d of list){if(seen.has(d.deviceId))continue;seen.add(d.deviceId);h+=`<option value="${esc(d.deviceId)}">${esc(d.label||('Sortie '+d.deviceId.slice(0,6)))}</option>`}
+  if(S.introSink&&!seen.has(S.introSink))h+=`<option value="${esc(S.introSink)}">${esc(S.introSinkLabel||'Sortie enregistrée')}</option>`;
+  sel.innerHTML=h;sel.value=S.introSink||''}
+async function sinkScan(){const st=$('sinkStat');
+  if(!('setSinkId' in (window.AudioContext||{prototype:{}}).prototype)){st.textContent='⚠ Ce navigateur ne sait pas choisir la sortie audio (utilise Chrome sur Android ou ordinateur).';return}
+  try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop())}catch(e){}
+  let d=[];try{d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audiooutput')}catch(e){}
+  sinkFill(d);st.textContent=d.length?('✅ '+d.length+' sortie(s) trouvée(s) : choisis celle de la tablette puis teste.'):'⚠ Aucune sortie séparée détectée : le navigateur ne propose qu\'une sortie.'}
+async function playIntro(){
+  const k='brief_ext';let raw=null;try{raw=await bufOf(k)}catch(e){}if(!raw)return 0;
+  if(!S.introSink){const d=await playVoice(k);if(d){INTRO.playing=true;setTimeout(()=>{INTRO.playing=false},d*1000+300)}return d}
+  let c=null;try{c=new AudioContext();await c.setSinkId(S.introSink)}catch(e){try{c&&c.close()}catch(x){}c=null}
+  if(!c){toast('⚠ Sortie de l\'intro indisponible : lecture sur la sortie normale');const d=await playVoice(k);if(d){INTRO.playing=true;setTimeout(()=>{INTRO.playing=false},d*1000+300)}return d}
+  try{if(c.state==='suspended')await c.resume()}catch(e){}
+  const src=c.createBufferSource();src.buffer=raw;const g=c.createGain();g.gain.value=1.8;const cp=c.createDynamicsCompressor();src.connect(cp);cp.connect(g);g.connect(c.destination);
+  INTRO.playing=true;src.onended=()=>{INTRO.playing=false;setTimeout(()=>{try{c.close()}catch(e){}},800)};src.start();return raw.duration}
 let INTRO_T=0;
 function cancelVoices(){clearTimeout(INTRO_T);SAYTOK++;Q=[];if(curSrc){try{curSrc.stop()}catch(e){}}curSrc=null;busy=false;eyes(false);duck(false);$('speech').textContent='« … »';hintFocus=null;$('hintbox').classList.remove('on')}
 function say(k,o={}){Q.push({k,...o});if(!busy)nextSay()}
@@ -837,7 +860,7 @@ $('btnTest').onclick=$('btnTest2').onclick=openTest;
 function tick(){
   if(ROLE!=='player'||!S.started||S.ended)return;const r=remOf(S);
   $('clock').textContent=fmt(r);$('clock').classList.toggle('low',r<=300);
-  if(!S.said.trap&&now()-S.startAt>=S.trap*1000){S.said.trap=1;save();sfx('02_trappe_qui_claque');logE('La trappe se referme');clearTimeout(INTRO_T);INTRO_T=setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1300)}
+  if(!S.said.trap&&!INTRO.playing&&now()-S.startAt>=S.trap*1000){S.said.trap=1;save();sfx('02_trappe_qui_claque');logE('La trappe se referme');clearTimeout(INTRO_T);INTRO_T=setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1300)}
   if(S.taunts)TIMED.forEach(k=>{if(r<=k&&r>k-6&&!S.said['t'+k]){S.said['t'+k]=1;save();say('t'+k)}});
   if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere')}
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
@@ -1112,10 +1135,10 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 async function keepAwake(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ROLE==='player'&&S.started&&!S.ended)keepAwake()});
 function start(opts){
-  ac();keepAwake();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
+  const fresh=!S.started;ac();keepAwake();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
   if(!S.started){Object.assign(S,{started:true,ended:false,win:false,startAt:now(),endAt:now()+S.dur*60000,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:now(),smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:now(),hist:[],log:[]});logE('Partie lancée');save()}
-  if(DB)loadRemoteVoices();show('game');render();setAmb(curStage().amb);
-  if(opts&&opts.remote&&!S.said.trap){S.said.trap=1;save();clearTimeout(INTRO_T);INTRO_T=setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1200)}
+  if(DB)loadRemoteVoices();show('game');render();setAmb(curStage().amb);if(fresh)playIntro().catch(()=>{});
+  if(opts&&opts.remote&&!S.said.trap){S.said.trap=1;save();clearTimeout(INTRO_T);const go=()=>{if(INTRO.playing){INTRO_T=setTimeout(go,500);return}say('intro');say('brief');say('brief2');say('brief3');announceStage()};INTRO_T=setTimeout(go,1200)}
   tick();if(S.said.trap)announceStage();pushState();
 }
 function finish(win,afterRise){
@@ -1186,14 +1209,14 @@ function updSndStat(){const n=SNDS.filter(s=>CLIPS['snd:'+s]).length;$('sndStat'
 $('btnImport').onclick=()=>$('sndFiles').click();
 $('sndFiles').onchange=async e=>{let n=0;for(const f of e.target.files){const base=f.name.replace(/\.[^.]+$/,'');const m=LIB.map(x=>x.id).find(s=>s===base)||SNDS.find(s=>base.startsWith(s.slice(0,3)));if(m){CLIPS['snd:'+m]={blob:f};delete SB[m];await idbPut('snd:'+m,f);n++}}e.target.value='';updSndStat();toast(`🔊 ${n} son(s) importé(s)`)};
 $('btnTestSnd').onclick=()=>{ac();sfx('02_trappe_qui_claque')};
-function openSet(){renderLib();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){renderLib();sinkFill([]);$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.nudge=+$('setNudge').value;S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||3);S.finale=$('setFinale').value;
-  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
+  S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.introSink=$('setIntroSink').value;S.introSinkLabel=$('setIntroSink').selectedOptions[0]&&S.introSink?$('setIntroSink').selectedOptions[0].textContent:'';S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
 ['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('btnUndo').onclick=undo;
-async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
+async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints','introSink','introSinkLabel'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
 $('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
 $('btnNew').onclick=()=>resetGame('Commencer une autre partie ? La partie en cours sera effacée (voix et réglages conservés).');
 
@@ -1268,6 +1291,7 @@ $('recFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f){recSt
 function initDefFx(){$('defP').innerHTML=Object.entries(PRESETS).map(([p,v])=>`<option value="${p}" ${S.defP===p?'selected':''}>${v.n}</option>`).join('');$('defA').value=S.defA==null?.5:S.defA}
 $('defP').onchange=()=>{S.defP=$('defP').value;save()};$('defA').onchange=()=>{S.defA=+$('defA').value;save()};
 $('applyAll').onclick=async()=>{if(!(await ask('Appliquer « '+PRESETS[S.defP||'esprit'].n+' » à toutes les phrases enregistrées ?')))return;for(const k of Object.keys(CLIPS)){if(k.startsWith('snd:'))continue;S.fx[k]={p:S.defP||'esprit',a:S.defA==null?.5:S.defA};dropProc(k);if(DB){try{await DB.doc('voix/'+k).update({fx:S.fx[k]})}catch(e){}}}save();renderRec();toast('Effet appliqué')};
+$('btnSinkScan').onclick=sinkScan;$('btnIntroTest').onclick=async()=>{S.introSink=$('setIntroSink').value;S.introSinkLabel=$('setIntroSink').selectedOptions[0]?$('setIntroSink').selectedOptions[0].textContent:'';save();ac();const d=await playIntro();if(!d)toast('Pas de voix « Briefing EXTÉRIEUR » enregistrée')};
 $('btnRec').onclick=()=>{readSet();ac();initDefFx();recNotice();renderRec();$('mRec').classList.add('on')};
 
 // ---- sauvegarde / restauration des voix et textes ----
