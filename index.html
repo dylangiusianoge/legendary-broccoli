@@ -48,6 +48,15 @@ h1.t{font-family:var(--sc);font-weight:400;font-size:clamp(2.3rem,8vw,4.4rem);ma
 .bar .sp{flex:1}
 .clock{font-family:var(--type);font-size:clamp(2.1rem,7vw,3.4rem);color:var(--blood2);text-shadow:0 0 25px #d12f2f88;line-height:1}
 .clock.low{animation:pulse 1s infinite}
+.clock.crit{color:#ff2a2a;text-shadow:0 0 30px #ff2a2acc;animation:cshk .09s infinite,pulse .6s infinite}
+@keyframes cshk{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(1px,2px)}}
+#fxBlk,#fxFlash{position:fixed;inset:0;z-index:39;pointer-events:none;opacity:0}
+#fxBlk{background:#000;transition:opacity .06s}#fxBlk.on{opacity:1}
+#fxFlash{background:#fff;transition:opacity .45s}#fxFlash.on{opacity:.95;transition:none}
+body.demonOn #game{animation:dshk .11s infinite}
+body.demonOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:38;box-shadow:inset 0 0 140px 40px rgba(190,0,0,.6);animation:dred .7s infinite alternate}
+@keyframes dshk{0%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}50%{transform:translate(1.2px,-1.5px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(1.5px,1.2px)}}
+@keyframes dred{from{opacity:.45}to{opacity:1}}
 @keyframes pulse{50%{opacity:.4}}
 .prog{margin:8px 0 2px}
 .track{height:13px;background:#1a120e;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -224,7 +233,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <symbol id="i-tool" viewBox="0 0 120 40"><g fill="currentColor"><rect x="2" y="8" width="38" height="24" rx="8"/><rect x="40" y="14" width="8" height="12"/><rect x="48" y="17" width="58" height="6"/><path d="M106 15L118 20L106 25Z"/></g></symbol>
 </svg>
 <div class="flash" id="flash"></div>
-<div class="blackout" id="blackout"></div>
+<div class="blackout" id="blackout"></div><div id="fxBlk"></div><div id="fxFlash"></div>
 <div id="glitch"><canvas id="glNoise" width="160" height="100"></canvas><svg id="glCrack" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
 <div class="toast" id="toast"></div>
 
@@ -317,7 +326,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <div class="track" style="margin-top:8px"><div class="fill" id="mjFill"></div></div>
     <button class="red" id="mjStart" data-c="start" data-a="" style="width:100%;min-height:66px;font-size:1.25rem;margin-top:10px">▶ LANCER LA PARTIE<br><small style="font-size:.75rem;opacity:.8">quand la trappe est fermée</small></button>
     <div class="lab"><span id="mjStage">Partie non lancée</span><span class="pct" id="mjPct">0 %</span></div>
-    <div class="muted" id="mjStats" style="font-family:var(--type);font-size:.8rem;margin-top:4px"></div></div></div>
+    <div class="muted" id="mjStats" style="font-family:var(--type);font-size:.8rem;margin-top:4px"></div><div id="mjBat" style="font-family:var(--type);font-size:.85rem;margin-top:6px;display:none"></div></div></div>
 
   <div class="card mjsec" data-tab="suivi"><h3>Énigmes</h3><div id="mjPz"></div></div>
 
@@ -391,6 +400,9 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label>Volume effets : <input type="range" id="setFxVol" min="0" max="1" step="0.05" value="1"></label>
     <label><input type="checkbox" id="setTaunts" checked> L'esprit parle tout seul au fil du temps</label>
     <label>Basses des ambiances : 0 ◀ <input type="range" id="setBass" min="0" max="1" step="0.05"> ▶ fortes</label>
+    <details class="smsb" style="margin-bottom:8px"><summary><b>🏆 Scores enregistrés sur cette tablette</b></summary>
+      <div id="scoreList" class="muted" style="font-size:.85rem;margin:6px 0"></div>
+      <div class="row" style="justify-content:flex-start;gap:6px"><button class="sm" id="scoreCsv">⬇ Exporter (CSV)</button><button class="sm" id="scoreClr">🗑 Effacer</button></div></details>
     <div class="smsb" style="margin-bottom:8px"><label><input type="checkbox" id="setNoDelay"> <b>🧪 Mode test : indices sans délai</b> (à décocher avant le 31 !)</label></div>
     <div class="smsb"><b>📨 Indices par SMS (Brevo)</b>
       <label><input type="checkbox" id="setSmsOn"> Envoyer l'indice par SMS aux joueurs</label>
@@ -452,7 +464,7 @@ const T0={
  brief3:"« Aidez-moi à ouvrir les portes avant minuit. Après, nous resterons enfermés une année de plus. »",
  sms_pre:"« Chut… Papa nous écoute. Je vais vous parler autrement… »",
  intro:"« Vous êtes là… La trappe s'est refermée. C'est papa. Il ne veut pas que vous avanciez. »",
- st_s1:"« Vous voici au Seuil… Papa vous observe. »",
+ st_s1:"",
  st_s2:"« L'atelier de Louis… Papa grogne. »",
  st_s3:"« Le Passage… Papa hurle. »",
  st_s4:"« Le Cabinet des Ombres… Faites-le ensemble. »",
@@ -540,7 +552,8 @@ let PEER=null,CONNS=[],MJCONN=null,peerLib=null;
 function loadPeerJS(){if(peerLib)return peerLib;peerLib=new Promise((res,rej)=>{if(window.Peer){res();return}const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('peerjs'));document.head.appendChild(sc)});return peerLib}
 function roomCode(){if(!S.room){S.room=String(Math.floor(10000+Math.random()*90000));save()}return S.room}
 const PID=c=>'rituel-de-minuit-'+String(c).replace(/\D/g,'')+'-tablette';
-function stateObj(){return{v:4,at:now(),started:S.started,ended:S.ended,win:S.win,mode:S.mode,startAt:S.startAt,endAt:S.endAt,penalty:S.penalty,solved:S.solved,hintLvl:S.hintLvl,hintCount:S.hintCount,wrong:S.wrong,stage:S.stage,log:S.log.slice(-40),lastCmd:S.lastCmd,ambOn:S.ambOn,snd:Object.keys(PLAYING),av:S.ambVol,fv:S.fxVol}}
+let BAT=null;
+function stateObj(){return{v:4,at:now(),started:S.started,ended:S.ended,win:S.win,mode:S.mode,startAt:S.startAt,endAt:S.endAt,penalty:S.penalty,solved:S.solved,hintLvl:S.hintLvl,hintCount:S.hintCount,wrong:S.wrong,stage:S.stage,log:S.log.slice(-40),lastCmd:S.lastCmd,ambOn:S.ambOn,bat:BAT,snd:Object.keys(PLAYING),av:S.ambVol,fv:S.fxVol}}
 async function initPeerTablet(){
   try{await loadPeerJS()}catch(e){$('netStat').textContent='⚪ Pas d\'internet : la tablette marche seule (pas de suivi à distance).';return}
   const code=roomCode();
@@ -659,6 +672,7 @@ function stopBass(){if(!BASS||!AC)return;const b=BASS;BASS=null;clearInterval(b.
 function boomEvent(){const c=ac(),t=c.currentTime;
   const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(26,t+1.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.85,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+2.7);
   const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(80,t+1.4);const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.9,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(f);f.connect(ng);ng.connect(fxBus);s.start(t);s.stop(t+1.9);
+  if(ROLE!=='mj'){flashW();vib([450,90,200]);setTimeout(()=>blk(1300),110)}
   logE('BOOM')}
 function bipEvent(k){const c=ac(),t=c.currentTime;k=k==null?Math.floor(Math.random()*2):k;
   let dest=fxBus;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;pn.connect(fxBus);dest=pn}
@@ -667,7 +681,7 @@ function bipEvent(k){const c=ac(),t=c.currentTime;k=k==null?Math.floor(Math.rand
   else{o.type='sine';o.frequency.setValueAtTime(1400,t);o.frequency.linearRampToValueAtTime(2700,t+.9);const l=c.createOscillator(),lg=c.createGain();l.frequency.value=7;lg.gain.value=45;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+1.1);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.3);g.gain.linearRampToValueAtTime(.0001,t+1)}
   o.connect(g);g.connect(dest);o.start(t);o.stop(t+1.1)}
 function blankEvent(ms){
-  if(RND.blank)return;RND.blank=true;ac();blankF=0;applyAmb();logE('Blanc : silence total');
+  if(RND.blank)return;RND.blank=true;ac();blankF=0;applyAmb();logE('Blanc : silence total');if(ROLE!=='mj')flickBlk(1800);
   const d=ms||(4000+Math.random()*5000);
   setTimeout(()=>{if(Math.random()<.6)boomEvent();else{bipEvent(0);setTimeout(()=>bipEvent(1),900)}
     setTimeout(()=>{blankF=1;applyAmb();RND.blank=false},700)},d)}
@@ -686,11 +700,17 @@ function spikeTick(r){
   if(now()>=RND.boomNext){if(RND.nBoom<5){boomEvent();RND.nBoom++}RND.boomNext=now()+(180+Math.random()*240)*1000*(r<480?.7:1)}
   else if(now()>=RND.bipNext){const k=Math.floor(Math.random()*2);bipEvent(k);if(Math.random()<.4)setTimeout(()=>bipEvent(1-k),1000+Math.random()*600);RND.bipNext=now()+(70+Math.random()*90)*1000}
 }
-function bassEvent(kk){const c=ac(),t=c.currentTime,k=kk==null?Math.floor(Math.random()*3):kk,v=(.3+Math.random()*.3)*Math.max(.4,S.bass==null?.6:S.bass)*1.5;
+function bassEvent(kk){const k0=kk==null?Math.floor(Math.random()*3):kk;vib([[250],[700],[80,120,80,700,80,120,80,700]][k0]||[300]);return bassEvent0(k0)}
+function bassEvent0(kk){const c=ac(),t=c.currentTime,k=kk==null?Math.floor(Math.random()*3):kk,v=(.3+Math.random()*.3)*Math.max(.4,S.bass==null?.6:S.bass)*1.5;
   if(k===0){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(30,t+1.8);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(g);g.connect(ambBus);o.start(t);o.stop(t+2.4)}
   else if(k===1){const s=c.createBufferSource();s.buffer=noiseBuf(c);s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(60,t);f.frequency.linearRampToValueAtTime(170,t+2.5);f.frequency.linearRampToValueAtTime(50,t+5);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*1.8,t+2.5);g.gain.linearRampToValueAtTime(.0001,t+5.2);s.connect(f);f.connect(g);g.connect(ambBus);s.start(t);s.stop(t+5.4)}
   else{[0,.4].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),u=t+d;o.frequency.setValueAtTime(62,u);o.frequency.exponentialRampToValueAtTime(36,u+.35);g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(v,u+.03);g.gain.exponentialRampToValueAtTime(.0001,u+.5);o.connect(g);g.connect(ambBus);o.start(u);o.stop(u+.6)})}}
-function duck(on,demon){duckF=!on?1:(demon?.3:.7);applyAmb()}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function beatPattern(sec){const a=[];let t=0;while(t<sec*1000){a.push(60,110,60,730);t+=960}return a}
+function blk(ms){const e=$('fxBlk');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
+function flickBlk(ms){const e=$('fxBlk');[0,90,180,300].forEach((d,i)=>setTimeout(()=>e.classList.toggle('on',i%2===0),d));setTimeout(()=>e.classList.add('on'),400);setTimeout(()=>e.classList.remove('on'),400+ms)}
+function flashW(){const e=$('fxFlash');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),90)}
+function duck(on,demon){duckF=!on?1:(demon?.3:.7);document.body.classList.toggle('demonOn',!!(on&&demon));applyAmb()}
 function tone(f,t,d,v,type='sine'){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+d+.05)}
 function chime(){}
 function stab(){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(220,c.currentTime);o.frequency.exponentialRampToValueAtTime(55,c.currentTime+.6);g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.8);o.connect(g);g.connect(fxBus);o.start();o.stop(c.currentTime+.9)}
@@ -767,7 +787,8 @@ async function playVoice(k){const buf=await procBuf(k);if(!buf)return 0;const c=
   out.connect(master);src.start();curSrc=src;return buf.duration/P.rate+P.wet*1.4}
 let Q=[],busy=false,SAYTOK=0;
 const BRIEF={on:false,endedAt:0};
-function briefDone(){if(!BRIEF.on)return;BRIEF.on=false;BRIEF.endedAt=now()}
+function briefDone(){if(!BRIEF.on)return;BRIEF.on=false;BRIEF.endedAt=now();if(S.trap>=3){heartbeat(S.trap);vib(beatPattern(S.trap))}}
+async function heartbeat(sec){try{const b=await sndBuf('04_battement_coeur_qui_accelere');if(!b)return;const c=ac(),s=c.createBufferSource();s.buffer=b;const g=c.createGain(),t=c.currentTime,e=Math.min(sec,b.duration);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.9,t+1);g.gain.setValueAtTime(.9,t+Math.max(1.2,e-1.8));g.gain.linearRampToValueAtTime(.0001,t+Math.max(1.4,e-.2));s.connect(g);g.connect(fxBus);s.start(t);s.stop(t+e)}catch(e){}}
 async function playBrief(){
   BRIEF.on=true;BRIEF.endedAt=0;let d=0;
   try{const raw=await bufOf('brief_ext');if(raw)d=await playVoice('brief_ext')}catch(e){d=0}
@@ -782,7 +803,7 @@ function eyes(on){document.body.classList.toggle('speaking',on);$('eyes').style.
 async function nextSay(){
   RND.voiceAt=now();const T=SAYTOK;
   const it=Q.shift();if(!it){busy=false;eyes(false);duck(false);return}
-  busy=true;const txt=it.text!=null?it.text:TX(it.k);
+  busy=true;const txt=it.text!=null?it.text:TX(it.k);document.body.classList.toggle('demonOn',!!(it.k&&(DEMON_KEYS.has(it.k)||fxOf(it.k).p==='demon')));
   if(!it.silentText)$('speech').textContent=txt.length>360?txt.slice(0,360)+'…':txt;
   eyes(true);let dur=0;
   if(it.k){try{if(CLIPS[it.k]||!NOFILE[it.k]){duck(true,fxOf(it.k).p==='demon');dur=await playVoice(it.k)}}catch(e){dur=0}}
@@ -835,7 +856,7 @@ $('mTest').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
   else if(t==='bip0')bipEvent(0);
   else if(t==='bip1')bipEvent(1);
   else if(t==='bip2'){bipEvent(0);setTimeout(()=>bipEvent(1),1100)}
-  else if(t==='amb'){S.ambOn=true;curAmb='';setAmb(STAGES[S.stage||0].amb)}
+  else if(t==='amb'&&TESTMODE){S.ambOn=true;curAmb='';setAmb(STAGES[S.stage||0].amb)}
   else if(t==='ambstop'){fadeOutAmb();curAmb=''}
   else if(t==='duckD'){duck(true,true);setTimeout(()=>duck(false),6000)}
   else if(t==='duckF'){duck(true,false);setTimeout(()=>duck(false),6000)}});
@@ -844,11 +865,12 @@ $('testCopy').onclick=async()=>{const v=$('testNote').value;try{await navigator.
 $('btnTest').onclick=$('btnTest2').onclick=openTest;
 function tick(){
   if(ROLE!=='player'||!S.started||S.ended)return;const r=remOf(S);
-  $('clock').textContent=fmt(r);$('clock').classList.toggle('low',r<=300);
+  let ct=fmt(r);if(r<=300&&r>0&&Math.random()<(r<=60?.12:.04)){const a=ct.split(''),i=Math.floor(Math.random()*a.length);if(a[i]!==':')a[i]=['?','▒','8','#'][Math.floor(Math.random()*4)];ct=a.join('')}
+  $('clock').textContent=ct;$('clock').classList.toggle('low',r<=300);$('clock').classList.toggle('crit',r<=60&&r>0);
   if(!S.said.trap&&BRIEF.on){S.startAt=now();if(S.mode==='duree')S.endAt=now()+S.dur*60000}
   if(!S.said.trap&&!BRIEF.on&&now()-(BRIEF.endedAt||S.startAt)>=S.trap*1000){S.said.trap=1;S.startAt=now();if(S.mode==='duree')S.endAt=now()+S.dur*60000;save();setAmb(curStage().amb);sfx('02_trappe_qui_claque');logE('La trappe se referme');clearTimeout(INTRO_T);INTRO_T=setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1300)}
   if(S.taunts)TIMED.forEach(k=>{if(r<=k&&r>k-6&&!S.said['t'+k]){S.said['t'+k]=1;save();say('t'+k)}});
-  if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere')}
+  if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere');vib(beatPattern(25))}
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
   if(S.nudge&&S.said.trap&&now()-S.lastAct>S.nudge*60000&&!busy){S.lastAct=now();save();say('nudge');logE('Relance automatique (bloqués)')}
   
@@ -877,7 +899,7 @@ function render(){
   $('hintCount').textContent=`Indices utilisés : ${S.hintCount}`;
 }
 let hintFocus=null;
-function hintAvail(){if(!S.started)return 0;if(S.noDelay)return 99;const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(now()-S.startAt)/1000);return Math.floor(el/ev)-S.hintCount}
+function hintAvail(){if(!S.started)return 0;if(S.noDelay&&TESTMODE)return 99;const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(now()-S.startAt)/1000);return Math.floor(el/ev)-S.hintCount}
 function hintWait(){const ev=Math.max(1,S.hintEvery||3)*60;const el=Math.max(0,(now()-S.startAt)/1000);return Math.ceil(ev*(Math.floor(el/ev)+1)-el)}
 function updHintUI(){
   const left=hintAvail();
@@ -889,7 +911,7 @@ function updHintUI(){
 }
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3500)}
 function flash(gold){$('flash').classList.add('on');if(gold)$('flash').classList.add('gold');setTimeout(()=>$('flash').classList.remove('on','gold'),220)}
-function announceStage(){const st=curStage();if(!S.said['st_'+st.id]){S.said['st_'+st.id]=1;save();say('st_'+st.id)}}
+function announceStage(){const st=curStage(),k='st_'+st.id;if(!S.said[k]){S.said[k]=1;save();const t=(S.txt&&S.txt[k]!=null)?S.txt[k]:T0[k];if(t)say(k)}}
 
 // =====================================================================
 // PARTIE : actions
@@ -994,7 +1016,7 @@ function runCmd(c){
   else if(c.c==='undo')undo();
   else if(c.c==='time'){S.penalty+=+a;save();logE(`MJ → temps ${+a>0?'−':'+'}${Math.abs(+a)} min`);pushState()}
   else if(c.c==='black')$('blackout').classList.toggle('on',a==='1');
-  else if(c.c==='amb'){S.ambOn=a==='1';save();if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb();pushState()}
+  else if(c.c==='amb'&&TESTMODE){S.ambOn=a==='1';save();if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb();pushState()}
   else if(c.c==='final'){if(a==='win')finish(true);else if(a==='lose')finish(false);else if(a==='rise'){sfx('06_rituel_final_montee_et_impact');logE('MJ → montée finale');setTimeout(()=>finish(true,true),25200)}}
 }
 
@@ -1128,7 +1150,7 @@ function start(opts){
   tick();if(S.said.trap)announceStage();pushState();
 }
 function finish(win,afterRise){
-  if(S.ended)return;S.ended=true;S.win=win;save();const used=Math.round((now()-S.startAt)/1000);fadeOutAmb();
+  if(S.ended)return;S.ended=true;S.win=win;save();const used=Math.round((now()-S.startAt)/1000);scoreAdd(win?'win':'lose');fadeOutAmb();
   $('blackout').classList.add('on');
   logE(win?'VICTOIRE':'DÉFAITE');
   if(win){$('endKick').textContent='LES ESPRITS SONT LIBRES';$('endTitle').textContent='Vous les avez libérés !';
@@ -1166,6 +1188,8 @@ function renderMJ(){
   renderMJClock();if(!MJS){$('mjStage').textContent='Aucune partie pour l\'instant';return}
   const pct=pctOf(MJS);$('mjFill').style.width=pct+'%';$('mjPct').textContent=pct+' %';
   const st=STAGES[MJS.stage||0];$('mjStage').textContent=MJS.ended?(MJS.win?'Victoire !':'Défaite'):`Étape ${(MJS.stage||0)+1} / 4 · ${st.t}`;
+  {const e=$('mjBat'),b=MJS.bat;if(b&&b.l!=null){const low=b.l<20&&!b.c;e.style.display='';e.style.color=low?'#ff5a4d':'';e.style.fontWeight=low?'700':'';e.textContent=(low?'⚠ BATTERIE TABLETTE FAIBLE : ':'🔋 Tablette : ')+b.l+' %'+(b.c?' ⚡ en charge':'')+(low?' — branche-la !':'');
+    if(low&&!window.__batWarn){window.__batWarn=1;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}toast('⚠ Batterie de la tablette : '+b.l+' %')}if(!low&&b.l>=25)window.__batWarn=0}else e.style.display='none'}
   $('mjStats').textContent=`Indices : ${MJS.hintCount||0} · Mauvais mots : ${MJS.wrong||0}`;
   $('mjPz').innerHTML=ORDER.map(p=>{const s=MJS.solved&&MJS.solved[p];const isCur=STAGES[MJS.stage||0].p.includes(p)&&!s;const h=(MJS.hintLvl&&MJS.hintLvl[p])||0;
     return `<div class="mjpz ${s?'done':isCur?'cur':''}"><div><div class="nm">${s?'✓':isCur?'▶':'·'} ${esc(PUZ[p].det||PUZ[p].lab)}${PUZ[p].ans?` <span class="muted" style="font-family:var(--type);font-size:.75rem">(${esc(PUZ[p].ans[0])})</span>`:''}</div>
@@ -1195,14 +1219,21 @@ function updSndStat(){const n=SNDS.filter(s=>CLIPS['snd:'+s]).length;$('sndStat'
 $('btnImport').onclick=()=>$('sndFiles').click();
 $('sndFiles').onchange=async e=>{let n=0;for(const f of e.target.files){const base=f.name.replace(/\.[^.]+$/,'');const m=LIB.map(x=>x.id).find(s=>s===base)||SNDS.find(s=>base.startsWith(s.slice(0,3)));if(m){CLIPS['snd:'+m]={blob:f};delete SB[m];await idbPut('snd:'+m,f);n++}}e.target.value='';updSndStat();toast(`🔊 ${n} son(s) importé(s)`)};
 $('btnTestSnd').onclick=()=>{ac();sfx('02_trappe_qui_claque')};
-function openSet(){renderLib();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function scoresGet(){try{return JSON.parse(localStorage.getItem('rituel4_scores')||'[]')}catch(e){return[]}}
+function scoreAdd(res){try{const a=scoresGet();a.push({at:now(),res,used:Math.max(0,Math.round((now()-S.startAt)/1000)),hints:S.hintCount||0,stage:(S.stage||0)+1,dur:S.dur,pen:S.penalty||0});localStorage.setItem('rituel4_scores',JSON.stringify(a.slice(-200)))}catch(e){}}
+const RESL={win:'✅ Victoire',lose:'❌ Défaite',abandon:'⏹ Abandon'};
+function renderScores(){const a=scoresGet(),w=a.filter(x=>x.res==='win');const best=w.length?Math.min(...w.map(x=>x.used+x.pen*60)):null;
+  $('scoreList').innerHTML=a.length?('<b>'+a.length+' partie(s) · '+w.length+' victoire(s)'+(best!=null?' · meilleur temps '+fmt(best):'')+'</b><br>'+a.slice().reverse().slice(0,25).map(x=>{const d=new Date(x.at);return esc(d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+RESL[x.res]+' · '+fmt(x.used+x.pen*60)+' · '+x.hints+' indice(s) · étape '+x.stage+'/4')}).join('<br>')):'Aucune partie enregistrée pour l\'instant.'}
+$('scoreCsv').onclick=()=>{const a=scoresGet();if(!a.length){toast('Aucun score');return}const rows=['date;resultat;temps_s;penalite_min;indices;etape;duree_prevue_min'].concat(a.map(x=>[new Date(x.at).toLocaleString('fr-FR'),x.res,x.used,x.pen,x.hints,x.stage,x.dur].join(';')));const bl=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='scores-esprits-du-cabanon.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},2000)};
+$('scoreClr').onclick=async()=>{if(await ask('Effacer tous les scores de cette tablette ?')){try{localStorage.removeItem('rituel4_scores')}catch(e){}renderScores()}};
+function openSet(){renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.nudge=+$('setNudge').value;S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||3);S.finale=$('setFinale').value;
   S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
 ['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('btnUndo').onclick=undo;
-async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
+async function resetGame(q){if(!(await ask(q)))return false;if(S.started&&!S.ended&&S.said.trap)scoreAdd('abandon');const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
 $('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
 $('btnNew').onclick=()=>resetGame('Commencer une autre partie ? La partie en cours sera effacée (voix et réglages conservés).');
 
@@ -1312,6 +1343,10 @@ $('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière é
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
 $('btnRestart').onclick=async()=>{if(!(await ask('Nouvelle partie ?')))return;S.started=false;S.ended=false;save();show('intro')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
+const TESTMODE=/[?&]test=1/.test(location.search);
+if(!TESTMODE){['btnTest','btnTest2','btnSound'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});document.querySelectorAll('[data-c="amb"]').forEach(b=>b.style.display='none');const nd=$('setNoDelay');if(nd&&nd.closest('.smsb'))nd.closest('.smsb').style.display='none';
+  S.noDelay=false;S.ambOn=true;S.ambVol=Math.max(.25,S.ambVol||.55);$('setAmbVol').min=.25;save()}
+try{if(navigator.getBattery&&ROLE==='player')navigator.getBattery().then(bt=>{const u=()=>{BAT={l:Math.round(bt.level*100),c:!!bt.charging};try{pushState()}catch(e){}};u();bt.addEventListener('levelchange',u);bt.addEventListener('chargingchange',u)}).catch(()=>{})}catch(e){}
 idbLoad().then(autoBundle);
 if(S.started&&!S.ended){$('btnStart').textContent='▶ Reprendre la partie';$('btnNew').hidden=false}
 if(S.ended){S.started=false;S.ended=false;save()}
