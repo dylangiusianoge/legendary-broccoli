@@ -765,19 +765,22 @@ async function playVoice(k){const buf=await procBuf(k);if(!buf)return 0;const c=
   const conv=c.createConvolver();conv.buffer=impulse();const wet=c.createGain();wet.gain.value=P.wet;comp.connect(conv);conv.connect(wet);wet.connect(out);
   if(P.chorus){const dl=c.createDelay();dl.delayTime.value=.025;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.8;lg.gain.value=.004;lfo.connect(lg);lg.connect(dl.delayTime);lfo.start();const cg=c.createGain();cg.gain.value=.5;comp.connect(dl);dl.connect(cg);cg.connect(out)}
   out.connect(master);src.start();curSrc=src;return buf.duration/P.rate+P.wet*1.4}
-let Q=[],busy=false;
+let Q=[],busy=false,SAYTOK=0;
+let INTRO_T=0;
+function cancelVoices(){clearTimeout(INTRO_T);SAYTOK++;Q=[];if(curSrc){try{curSrc.stop()}catch(e){}}curSrc=null;busy=false;eyes(false);duck(false);$('speech').textContent='« … »';hintFocus=null;$('hintbox').classList.remove('on')}
 function say(k,o={}){Q.push({k,...o});if(!busy)nextSay()}
-function sayNow(k,o={}){Q=[];if(curSrc){try{curSrc.stop()}catch(e){}}busy=false;say(k,o)}
+function sayNow(k,o={}){SAYTOK++;Q=[];if(curSrc){try{curSrc.stop()}catch(e){}}busy=false;say(k,o)}
 function eyes(on){document.body.classList.toggle('speaking',on);$('eyes').style.display=on?'none':'';$('eyesOpen').style.display=on?'':'none'}
 async function nextSay(){
-  RND.voiceAt=now();
+  RND.voiceAt=now();const T=SAYTOK;
   const it=Q.shift();if(!it){busy=false;eyes(false);duck(false);return}
   busy=true;const txt=it.text!=null?it.text:TX(it.k);
   if(!it.silentText)$('speech').textContent=txt.length>360?txt.slice(0,360)+'…':txt;
   eyes(true);let dur=0;
   if(it.k){try{if(CLIPS[it.k]||!NOFILE[it.k]){duck(true,fxOf(it.k).p==='demon');dur=await playVoice(it.k)}}catch(e){dur=0}}
-  if(dur){setTimeout(nextSay,dur*1000+1200);return}
-  whisper();setTimeout(nextSay,Math.min(16000,Math.max(4500,txt.length*95)));
+  if(T!==SAYTOK)return;
+  if(dur){setTimeout(()=>{if(T===SAYTOK)nextSay()},dur*1000+1200);return}
+  whisper();setTimeout(()=>{if(T===SAYTOK)nextSay()},Math.min(16000,Math.max(4500,txt.length*95)));
 }
 
 // =====================================================================
@@ -834,7 +837,7 @@ $('btnTest').onclick=$('btnTest2').onclick=openTest;
 function tick(){
   if(ROLE!=='player'||!S.started||S.ended)return;const r=remOf(S);
   $('clock').textContent=fmt(r);$('clock').classList.toggle('low',r<=300);
-  if(!S.said.trap&&now()-S.startAt>=S.trap*1000){S.said.trap=1;save();sfx('02_trappe_qui_claque');logE('La trappe se referme');setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1300)}
+  if(!S.said.trap&&now()-S.startAt>=S.trap*1000){S.said.trap=1;save();sfx('02_trappe_qui_claque');logE('La trappe se referme');clearTimeout(INTRO_T);INTRO_T=setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1300)}
   if(S.taunts)TIMED.forEach(k=>{if(r<=k&&r>k-6&&!S.said['t'+k]){S.said['t'+k]=1;save();say('t'+k)}});
   if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere')}
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
@@ -1112,7 +1115,7 @@ function start(opts){
   ac();keepAwake();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
   if(!S.started){Object.assign(S,{started:true,ended:false,win:false,startAt:now(),endAt:now()+S.dur*60000,penalty:0,solved:{},hintLvl:{},hintCount:0,wrong:0,stage:0,stageAt:now(),smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:now(),hist:[],log:[]});logE('Partie lancée');save()}
   if(DB)loadRemoteVoices();show('game');render();setAmb(curStage().amb);
-  if(opts&&opts.remote&&!S.said.trap){S.said.trap=1;save();setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1200)}
+  if(opts&&opts.remote&&!S.said.trap){S.said.trap=1;save();clearTimeout(INTRO_T);INTRO_T=setTimeout(()=>{say('intro');say('brief');say('brief2');say('brief3');announceStage()},1200)}
   tick();if(S.said.trap)announceStage();pushState();
 }
 function finish(win,afterRise){
@@ -1190,7 +1193,7 @@ function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree
 ['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('btnUndo').onclick=undo;
-async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
+async function resetGame(q){if(!(await ask(q)))return false;const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
 $('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
 $('btnNew').onclick=()=>resetGame('Commencer une autre partie ? La partie en cours sera effacée (voix et réglages conservés).');
 
