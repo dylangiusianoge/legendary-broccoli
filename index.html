@@ -276,7 +276,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
       <div class="ht" id="hintTxt"></div>
       <div class="actions">
         <button class="uv" id="btnNextHint">👁 Un autre indice</button>
-        <button class="ok" id="btnFoundW">✒ Nous avons trouvé</button>
+        <button class="ok" id="btnFoundW">✅ Nous avons trouvé</button>
         <button class="ghost" id="btnNoSms" hidden>📵 Il manque un message</button>
       </div>
     </div>
@@ -479,7 +479,7 @@ const T0={
  h_p2_2:"« La clé est dans le gant noir, sur la table. Le tournevis est sous l'établi : il remplace la poignée. »",
  h_p3_0:"« Papa a caché quatre chiffres. Les deux premiers sont sous le cône. »",
  h_p3_1:"« Le troisième est derrière la plus belle photo. »",
- h_p3_2:"« Le dernier est derrière la croix en métal. Donnez-moi les quatre chiffres dans l'ordre. »",
+ h_p3_2:"« Le dernier est derrière la croix en métal. Mettez-les dans l'ordre sur le cadenas. »",
  h_p4_0:"« Le cadenas protège quelque chose, dans la salle 2… »",
  h_p4_1:"« Une clinche, dans le mur. Il faut rester appuyé dessus. »",
  h_p4_2:"« L'un de vous reste appuyé sur la clinche, dans la salle 2. Pendant ce temps, ouvrez la porte de la salle 1 qui mène plus loin. »",
@@ -497,7 +497,7 @@ const STAGES=[
 const PUZ={
  p1:{lab:'Épreuve 1',det:'Trappe : cadenas, chaîne, câble',ok:[],sfx:['15_grondement_du_passage'],after:'03_chuchotements'},
  p2:{lab:'Épreuve 2',det:'Porte salle 2 : gant noir (clé) + tournevis',ok:[],sfx:[]},
- p3:{lab:'Épreuve 3',det:'Code 1902 : 19 sous le cône, 0 derrière la plus belle photo, 2 derrière la croix en métal',ans:['1902'],ok:[],sfx:['15_grondement_du_passage']},
+ p3:{lab:'Épreuve 3',det:'Code 1902 : 19 sous le cône, 0 derrière la plus belle photo, 2 derrière la croix en métal',ans:[],ok:[],sfx:['15_grondement_du_passage']},
  p4:{lab:'Épreuve 4',det:'Cadenas à code ouvert : tenir la clinche (salle 2) pendant que la porte de la salle 1 s\'ouvre',ok:[],sfx:['09_porte_qui_grince']},
  p5:{lab:'Épreuve finale',det:'Salle 3 : rébus du tableau, hurler le prénom (tu déclenches la victoire)',final:1},
 };
@@ -860,7 +860,7 @@ function render(){
   $('sroom').textContent=st.room;$('stitle').textContent=st.t;$('ssub').textContent=st.sub;
   $('plist').innerHTML=st.p.filter(p=>!PUZ[p].final).map(p=>`<div class="pz ${S.solved[p]?'done':''}"><span class="ic">${S.solved[p]?'✓':'·'}</span>${esc(PUZ[p].lab)}</div>`).join('');
   const fin=S.stage===3;
-  $('wordZone').hidden=fin;$('finalZone').hidden=true;$('btnRitual').hidden=true;
+  $('wordZone').hidden=true;$('finalZone').hidden=true;$('btnRitual').hidden=true;
   updHintUI();
   $('hintCount').textContent=`Indices utilisés : ${S.hintCount}`;
 }
@@ -1294,7 +1294,7 @@ let pickMode='hint';
 $('btnHint').onclick=()=>{pickMode='hint';askHint()};
 $('btnDone').onclick=async()=>{const open=openPuzzles().filter(p=>!PUZ[p].final);if(!open.length)return;if(open.length===1){if(await ask('Valider : '+PUZ[open[0]].lab+' ?'))solve(open[0]);return}pickMode='done';$('pickList').innerHTML=open.map(p=>`<button class="ok" data-p="${p}">${esc(PUZ[p].lab)}</button>`).join('');$('mPick').classList.add('on')};
 $('btnNextHint').onclick=()=>hintFocus&&giveHint(hintFocus);
-$('btnFoundW').onclick=()=>{$('hintbox').classList.remove('on');hintFocus=null;$('wordIn').focus()};
+$('btnFoundW').onclick=async()=>{const p=hintFocus;if(!p||PUZ[p].final)return;if(await ask('Valider : '+PUZ[p].lab+' ?')){$('hintbox').classList.remove('on');solve(p)}};
 $('btnWord').onclick=submitWord;$('wordIn').addEventListener('keydown',e=>{if(e.key==='Enter')submitWord()});
 $('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière épreuve ?'))runCmd({c:'final',a:'rise'})};
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
