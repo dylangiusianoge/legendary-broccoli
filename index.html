@@ -206,6 +206,8 @@ button.sm{min-height:40px}
 #mjNav button.on{background:#2a0f0f;border-color:var(--blood2);color:var(--parch)}
 #mj [data-tab]{display:none}#mj [data-tab].show{display:block}
 #mj .row[data-tab].show{display:flex}
+@media(max-width:560px){#intro .kick{margin-top:46px}}
+.mxr{display:grid;grid-template-columns:96px 1fr 44px 44px;gap:8px;align-items:center;margin:8px 0}.mxr b{font-family:var(--type);font-size:.85rem;text-align:right}
 .gear{position:absolute;top:10px;right:12px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.35rem;line-height:1;background:#00000066;border:1px solid #4a3526;color:var(--muted);opacity:.75}
 #intro{position:relative}
 .codeBig{display:none;margin:14px auto 0;max-width:560px;border:2px solid var(--gold);border-radius:14px;background:#000000aa;padding:12px 16px;text-align:center}
@@ -241,6 +243,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
 <section class="screen on" id="intro">
   <button class="gear" id="btnTest" style="right:auto;left:12px" aria-label="Test des sons" title="Test des sons">#</button>
   <button class="gear" id="btnSet1" aria-label="Réglages" title="Réglages">⚙</button>
+  <button class="gear" id="btnMix" style="right:64px" aria-label="Volumes" title="Volumes">🎚</button>
   <div class="kick">31 DÉCEMBRE · LE CABANON DES FAUVEL</div>
   <h1 class="t">Les Esprits du Cabanon</h1>
   <div class="brief" id="briefTxt"></div>
@@ -367,6 +370,13 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
 <div class="modal" id="mPick"><div class="panel"><h2>Sur quoi bloquez-vous ?</h2><div class="pick" id="pickList"></div>
   <div class="row" style="margin-top:12px"><button class="ghost" data-close>Fermer</button></div></div></div>
 
+<div class="modal" id="mMix"><div class="panel" style="max-width:520px"><h2>🎚 Volumes</h2>
+  <div class="mxr"><span>🗣 Voix</span><input type="range" id="mxVox" min="0.2" max="1.6" step="0.05"><b id="mxVoxV"></b><button class="sm" data-mx="vox">▶</button></div>
+  <div class="mxr"><span>🌫 Ambiance</span><input type="range" id="mxAmb" min="0.25" max="1" step="0.05"><b id="mxAmbV"></b><button class="sm" data-mx="amb">▶</button></div>
+  <div class="mxr"><span>💥 Effets</span><input type="range" id="mxFx" min="0.1" max="1" step="0.05"><b id="mxFxV"></b><button class="sm" data-mx="fx">▶</button></div>
+  <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sm" data-mx="va">▶ Voix + Ambiance</button><button class="sm" data-mx="ve">▶ Voix + Effets</button><button class="sm red" data-mx="all">▶ Les 3 ensemble</button><button class="sm" data-mx="stop">⏹ Stop</button></div>
+  <p class="muted" style="font-size:.8rem;margin:8px 0 0">Règle au volume de la sono (enceinte allumée), puis teste. Les réglages sont gardés.</p>
+  <div class="row" style="margin-top:10px"><button data-close>Fermer</button></div></div></div>
 <div class="modal" id="mTest"><div class="panel" style="max-width:760px"><h2># Test des sons aléatoires</h2>
   <p class="muted" style="font-size:.9rem;margin:0">Lance chaque son pour l'entendre, puis note ce qu'il faut changer.</p>
   <div id="testBody"></div>
@@ -669,10 +679,10 @@ function ensureBass(root){
   const timer=setInterval(()=>{const t=c.currentTime;lfo.frequency.setTargetAtTime(.04+Math.random()*.2,t,3);lp.frequency.setTargetAtTime(60+Math.random()*130,t,3);rg.gain.setTargetAtTime(.12+Math.random()*.6,t,3);oscs.forEach(o=>o.detune.setTargetAtTime((Math.random()-.5)*40,t,4))},6000);
   out.gain.setTargetAtTime(bassLevel(),c.currentTime,2.5);BASS={out,oscs,lfo,ns,timer}}
 function stopBass(){if(!BASS||!AC)return;const b=BASS;BASS=null;clearInterval(b.timer);try{b.out.gain.setTargetAtTime(0,AC.currentTime,.4)}catch(e){}setTimeout(()=>{try{b.oscs.forEach(o=>o.stop());b.lfo.stop();b.ns.stop()}catch(e){}},2500)}
-function boomEvent(){const c=ac(),t=c.currentTime;
+function boomEvent(q){const c=ac(),t=c.currentTime;
   const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(26,t+1.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.85,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+2.7);
   const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(80,t+1.4);const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.9,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(f);f.connect(ng);ng.connect(fxBus);s.start(t);s.stop(t+1.9);
-  if(ROLE!=='mj'){flashW();vib([450,90,200]);setTimeout(()=>blk(1300),110)}
+  if(ROLE!=='mj'&&!q){flashW();vib([450,90,200]);setTimeout(()=>blk(1300),110)}
   logE('BOOM')}
 function bipEvent(k){const c=ac(),t=c.currentTime;k=k==null?Math.floor(Math.random()*2):k;
   let dest=fxBus;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=Math.random()*1.6-.8;pn.connect(fxBus);dest=pn}
@@ -771,6 +781,7 @@ async function procBuf(k){const raw=await bufOf(k);if(!raw)return null;const f=f
   }catch(e){b=raw}
   PROC[ck]=b;return b}
 function distCurve(amt){const n=1024,cv=new Float32Array(n),k=amt*120;for(let i=0;i<n;i++){const x=i*2/n-1;cv[i]=(1+k)*x/(1+k*Math.abs(x))}return cv}
+let VOXOUT=null,VOXBASE=1.8;
 async function playVoice(k){const buf=await procBuf(k);if(!buf)return 0;const c=ac();if(curSrc){try{curSrc.stop()}catch(e){}}
   const f=fxOf(k),a=f.a;
   const P={esprit:{rate:1-.32*a,hp:70,lp:4200,wet:.25+.3*a},fillette:{rate:1.03,hp:260,lp:9500,wet:.12,peak:5},hantee:{rate:.97,hp:200,lp:6500,wet:.55+.25*a,peak:3,chorus:1},
@@ -781,7 +792,7 @@ async function playVoice(k){const buf=await procBuf(k);if(!buf)return 0;const c=
   if(P.peak){const pk=c.createBiquadFilter();pk.type='peaking';pk.frequency.value=3000;pk.gain.value=P.peak;node.connect(pk);node=pk}
   if(P.dist){const ws=c.createWaveShaper();ws.curve=distCurve(P.dist);ws.oversample='2x';node.connect(ws);node=ws}
   const comp=c.createDynamicsCompressor();node.connect(comp);
-  const out=c.createGain();out.gain.value=P.gain||1.8;comp.connect(out);
+  const out=c.createGain();VOXBASE=P.gain||1.8;out.gain.value=VOXBASE*(S.voxVol==null?1:S.voxVol);VOXOUT=out;comp.connect(out);
   const conv=c.createConvolver();conv.buffer=impulse();const wet=c.createGain();wet.gain.value=P.wet;comp.connect(conv);conv.connect(wet);wet.connect(out);
   if(P.chorus){const dl=c.createDelay();dl.delayTime.value=.025;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.8;lg.gain.value=.004;lfo.connect(lg);lg.connect(dl.delayTime);lfo.start();const cg=c.createGain();cg.gain.value=.5;comp.connect(dl);dl.connect(cg);cg.connect(out)}
   out.connect(master);src.start();curSrc=src;return buf.duration/P.rate+P.wet*1.4}
@@ -841,6 +852,20 @@ function bassTick(r){
 }
 function testPool(){return RND_POOL.concat(LIB.filter(x=>x.th==='Peur'&&!x.loop&&CLIPS['snd:'+x.id]).map(x=>x.id))}
 function testName(n){return (LIBID[n]&&LIBID[n].l)||n.replace(/^\d+_/,'').replace(/_/g,' ')}
+let MXT=0,MXS=0;
+function mxShow(){$('mxVox').value=S.voxVol==null?1:S.voxVol;$('mxAmb').value=Math.max(.25,S.ambVol);$('mxFx').value=S.fxVol;['Vox','Amb','Fx'].forEach(k=>$('mx'+k+'V').textContent=Math.round(+$('mx'+k).value*100)+'%')}
+function mxApply(){S.voxVol=+$('mxVox').value;S.ambVol=+$('mxAmb').value;S.fxVol=+$('mxFx').value;['Vox','Amb','Fx'].forEach(k=>$('mx'+k+'V').textContent=Math.round(+$('mx'+k).value*100)+'%');
+  if(VOXOUT)VOXOUT.gain.value=VOXBASE*S.voxVol;if(AC){applyAmb();fxBus.gain.value=S.fxVol}clearTimeout(MXT);MXT=setTimeout(save,300)}
+['mxVox','mxAmb','mxFx'].forEach(i=>$(i).addEventListener('input',mxApply));
+async function mxVox(){ac();for(const k of ['brief_ext','brief','intro','brief2','win2']){let b=null;try{b=await bufOf(k)}catch(e){}if(b){await playVoice(k);setTimeout(()=>{if(curSrc){try{curSrc.stop()}catch(e){}}},7000);return}}
+  if('speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Ceci est un test de la voix.');u.lang='fr-FR';u.volume=Math.min(1,S.voxVol==null?1:S.voxVol);speechSynthesis.speak(u)}catch(e){}}
+  toast('Aucune voix enregistrée : test avec la voix du téléphone')}
+function mxAmb(){ac();S.ambOn=true;curAmb='';setAmb(STAGES[0].amb)}
+function mxFx(){ac();boomEvent(true);sfx('02_trappe_qui_claque')}
+function mxStop(){try{speechSynthesis.cancel()}catch(e){}if(curSrc){try{curSrc.stop()}catch(e){}}if(!(S.started&&!S.ended)){fadeOutAmb();curAmb=''}}
+document.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{const t=b.dataset.mx;if(t==='stop'){mxStop();return}ac();
+  if(t==='vox'||t==='va'||t==='ve'||t==='all')mxVox();if(t==='amb'||t==='va'||t==='all')mxAmb();if(t==='fx'||t==='ve'||t==='all')mxFx();clearTimeout(MXS);MXS=setTimeout(mxStop,12000)});
+$('btnMix').onclick=()=>{mxShow();$('mMix').classList.add('on')};
 function openTest(){
   $('testBody').innerHTML=`<h4>Bruits aléatoires</h4><div class="trow"><button class="red" data-t="rnd">🎲 Au hasard</button>${testPool().map(n=>`<button data-t="s" data-n="${n}">${esc(testName(n))}</button>`).join('')}</div>
   <h4>Basses aléatoires</h4><div class="trow"><button class="red" data-t="bass">🎲 Au hasard</button><button data-t="b" data-k="0">Chute</button><button data-t="b" data-k="1">Grondement</button><button data-t="b" data-k="2">Battements</button></div>
@@ -1342,7 +1367,7 @@ $('btnWord').onclick=submitWord;$('wordIn').addEventListener('keydown',e=>{if(e.
 $('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière épreuve ?'))runCmd({c:'final',a:'rise'})};
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
 $('btnRestart').onclick=async()=>{if(!(await ask('Nouvelle partie ?')))return;S.started=false;S.ended=false;save();show('intro')};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mMix'){mxStop();save()}if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
 const TESTMODE=/[?&]test=1/.test(location.search);
 if(!TESTMODE){['btnTest','btnTest2','btnSound'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});document.querySelectorAll('[data-c="amb"]').forEach(b=>b.style.display='none');const nd=$('setNoDelay');if(nd&&nd.closest('.smsb'))nd.closest('.smsb').style.display='none';
   S.noDelay=false;S.ambOn=true;S.ambVol=Math.max(.25,S.ambVol||.55);$('setAmbVol').min=.25;save()}
