@@ -7,9 +7,10 @@ Escape game fait maison pour le réveillon du 31 décembre : tablette des joueur
 | Fichier | Rôle |
 |---|---|
 | `index.html` | L'app : tablette des joueurs **et** téléphone du maître du jeu |
-| `kit.html` | Le guide de l'organisateur : plan, énigmes, décors, sons, checklist |
-| `documents-a-imprimer-rituel-de-minuit.pdf` | Tous les papiers à imprimer |
+| `documents-a-imprimer-esprits-du-cabanon.pdf` | Tous les papiers à imprimer |
 | `sons/` | Les 20 sons et ambiances |
+| `voix.json` | Les voix enregistrées (à garder !) |
+| `lumieres/` | Lumières DMX facultatives : programme de la carte ESP32 et mode d'emploi |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Fonctionnement hors ligne + icône sur l'écran d'accueil |
 
 ## Mettre en ligne sur GitHub Pages (gratuit, sans rien installer)
@@ -26,7 +27,6 @@ Escape game fait maison pour le réveillon du 31 décembre : tablette des joueur
 6. Attends 1 à 2 minutes : ton jeu est en ligne à
    `https://TON-PSEUDO.github.io/rituel-de-minuit/`
    et le guide à
-   `https://TON-PSEUDO.github.io/rituel-de-minuit/kit.html`
 
 > Un dépôt « Public » est visible par n'importe qui qui connaît l'adresse, y compris les solutions. Ne la partage pas avec les joueurs avant la partie !
 
