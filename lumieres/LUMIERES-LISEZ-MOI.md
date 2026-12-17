@@ -1,0 +1,118 @@
+# 💡 Lumières du cabanon (DMX par Bluetooth)
+
+Facultatif. Si la carte n'est pas là ou tombe en panne, **le jeu marche exactement pareil, sans lumière**.
+
+```
+Tablette (Chrome, Android)  --Bluetooth-->  carte ESP32 + MAX485  --câble XLR-->  spot 1 -> spot 2 -> ...
+```
+
+Rien n'a pu être testé sur du vrai matériel avant l'envoi. Fais l'essai à 1 spot (étape 5) bien avant le 31.
+
+## 1. À acheter (tu as déjà l'ESP32)
+
+| Pièce | Environ |
+|---|---|
+| Module **MAX485** (petite carte « TTL to RS485 ») | 2 à 3 € |
+| Prise **XLR 3 broches mâle** à souder, ou un vieux câble DMX/micro à couper | 3 à 5 € |
+| Fils Dupont, batterie externe USB 5 V | déjà là ? |
+
+Prix indicatifs, non vérifiés. Pas de shield DMX : l'ESP32 a le Bluetooth intégré. L'Arduino Uno marche aussi (croquis `cabanon-lumieres-uno-hm10.ino`) mais il lui faut un module Bluetooth **HM-10** et un shield DMX : plus cher.
+
+## 2. Câblage ESP32 → MAX485 → XLR
+
+| ESP32 | MAX485 | Prise XLR |
+|---|---|---|
+| GPIO 17 | DI | |
+| GPIO 4 | DE **et** RE (reliés ensemble) | |
+| 5V (broche VIN) | VCC | |
+| GND | GND | broche 1 (masse) |
+| | A | broche 3 |
+| | B | broche 2 |
+| *(ne rien brancher)* | RO | |
+
+Si rien ne s'allume au test : **inverse A et B**.
+Dans le dernier spot de la chaîne, mets un bouchon 120 Ω (ou le commutateur « terminaison » du spot) si des spots clignotent bizarrement.
+
+## 3. Mettre le programme dans la carte
+
+Il faut un **ordinateur** et un câble USB qui transmet les données (pas un câble de charge seule). Aucun programmateur à acheter.
+1. Installe l'application **Arduino IDE** (gratuite).
+2. Ajoute les cartes ESP32 : Fichier → Préférences → « URL de gestionnaire de cartes » : `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, puis Outils → Gestionnaire de cartes → cherche « esp32 » et installe.
+3. Branche la carte. Si l'ordinateur ne la voit pas, installe le pilote CP2102 ou CH340 (selon la puce écrite sur la carte).
+4. Ouvre `cabanon-lumieres-esp32.ino`, Outils → Carte : **ESP32 Dev Module**, choisis le port, puis **Téléverser**. Si ça reste bloqué sur « Connexion… », maintiens le bouton **BOOT** de la carte jusqu'au début du transfert.
+5. La carte annonce un Bluetooth nommé **CABANON-LUM**. La LED bleue s'allume quand la tablette est reliée.
+
+## 4. Régler les spots
+
+Sur chaque spot (menu ou petits interrupteurs) :
+- mets-le en **mode DMX** (pas en couleur manuelle ni en programme auto/son) ;
+- donne à chaque spot sa propre adresse (écran `d.xxx`). Tes spots (LED 7×12 W RGBW) ont **8 canaux** : spot de la salle 1 = `d.001`, uplights de la salle 2 = `d.009` et `d.017` (on espace de 8).
+
+**Trouver à quoi sert chaque canal (spots sans notice)** : mets le spot sur le plus petit mode (3CH si possible) et sur l'adresse 1. Dans le jeu : ⚙ → 💡 Lumières → **🔧 Testeur de canaux**. Bouge les curseurs 1 à 8 un par un et note ce que chacun fait. Exemples fréquents : 3CH = R,G,B · 6CH = D,R,G,B,strobe,programme · 7CH = D,R,G,B,strobe,programme,vitesse. Écris ensuite le résultat dans la ligne du spot, en mettant un chiffre fixe `0` sur les canaux strobe/programme, par exemple `1:1:D,R,G,B,0,0`. Pour tes spots à 8 canaux, la disposition la plus courante est : 1 dimmer, 2 rouge, 3 vert, 4 bleu, 5 blanc, 6 stroboscope, 7 mode/programmes, 8 vitesse.
+
+## 5. Réglages dans le jeu (⚙ → 💡 Lumières)
+
+1. Coche **Activer les lumières**.
+2. Dans **Tes spots**, écris une ligne par spot : `salle:adresse:canaux`. Par défaut :
+```
+1:1:D,R,G,B,0,0,0,0
+2:9:D,R,G,B,0,0,0,0
+2:17:D,R,G,B,0,0,0,0
+```
+ = 1 spot dans la salle 1, 2 uplights dans la salle 2 (D = dimmer mis à fond, les `0` = stroboscope, programmes auto, vitesse laissés à zéro). Canaux possibles : R,G,B · R,G,B,W · D,R,G,B · D seul (projecteur à un canal). Un chiffre fixe est possible : `255,R,G,B`. Le **spot UV de la salle 3 n'est pas dans le DMX** : branche-le directement sur une prise, toujours allumé.
+3. **🔗 Connecter les lumières** → choisis **CABANON-LUM**. À refaire à chaque ouverture de la page (bouton aussi sur l'écran d'accueil).
+4. Teste : 🔴 🟢 🔵 ⚪ 🌑, puis **🔦 Un spot à la fois** pour vérifier chaque adresse. **↩ Auto** pour revenir au jeu.
+5. Lance l'**🧪 Assistant de test du matériel** (juste en dessous, voir ci-dessous), puis le **✔ Check avant partie**.
+
+### 🧪 L'assistant de test (14 étapes, à faire une fois tout branché)
+
+Dans ⚙ → 💡 Lumières → **🧪 Assistant de test du matériel**. Pour chaque étape : ▶ Lancer, puis ✅ OK, ❌ Pas bon (affiche quoi vérifier) ou ⏭ Passer. À la fin, **📋 Copier** donne la liste des résultats. Monte le volume de la tablette : plusieurs étapes jouent du son.
+
+1. Liaison Bluetooth · 2. Plein feu (sécurité) · 3. Un spot à la fois (adresses) · 4. Couleurs rouge/vert/bleu/blanc · 5. Montée du rouge en 20 s, avec le son de montée (paliers ?) · 6. Jamais noir · 7. Cœur qui bat, **son + vibration + flash** qui accélèrent (le flash doit tomber sur le son) · 8. Cœur : le vrai fichier son · 9. Effets avec sons (indice, souffle de Louis, sang + coups, réussite + porte, or + gong) · 10. Défaite (son, noir 3,5 s, puis blanc) · 11. Coupure Bluetooth : plein feu après ~20 s (à la main) · 12. Portée en marchant dans les 3 salles, cœur avec son · 13. Avec la sono Bluetooth : ambiance + cœur pendant 90 s · 14. Salle 3 : rébus lisible en rouge + UV.
+
+Si une étape est ❌, le **🔧 Testeur de canaux** sert à corriger l'ordre des canaux.
+
+## 6. Le scénario lumineux
+
+| Moment | Lumière |
+|---|---|
+| Avant la partie | blanc chaud doux (rien n'a commencé) |
+| Briefing | blanc rosé qui respire, avec un peu de rouge |
+| La partie avance | du rouge-orangé au rouge sang et cramoisi, plus intense à chaque étape. Les nuances dérivent lentement, différemment dans chaque salle |
+| En permanence | l'intensité monte et descend, plus ou moins fort : jamais de noir total (réglage « Luminosité minimum ») |
+| Salle active | la salle où ils jouent est la plus lumineuse, les autres restent basses mais visibles |
+| Battements de cœur | flash rouge **doux**, d'intensité variable, au même instant que le son et la vibration de la tablette |
+| Moins de 4 min 15 | tout en rouge vif, de plus en plus intense et agité |
+| Voix de Louis | éclat rouge qui vacille |
+| Épreuve réussie | court flash blanc puis éclat rouge-orangé vif, puis retour au rouge |
+| Indice | lueur rouge clair (Jeanne) |
+| Brouillage, noirs de l'écran | rouge très sombre, jamais noir |
+| Montée finale | rouge qui grimpe, flash blanc, puis très sombre |
+| Libération | or chaud qui respire (le seul moment qui n'est pas rouge) |
+| Défaite | **noir complet 3,5 s**, puis blanc qui reste (pour sortir) |
+| Pause | blanc chaud, pour se déplacer |
+
+Pour changer : ⚙ → 💡 Lumières → **Scènes (avancé)**, par exemple `{"surge":{"c":[255,200,90]}}` pour une réussite en or. c = [R,V,B], lvl = intensité 0 à 1, uv = niveau UV.
+
+## 7. Pendant la partie (téléphone MJ)
+
+- Onglet **Esprit → 💡 Lumières** : éclair, rouge sang, Louis, lueur de Jeanne, succès, très sombre 15 s.
+- **🔆 PLEIN FEU** (aussi dans l'onglet 🎬 Fin) : allume tout en blanc et reste ainsi jusqu'à **↩ Lumières en automatique**.
+- Un bandeau rouge sur le téléphone MJ te prévient si les lumières sont déconnectées. La tablette retente seule toutes les quelques secondes.
+
+## 8. Sécurité
+
+- Les flashs de battement sont doux (fondus) et restent sous 3 par seconde, sans stroboscope.
+- Si le Bluetooth est coupé plus de 20 s, la carte passe seule en **plein feu** (scène de sécurité envoyée à la connexion). Les lumières DMX sont les seules lumières des salles 1 et 2 : garde donc une lampe de poche à portée, et une petite lampe ordinaire dans la salle 3 (le spot UV n'éclaire presque pas).
+- Garde une lampe de poche et ne bloque jamais une sortie. Pas de fumée ni de bougie.
+
+## 9. Si ça ne marche pas
+
+| Problème | À essayer |
+|---|---|
+| CABANON-LUM n'apparaît pas | carte alimentée ? tablette sous Chrome (pas Firefox) ? Bluetooth et localisation de la tablette activés ? |
+| Relié mais rien ne s'allume | inverser A et B ; vérifier GPIO 4 et 17 ; adresse et mode du spot ; câble XLR |
+| Mauvaises couleurs | revoir les canaux de la ligne du spot selon le mode d'emploi du spot |
+| Un seul spot réagit | espacement des adresses : 8 canaux → d.001, d.009, d.017 |
+| L'enceinte sono se coupe | la tablette gère mal 2 appareils Bluetooth : essaie de relier la carte avant l'enceinte, ou branche la sono par câble |
+| Pas de Bluetooth du tout | joue sans lumière : désactive « Activer les lumières » |
