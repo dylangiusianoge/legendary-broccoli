@@ -249,7 +249,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #mjNav button.on{background:#2a0f0f;border-color:var(--blood2);color:var(--parch)}
 #mjQuick{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:41;display:none;gap:8px;padding:8px;background:#0b0706f5;border-top:1px solid #ffffff1c}
 #mj.on #mjQuick,#mj.screen.on #mjQuick{display:flex}
-#mjQuick button{flex:1;min-height:58px;font-size:1.05rem;white-space:normal;line-height:1.15}
+#mjQuick button{flex:1;min-width:0;padding:6px 4px;min-height:58px;font-size:.95rem;white-space:normal;line-height:1.15}
 #mj{padding-bottom:170px}
 .jal{display:block;width:100%;text-align:left;margin:5px 0;padding:11px 12px;font-size:.98rem;background:#1a110e;border:1px solid #4a3526;border-radius:10px}
 .jal.on{background:#173022;border-color:#3f8f5f;color:#bff0cd}
@@ -308,6 +308,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   </div>
   <div class="row" style="margin-top:16px">
     <button class="ghost" id="btnCheck">✔ Check avant partie</button>
+    <button class="ghost" id="btnLum" hidden>💡 Connecter les lumières</button>
     <button class="ghost" id="btnToMJ">🎛 Ouvrir en maître du jeu (téléphone)</button>
   </div>
   <div class="codeBig" id="codeBig"><small>Code de la partie · pour le téléphone du maître du jeu</small><b id="codeNum"></b><i id="codeLink"></i></div>
@@ -376,9 +377,9 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <div class="track" style="margin-top:8px"><div class="fill" id="mjFill"></div></div>
     <button class="red" id="mjStart" data-c="start" data-a="" style="width:100%;min-height:66px;font-size:1.25rem;margin-top:10px">▶ LANCER LA PARTIE<br><small style="font-size:.75rem;opacity:.8">quand la trappe est fermée</small></button>
     <div class="lab"><span id="mjStage">Partie non lancée</span><span class="pct" id="mjPct">0 %</span></div>
-    <div class="muted" id="mjStats" style="font-family:var(--type);font-size:.8rem;margin-top:4px"></div><div id="mjBat" style="font-family:var(--type);font-size:.85rem;margin-top:6px;display:none"></div><div id="mjIdle" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#4a2a0a;color:#ffd9a0;font-size:.9rem"></div><div id="mjSolveBar" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#12301f;color:#bff0cd;font-size:.9rem"><span id="mjSolveTxt"></span> <button class="sm" data-c="undo" data-a="" style="margin-left:6px">↩ Annuler</button></div></div></div>
+    <div class="muted" id="mjStats" style="font-family:var(--type);font-size:.8rem;margin-top:4px"></div><div id="mjLum" style="font-family:var(--type);font-size:.85rem;margin-top:6px;display:none"></div><div id="mjBat" style="font-family:var(--type);font-size:.85rem;margin-top:6px;display:none"></div><div id="mjIdle" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#4a2a0a;color:#ffd9a0;font-size:.9rem"></div><div id="mjSolveBar" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:#12301f;color:#bff0cd;font-size:.9rem"><span id="mjSolveTxt"></span> <button class="sm" data-c="undo" data-a="" style="margin-left:6px">↩ Annuler</button></div></div></div>
 
-  <div class="card mjsec" data-tab="suivi"><h3>Maintenant</h3><div id="mjHintInfo" class="row" style="display:none;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin:0 0 10px"><span id="mjHintTxt" style="font-size:.9rem"></span><button class="sm" data-c="bonus" data-a="">🎁 +1 indice pour eux</button></div><div id="mjNow"></div></div>
+  <div class="card mjsec" data-tab="suivi"><h3>Maintenant</h3><div id="mjHintInfo" class="row" style="display:none;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin:0 0 10px"><span id="mjHintTxt" style="font-size:.9rem"></span><button class="sm" data-c="bonus" data-a="">🎁 +1 indice pour eux</button></div><button class="uv" data-c="say" data-a="nudge" style="width:100%;min-height:54px;margin:0 0 10px">🗣 Voix : « Demandez-moi un indice… »<br><small style="font-size:.75rem;opacity:.85">à lancer quand ils sont bloqués</small></button><div id="mjNow"></div></div>
   <div class="card mjsec" data-tab="suivi"><h3>Ensuite</h3><div id="mjNext" class="muted" style="font-size:.9rem"></div></div>
   <details class="card mjsec" data-tab="suivi"><summary style="cursor:pointer;font-family:var(--sc);color:var(--gold);font-size:1.1rem">Journal de la partie</summary><div class="log" id="mjLog" style="margin-top:8px"></div></details>
 
@@ -394,6 +395,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     </div></div>
   <div class="card mjsec" data-tab="fin"><h3>Contrôle de la partie</h3>
     <div class="grid2">
+      <button class="red" data-c="lum" data-a="full" style="grid-column:1/3">🔆 PLEIN FEU lumières</button>
       <button id="mjPauseBtn" data-c="pause" data-a="">⏸ Pause</button>
       <button data-c="undo" data-a="">↩ Annuler la dernière validation</button>
       <button data-c="time" data-a="-5">⏱ +5 min pour eux</button>
@@ -403,6 +405,13 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
       <button data-c="final" data-a="lose" style="grid-column:1/3">💀 Défaite (fin immédiate)</button>
       <button data-c="newgame" data-a="" style="grid-column:1/3">🔄 Partie suivante (remise à zéro)</button>
     </div></div>
+
+  <div class="card mjsec" data-tab="esprit"><h3>💡 Lumières</h3>
+    <div class="grid2"><button class="red" data-c="lum" data-a="full" style="grid-column:1/3;min-height:56px">🔆 PLEIN FEU (sécurité)</button>
+      <button data-c="lum" data-a="auto" style="grid-column:1/3">↩ Lumières en automatique</button>
+      <button data-c="lum" data-a="blood">🩸 Rouge sang</button><button data-c="lum" data-a="boom">⚡ Éclair</button>
+      <button data-c="lum" data-a="demon">😈 Louis</button><button data-c="lum" data-a="jeanne">👻 Lueur de Jeanne</button>
+      <button data-c="lum" data-a="ok">🟢 Succès</button><button data-c="lum" data-a="off">🌑 Noir 15 s</button></div></div>
 
   <div class="card mjsec" data-tab="esprit"><h3>Faire parler l'esprit</h3>
     <textarea class="msg" id="mjMsg" rows="2" placeholder="Message qui s'affiche sur la tablette…"></textarea>
@@ -423,7 +432,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
 
   <div class="row" style="margin-top:14px" data-tab="esprit"><button class="red" id="mjRec">🎙 Enregistrer les voix</button></div>
   <p class="muted" data-tab="esprit" style="font-size:.8rem;text-align:center">Les voix enregistrées ici sont envoyées en ligne et jouées par la tablette.</p>
-<div id="mjQuick"><button class="uv" id="mjQHint" data-c="hint" data-a="">💡 Indice</button><button class="ok" id="mjQDone" data-c="solve" data-a="">✅ Réussie</button><button id="mjQPause" data-c="pause" data-a="">⏸ Pause</button></div>
+<div id="mjQuick"><button class="uv" id="mjQHint" data-c="hint" data-a="">💡 Indice</button><button class="ok" id="mjQDone" data-c="solve" data-a="">✅ Réussie</button><button id="mjQNudge" data-c="say" data-a="nudge">🗣 Relance</button><button id="mjQPause" data-c="pause" data-a="">⏸ Pause</button></div>
 <nav id="mjNav"><button data-nav="suivi"><b>🎯</b>Jeu</button><button data-nav="esprit"><b>👁</b>Esprit</button><button data-nav="sons"><b>🔊</b>Sons</button><button data-nav="fin"><b>🎬</b>Fin</button></nav>
 </section>
 
@@ -454,7 +463,6 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <div class="holdc dis" id="holdc"><svg viewBox="0 0 192 192"><circle id="holdArc" cx="96" cy="96" r="92" fill="none" stroke="#c9a45c" stroke-width="5" stroke-dasharray="578" stroke-dashoffset="578"/></svg><span id="holdTxt"></span></div>
   <div class="row"><button class="ghost" data-close>Fermer</button></div></div></div>
 
-<div class="modal" id="mPin" style="z-index:55"><div class="panel" style="max-width:340px;text-align:center"><h2>🔒 Code technicien</h2><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" style="width:100%;font-size:1.7rem;text-align:center;letter-spacing:.3em"><p class="muted" id="pinErr" style="min-height:1.3em;margin:6px 0"></p><div class="row"><button class="red" id="pinOk">OK</button><button class="ghost" id="pinNo">Annuler</button></div></div></div>
 
 <div class="modal" id="mChk"><div class="panel" style="max-width:560px"><h2>✔ Check avant partie</h2><div id="chkList" style="margin:8px 0"></div><div class="row"><button class="sm" id="chkAgain">↻ Relancer le check</button><button class="red" data-close>Fermer</button></div></div></div>
 
@@ -464,7 +472,6 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label><input type="radio" name="mode" value="duree"> Durée fixe : <input type="number" id="setMin" value="25" min="5" max="180"> min</label>
     <label>La trappe claque <input type="number" id="setTrap" value="8" min="0" max="300"> s après la fin du briefing (le temps de fermer la trappe) avant la 1re voix</label></fieldset>
   <fieldset><legend>Jeu</legend>
-    <label>Relance si aucune avancée depuis : <select id="setNudge"><option value="0">jamais</option><option value="3">3 min</option><option value="4">4 min</option><option value="6" selected>6 min</option><option value="8">8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
     <label>Pénalité par indice : <input type="number" id="setHintPen" value="0" min="0" max="10"> min</label>
     <label>Un indice toutes les <input type="number" id="setHintGap" value="6" min="1" max="30"> minutes de jeu</label>
     <label>Finale : <select id="setFinale"><option value="mj">déclenchée par le maître du jeu (cercle de secours après 2 min)</option><option value="auto">automatique (cercle sur la tablette)</option></select></label></fieldset>
@@ -494,10 +501,21 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="sm" id="btnImport">📂 Importer les sons (version fichier)</button></div>
     <input type="file" id="sndFiles" accept="audio/*,.mp3" multiple style="display:none"><input type="file" id="sndOne" accept="audio/*,.mp3" style="display:none">
     <details style="margin-top:8px"><summary>🎧 Bibliothèque de sons (tester / remplacer par un vrai son)</summary><div class="lib" id="sndLib"></div></details></fieldset>
+  <fieldset><legend>💡 Lumières (DMX)</legend>
+    <p class="muted" style="font-size:.85rem;margin:2px 0 6px">Facultatif : le jeu marche très bien sans. Demande la petite carte Bluetooth + DMX (voir LUMIERES-LISEZ-MOI).</p>
+    <label><input type="checkbox" id="setLumOn"> Activer les lumières</label>
+    <label>Nombre de spots <input type="number" id="setLumN" min="1" max="32" style="width:70px"></label>
+    <label>Adresse DMX du 1er spot <input type="number" id="setLumAddr" min="1" max="127" style="width:80px"></label>
+    <label>Canaux d'un spot, dans l'ordre <input id="setLumPat" list="lumPats" style="width:150px"></label>
+    <datalist id="lumPats"><option value="R,G,B"><option value="R,G,B,W"><option value="D,R,G,B"><option value="D,R,G,B,S"><option value="D,R,G,B,W,S"><option value="R,G,B,W,A"></datalist>
+    <label>Espacement des adresses (0 = automatique) <input type="number" id="setLumStep" min="0" max="32" style="width:70px"></label>
+    <label>Luminosité maximum <input type="range" id="setLumMax" min="10" max="100" step="5"></label>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sm red" id="btnLumConn">🔗 Connecter les lumières</button><span class="muted" id="lumStat" style="font-size:.85rem"></span></div>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="sm" data-lt="rouge">🔴</button><button class="sm" data-lt="vert">🟢</button><button class="sm" data-lt="bleu">🔵</button><button class="sm" data-lt="white">⚪</button><button class="sm" data-lt="off">⬛</button><button class="sm" id="btnLumChase">🔦 Un spot à la fois</button><button class="sm" id="btnLumAuto">↩ Auto</button></div>
+    <details style="margin-top:8px"><summary class="muted">Scènes (avancé)</summary><textarea id="setLumSc" rows="4" style="width:100%" placeholder='{"s1":{"c":[0,0,255],"lvl":0.5}}'></textarea><p class="muted" style="font-size:.8rem">Noms : accueil, brief, s1 à s4, pause, demon, ok, hint, blood, libre, lose. c = couleur [R,V,B], lvl = intensité 0 à 1, f = vacillement, p = battements/min (90 max).</p></details></fieldset>
   <fieldset><legend>🛠 Éditeur et export</legend>
     <p class="muted" style="font-size:.85rem;margin:2px 0 6px">Voir et modifier tous les textes, énigmes et indices, ajouter des notes, puis exporter en JSON pour me le renvoyer.</p>
     <div class="row" style="justify-content:flex-start"><input id="edCode" type="password" inputmode="numeric" placeholder="Code" style="width:110px;padding:8px"><button class="sm" id="edOpen">🔓 Ouvrir l'éditeur</button></div></fieldset>
-  <fieldset><legend>🔒 Sécurité</legend><label>Code technicien (ouvre les réglages, le mode maître du jeu et « partie suivante ») <input type="text" id="setPin" inputmode="numeric" maxlength="8" style="width:110px"> (vide = pas de code)</label></fieldset>
   <fieldset><legend>Partie en cours</legend>
     <div class="row" style="justify-content:flex-start"><button class="sm" id="btnJournal">📄 Exporter le journal</button><button class="sm" id="btnUndo">↩ Annuler la dernière validation</button><button class="sm" id="btnReset">🗑 Remettre à zéro</button></div></fieldset>
   <div class="row"><button class="red" data-close>OK</button></div>
@@ -632,7 +650,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const DEF={started:false,ended:false,win:false,mode:'duree',dur:25,cfgV:4,briefV:1,hintPen:0,hintEvery:6,lastHintAt:0,endAt:0,startAt:0,penalty:0,solved:{},pauseTot:0,jfull:[],hintLvl:{},prog:{},paused:false,pausedAt:0,pausedRem:0,louder:0,hintCount:0,wrong:0,stage:0,stageAt:0,
- maxHints:0,nudge:6,trap:8,pin:'7391',finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,sms:{on:false,mode:'once',url:'',token:'',nums:''},rnd:true,rndEvery:2.5,bass:.35,ambVol:.55,fxVol:.8,ambOn:true,smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
+ maxHints:0,trap:8,lum:{on:false,n:4,addr:1,pat:'R,G,B',step:0,max:100,sc:''},finale:'auto',autoV:1,grave:.86,echo:.35,taunts:true,sms:{on:false,mode:'once',url:'',token:'',nums:''},rnd:true,rndEvery:2.5,bass:.35,ambVol:.55,fxVol:.8,ambOn:true,smsDone:false,smsMask:null,said:{},docs:['brief'],seen:['brief'],lastAct:0,hist:[],log:[],txt:{},lastCmd:null,fx:{},notes:{},ed:{puz:{},st:{}},gnote:'',defP:'auto',defA:.5};
 let S=JSON.parse(JSON.stringify(DEF));
 function save(){try{localStorage.setItem('rituel4',JSON.stringify(S))}catch(e){}}
 try{const x=JSON.parse(localStorage.getItem('rituel4')||'null');if(x){if(x.trap>=15)x.trap=8;if(x.cfgV!==2){['mode','dur','maxHints','nudge','defP','defA','fx'].forEach(k=>delete x[k])}if(x.cfgV!==3&&x.cfgV!==4){delete x.hintEvery;delete x.nudge}if(x.cfgV!==4){x.bass=.35;if(!(x.fxVol<.8))x.fxVol=.8;x.voxVol=Math.max(x.voxVol||1,1.25);x.cfgV=4}if(x.autoV!==1){x.finale='auto';x.autoV=1}if(x.briefV!==1){if(x.txt)delete x.txt.brief;x.briefV=1}S=Object.assign(S,x)}}catch(e){}
@@ -660,7 +678,7 @@ function loadPeerJS(){if(peerLib)return peerLib;peerLib=new Promise((res,rej)=>{
 function roomCode(){if(!S.room){S.room=String(Math.floor(10000+Math.random()*90000));save()}return S.room}
 const PID=c=>'rituel-de-minuit-'+String(c).replace(/\D/g,'')+'-tablette';
 let BAT=null;
-function stateObj(){return{v:4,at:now(),started:S.started,ended:S.ended,win:S.win,mode:S.mode,startAt:S.startAt,endAt:S.endAt,penalty:S.penalty,solved:S.solved,hintLvl:S.hintLvl,prog:S.prog,paused:S.paused,pausedRem:S.pausedRem,hintCount:S.hintCount,hevery:S.hintEvery||6,bilan:S.bilan||null,lastAct:S.lastAct,trapDone:!!(S.said&&S.said.trap),lastSolve:S.lastSolve||null,wrong:S.wrong,stage:S.stage,log:S.log.slice(-40),lastCmd:S.lastCmd,ambOn:S.ambOn,bat:BAT,snd:Object.keys(PLAYING),av:S.ambVol,fv:S.fxVol}}
+function stateObj(){return{v:4,at:now(),started:S.started,ended:S.ended,win:S.win,mode:S.mode,startAt:S.startAt,endAt:S.endAt,penalty:S.penalty,solved:S.solved,hintLvl:S.hintLvl,prog:S.prog,paused:S.paused,pausedRem:S.pausedRem,hintCount:S.hintCount,hevery:S.hintEvery||6,bilan:S.bilan||null,lastAct:S.lastAct,trapDone:!!(S.said&&S.said.trap),lastSolve:S.lastSolve||null,wrong:S.wrong,stage:S.stage,log:S.log.slice(-40),lastCmd:S.lastCmd,ambOn:S.ambOn,bat:BAT,snd:Object.keys(PLAYING),av:S.ambVol,fv:S.fxVol,lm:(S.lum&&S.lum.on)?LST:'-',lw:LWANT}}
 async function initPeerTablet(){
   try{await loadPeerJS()}catch(e){$('netStat').textContent='⚪ Pas d\'internet : la tablette marche seule (pas de suivi à distance).';return}
   const code=roomCode();
@@ -778,7 +796,7 @@ function ensureBass(root){
   const timer=setInterval(()=>{const t=c.currentTime;lfo.frequency.setTargetAtTime(.04+Math.random()*.2,t,3);lp.frequency.setTargetAtTime(60+Math.random()*130,t,3);rg.gain.setTargetAtTime(.12+Math.random()*.6,t,3);oscs.forEach(o=>o.detune.setTargetAtTime((Math.random()-.5)*40,t,4))},6000);
   out.gain.setTargetAtTime(bassLevel(),c.currentTime,2.5);BASS={out,oscs,lfo,ns,timer}}
 function stopBass(){if(!BASS||!AC)return;const b=BASS;BASS=null;clearInterval(b.timer);try{b.out.gain.setTargetAtTime(0,AC.currentTime,.4)}catch(e){}setTimeout(()=>{try{b.oscs.forEach(o=>o.stop());b.lfo.stop();b.ns.stop()}catch(e){}},2500)}
-function boomEvent(q){const c=ac(),t=c.currentTime;staticBurst(900);
+function boomEvent(q){lumFlash('boom',300);const c=ac(),t=c.currentTime;staticBurst(900);
   const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(26,t+1.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.85,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+2.7);
   const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(80,t+1.4);const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.9,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(f);f.connect(ng);ng.connect(fxBus);s.start(t);s.stop(t+1.9);
   if(ROLE!=='mj'&&!q){flashW();vib([450,90,200]);setTimeout(()=>blk(1300),110)}
@@ -826,7 +844,7 @@ function beatPattern(sec){const a=[];let t=0;while(t<sec*1000){a.push(60,110,60,
 function blk(ms){const e=$('fxBlk');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
 function staticBurst(ms){const e=$('fxStatic');e.classList.add('burst');setTimeout(()=>e.classList.remove('burst'),ms||600)}
 const BLOOD_W=['SORTEZ','TROP TARD','PAPA ARRIVE','IL VOUS VOIT','AIDEZ-MOI','MINUIT APPROCHE','NE PARTEZ PAS','ELLE EST À MOI','DERRIÈRE VOUS'];
-function bloodWrite(t){const e=$('fxBlood');const w=t||BLOOD_W[Math.floor(Math.random()*BLOD_N())];const b=document.createElement('b');b.textContent=w;b.style.transform=`translate(${Math.round(Math.random()*30-15)}vw,${Math.round(Math.random()*40-20)}vh) rotate(${Math.round(Math.random()*16-8)}deg)`;e.innerHTML='';e.appendChild(b);vib([60,80,60]);setTimeout(()=>{if(e.firstChild===b)e.innerHTML=''},5400);logE('Écriture sanglante : '+w)}
+function bloodWrite(t){lumFlash('blood',1700);const e=$('fxBlood');const w=t||BLOOD_W[Math.floor(Math.random()*BLOD_N())];const b=document.createElement('b');b.textContent=w;b.style.transform=`translate(${Math.round(Math.random()*30-15)}vw,${Math.round(Math.random()*40-20)}vh) rotate(${Math.round(Math.random()*16-8)}deg)`;e.innerHTML='';e.appendChild(b);vib([60,80,60]);setTimeout(()=>{if(e.firstChild===b)e.innerHTML=''},5400);logE('Écriture sanglante : '+w)}
 function BLOD_N(){return BLOOD_W.length}
 function bloodTick(r){
   if(S.rnd===false||!S.said.trap||r<60||RND.blank)return;
@@ -849,9 +867,9 @@ function heartLoop(){if(HLOOP)return;HLOOP=1;
     if(!S.paused&&!quiet()&&!RND.blank&&S.rnd!==false&&S.ambOn!==false){const c=ac(),t=c.currentTime,v=.2+.3*(1-k);tone(58,t,.22,v);tone(52,t+.2,.24,v*.7);vib([55,110,55])}
     setTimeout(beat,Math.round(450+k*650))};
   beat()}
-function flickBlk(ms){staticBurst(ms+500);const e=$('fxBlk');[0,90,180,300].forEach((d,i)=>setTimeout(()=>e.classList.toggle('on',i%2===0),d));setTimeout(()=>e.classList.add('on'),400);setTimeout(()=>e.classList.remove('on'),400+ms)}
+function flickBlk(ms){lumFlash('off',ms+500);staticBurst(ms+500);const e=$('fxBlk');[0,90,180,300].forEach((d,i)=>setTimeout(()=>e.classList.toggle('on',i%2===0),d));setTimeout(()=>e.classList.add('on'),400);setTimeout(()=>e.classList.remove('on'),400+ms)}
 function flashW(){const e=$('fxFlash');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),90)}
-function duck(on,demon){duckF=!on?1:(demon?.16:.3);document.body.classList.toggle('demonOn',!!(on&&demon));applyAmb(on?.12:.8)}
+function duck(on,demon){LDEM=(on&&demon&&ROLE==='player')?now()+40000:0;duckF=!on?1:(demon?.16:.3);document.body.classList.toggle('demonOn',!!(on&&demon));applyAmb(on?.12:.8)}
 function tone(f,t,d,v,type='sine'){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+d+.05)}
 function chime(){}
 function fairyMusic(){const c=ac(),t0=c.currentTime+.3,D=42;
@@ -1047,7 +1065,6 @@ function tick(){
   if(S.taunts)TIMED.forEach(k=>{if(r<=k&&r>k-6&&!S.said['t'+k]){S.said['t'+k]=1;save();say('t'+k)}});
   if(r<=300&&r>290&&!S.said.heart){S.said.heart=1;save();sfx('04_battement_coeur_qui_accelere')}
   if(r<=61&&r>50&&!S.said.bells){S.said.bells=1;save();sfx('14_douze_coups_de_minuit')}
-  if(S.nudge&&S.said.trap&&now()-S.lastAct>S.nudge*60000&&!busy){S.lastAct=now();save();say('nudge');logE('Relance automatique (bloqués)')}
   
   rndTick(r);bassTick(r);spikeTick(r);blankTick(r);bloodTick(r);finTick(r);if(r<=255&&r>0&&S.said.trap&&S.rnd!==false)heartLoop();if(now()-(window._au||0)>5000){window._au=now();applyAmb()}
   if(now()-(window._hu||0)>900){window._hu=now();updHintUI()}
@@ -1144,12 +1161,12 @@ function giveHint(p,fromMJ){
   if(viaSms){S.smsDone=true;S.smsMask=p+'_'+n}
   save();render();
   if(viaSms){smsHint(p,n);logE(`Indice ${n+1} par SMS : ${PUZ[p].lab}`);return}
-  stab();sayNow(`h_${p}_${n}`);
+  stab();lumFlash('hint',1500);sayNow(`h_${p}_${n}`);
   logE(`${fromMJ?'MJ → ':''}Indice ${n+1} : ${PUZ[p].lab}`);
 }
 function solve(p,fromMJ){
   if(S.solved[p])return;const P=PUZ[p];S.solved[p]=now();S.lastSolve={p,at:now(),mj:!!fromMJ};S.hist.push(p);S.lastAct=now();hintFocus=null;save();
-  flash(true);(P.sfx||[]).forEach((n,i)=>sfx(n,i*1.8));if(P.after)setTimeout(()=>sfx(P.after),9000);
+  flash(true);lumFlash('ok',1800);(P.sfx||[]).forEach((n,i)=>sfx(n,i*1.8));if(P.after)setTimeout(()=>sfx(P.after),9000);
   sayNow('ok_'+p);logE(`${fromMJ?'MJ → ':''}Réussi : ${P.lab}`);
   if(!openPuzzles().length&&S.stage<STAGES.length-1){
     S.stage++;S.stageAt=now();RND.finNext=0;save();const ns=curStage();(ns.sfx||[]).forEach((n,i)=>setTimeout(()=>sfx(n),2500+i*1800));
@@ -1167,6 +1184,95 @@ $('objs').addEventListener('click',e=>{const o=e.target.closest('.ob');if(!o)ret
 $('holdc').addEventListener('pointerdown',e=>{e.preventDefault();if($('holdc').classList.contains('dis'))return;holdStart=now();sfx('15_grondement_du_passage');const need=12000;
   const step=()=>{if(!holdStart)return;const p=Math.min(1,(now()-holdStart)/need);$('holdArc').style.strokeDashoffset=578*(1-p);$('holdTxt').innerHTML='Ne lâchez pas…';if(p>=1){holdStart=0;$('mRitual').classList.remove('on');finish(true);return}holdRaf=requestAnimationFrame(step)};holdRaf=requestAnimationFrame(step)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('holdc').addEventListener(ev,()=>{if(!holdStart)return;cancelAnimationFrame(holdRaf);holdStart=0;updHold();stab();flash()}));
+
+// ===== LUMIÈRES DMX (Bluetooth → carte ESP32 ou Arduino → spots). Facultatif : le jeu marche sans. =====
+const LUMSC={
+ off:{c:[0,0,0],fade:500},
+ accueil:{c:[255,150,70],lvl:.4,fade:1500},
+ brief:{c:[70,20,140],lvl:.45,fade:2500,b:8},
+ s1:{c:[20,50,255],lvl:.55,fade:3000,f:.2},
+ s2:{c:[255,90,10],lvl:.75,fade:3000,f:.4},
+ s3:{c:[20,190,120],lvl:.5,fade:3000,f:.3},
+ s4:{c:[210,10,10],lvl:.55,fade:3500,p:48},
+ pause:{c:[255,170,90],lvl:.5,fade:800},
+ demon:{c:[255,0,0],lvl:.95,fade:250,f:.5},
+ ok:{c:[0,255,90],lvl:1,fade:150},
+ hint:{c:[255,200,120],lvl:.9,fade:200},
+ blood:{c:[220,0,0],lvl:1,fade:150},
+ boom:{c:[255,255,255],lvl:1,fade:40},
+ jeanne:{c:[130,170,255],lvl:.8,fade:600,b:5},
+ white:{c:[255,255,255],lvl:1,fade:80},
+ libre:{c:[255,190,70],lvl:.95,fade:3500,b:6},
+ lose:{c:[130,0,0],lvl:.4,fade:3000},
+ full:{c:[255,255,255],lvl:1,fade:200},
+ chase:{c:[255,255,255],lvl:.8,fade:100},
+ rouge:{c:[255,0,0],lvl:1,fade:100},vert:{c:[0,255,0],lvl:1,fade:100},bleu:{c:[0,0,255],lvl:1,fade:100}
+};
+let LDEV=null,LCHR=null,LST='off',LRT=null,LQA=[],LBUSY=false,LWANT='',LT0=0,LFADEU=0,LLAST='',LLASTAT=0,LFORCE=null,LO=null,LDEM=0,LFIN=1,LFINAT=0,LRP=0,LSPOT=null,LX={},LFL={v:0,t:0};
+function lumLoadX(){try{LX=JSON.parse((S.lum&&S.lum.sc)||'{}')||{}}catch(e){LX={}}}
+function lumCfg(){const L=S.lum||{};const toks=String(L.pat||'R,G,B').split(/[,\s;]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());if(!toks.length)toks.push('R','G','B');
+  return{n:Math.max(1,Math.min(32,+L.n||1)),addr:Math.max(1,Math.min(127,+L.addr||1)),toks,step:L.step>0?Math.min(32,+L.step):toks.length,max:Math.max(5,Math.min(100,+L.max||100))/100}}
+function lumScene(k){
+  if(k==='heart'||k==='crit'){const r=Math.max(0,remOf(S)),red=[230,0,0];
+    if(k==='crit')return{c:red,lvl:.85,fade:300,p:Math.min(80,70+20*(1-r/60)),pd:.6};
+    const t=1-Math.min(1,r/255),st=LUMSC['s'+((S.stage||0)+1)]||LUMSC.s1;
+    return{c:st.c.map((v,i)=>Math.round(v*(1-t*.7)+red[i]*t*.7)),lvl:.55+.2*t,fade:300,p:Math.min(80,48+40*t),pd:.55}}
+  if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7};
+  return Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{})}
+function lumMul(sc,t){let m=1;
+  if(sc.f)m*=1-sc.f*LFL.v;
+  if(sc.b)m*=1-.35*(.5-.5*Math.cos(2*Math.PI*t/(sc.b*1000)));
+  if(sc.p){const ph=((t/1000)*Math.min(80,sc.p)/60)%1,bump=x=>Math.exp(-Math.pow(x/.1,2)),v=Math.max(bump(ph),.75*bump(ph-.28)),d=sc.pd||.6;m*=(1-d)+d*v}
+  return m}
+function lumFrame(sc,m,spot){
+  const C=lumCfg(),arr=new Array(C.n*C.step).fill(0),lv=(sc.lvl==null?1:sc.lvl)*m*C.max,hasC=C.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W');
+  for(let i=0;i<C.n;i++){const on=(spot==null||spot===i);let R=on?sc.c[0]*lv:0,G=on?sc.c[1]*lv:0,B=on?sc.c[2]*lv:0,W=0;const L=Math.max(R,G,B);
+    if(C.toks.includes('W')){W=Math.min(R,G,B);R-=W;G-=W;B-=W}
+    C.toks.forEach((t,j)=>{if(j>=C.step)return;let v=0;if(typeof t==='number')v=t;else if(t==='R')v=R;else if(t==='G')v=G;else if(t==='B')v=B;else if(t==='W')v=W;else if(t==='D')v=hasC?255:L;
+      arr[i*C.step+j]=Math.max(0,Math.min(255,Math.round(v)))})}
+  const start=C.addr;if(start-1+arr.length>128)arr.length=Math.max(0,128-(start-1));return{start,arr}}
+const lumHex=a=>a.map(v=>(v<16?'0':'')+v.toString(16)).join('');
+function lumPush(s){if(s[0]==='F')LQA=LQA.filter(x=>x[0]!=='F');LQA.push(s);lumPump()}
+async function lumPump(){if(LBUSY||!LCHR)return;LBUSY=true;try{const w=LCHR.writeValueWithoutResponse?LCHR.writeValueWithoutResponse.bind(LCHR):LCHR.writeValue.bind(LCHR);
+  while(LQA.length&&LCHR){const b=new TextEncoder().encode(LQA.shift());for(let i=0;i<b.length;i+=20)await w(b.slice(i,i+20))}}catch(e){}LBUSY=false}
+function lumSafe(){const fr=lumFrame(lumScene('full'),1);lumPush('Z:'+fr.start+':'+lumHex(fr.arr)+'\n')}
+function lumWant(){
+  const o=LO;if(o&&now()<o.until)return o.k;
+  if(RISE)return'rise';
+  if(S.ended){if(S.win)return LFIN?'libre':'off';return now()-LFINAT>30000?'pause':'lose'}
+  if(!S.started)return'accueil';
+  if(S.paused)return'pause';
+  if(now()<LDEM)return'demon';
+  if($('blackout').classList.contains('on')||RND.blank)return'off';
+  if(!S.said.trap||BRIEF.on)return'brief';
+  const r=remOf(S);if(r>0&&r<=60)return'crit';if(r>0&&r<=255)return'heart';
+  return's'+((S.stage||0)+1)}
+function lumTick(){
+  if(ROLE!=='player'||!S.lum||!S.lum.on)return;
+  const t=now(),want=LFORCE||lumWant(),sc=lumScene(want);
+  if(want!==LWANT){LWANT=want;LT0=t;LFADEU=t+(sc.fade||500)}
+  if(t>=LFL.t){LFL.t=t+350+Math.random()*450;LFL.tv=Math.random()<.3?0:Math.random();}
+  LFL.v+=((LFL.tv||0)-LFL.v)*.6;
+  const fr=lumFrame(sc,lumMul(sc,t-LT0),want==='chase'?LSPOT:null);if(!LCHR)return;
+  const key=fr.start+':'+lumHex(fr.arr);
+  if(key!==LLAST||t-LLASTAT>4000){LLAST=key;LLASTAT=t;lumPush('F'+(t<LFADEU?Math.max(60,Math.round(LFADEU-t)):110)+':'+key+'\n')}}
+function lumFlash(k,ms){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={k,until:now()+ms}}
+function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
+function lumChase(){lumRead();const n=lumCfg().n;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
+function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.n=Math.max(1,Math.min(32,+$('setLumN').value||1));L.addr=Math.max(1,Math.min(127,+$('setLumAddr').value||1));L.pat=$('setLumPat').value.trim()||'R,G,B';L.step=Math.max(0,+$('setLumStep').value||0);L.max=+$('setLumMax').value||100;L.sc=$('setLumSc').value.trim();
+  try{if(L.sc)JSON.parse(L.sc)}catch(e){toast('⚠ Scènes avancées : JSON invalide (ignoré)');L.sc=''}lumLoadX();LLAST='';save();updLumUI()}
+function updLumUI(){const L=S.lum||{},b=$('btnLum');if(b){b.hidden=!L.on||ROLE!=='player';b.textContent=LST==='ok'?'💡 Lumières reliées ✓':LST==='lost'||LST==='conn'?'💡 Reconnexion…':'💡 Connecter les lumières'}
+  const e=$('lumStat');if(e)e.textContent=!navigator.bluetooth?'⚠ Bluetooth indisponible ici (utilise Chrome sur Android)':LST==='ok'?'✅ reliées':LST==='conn'?'connexion…':LST==='lost'?'⚠ liaison perdue, nouvel essai…':LST==='err'?'⚠ échec : réessaie':'non reliées';
+}
+async function lumOpen(){LST='conn';updLumUI();const srv=await LDEV.gatt.connect(),svc=await srv.getPrimaryService(0xFFE0);LCHR=await svc.getCharacteristic(0xFFE1);LST='ok';LLAST='';LQA=[];updLumUI();lumSafe();try{pushState()}catch(e){}}
+function lumLost(){LCHR=null;LST='lost';updLumUI();try{pushState()}catch(e){}clearTimeout(LRT);LRT=setTimeout(lumRetry,2500)}
+async function lumRetry(){if(!LDEV||LST==='ok')return;try{await lumOpen()}catch(e){LST='lost';updLumUI();LRT=setTimeout(lumRetry,4000)}}
+async function lumConnect(){
+  if(!navigator.bluetooth){toast('Bluetooth indisponible : utilise Chrome sur Android');return}
+  try{const d=await navigator.bluetooth.requestDevice({filters:[{services:[0xFFE0]},{namePrefix:'CABANON'},{namePrefix:'HM'},{namePrefix:'BT05'},{namePrefix:'AT-09'}],optionalServices:[0xFFE0]});
+    if(LDEV&&LDEV!==d){try{LDEV.removeEventListener('gattserverdisconnected',lumLost)}catch(e){}}LDEV=d;d.addEventListener('gattserverdisconnected',lumLost);await lumOpen();toast('💡 Lumières reliées')}
+  catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
+setInterval(lumTick,100);
 
 // commandes du maître du jeu
 function runCmd(c){
@@ -1193,6 +1299,7 @@ function runCmd(c){
   else if(c.c==='louder'){const k='fin_louder'+(1+(S.louder||0)%3);S.louder=(S.louder||0)+1;S.lastAct=now();save();sayNow(k);vib([140,70,140]);if(ROLE!=='mj')flashW();logE('MJ → Plus fort !')}
   else if(c.c==='wrongname'){sayNow('fin_wrong');stab();logE('MJ → Mauvais prénom')}
   else if(c.c==='time'){S.penalty+=+a;save();logE(`MJ → temps ${+a>0?'−':'+'}${Math.abs(+a)} min`);pushState()}
+  else if(c.c==='lum'){if(a==='auto'){LFORCE=null;LO=null;LLAST='';toast('💡 Lumières en automatique')}else if(a==='full'){LFORCE='full';LLAST='';toast('🔆 PLEIN FEU')}else if(a==='off')lumFlash('off',15000);else lumFlash(a,a==='boom'?500:5000)}
   else if(c.c==='black')$('blackout').classList.toggle('on',a==='1');
   else if(c.c==='amb'&&TESTMODE){S.ambOn=a==='1';save();if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb();pushState()}
   else if(c.c==='final'){if(a==='win')finish(true);else if(a==='lose')finish(false);else if(a==='rise'){sfx('06_rituel_final_montee_et_impact');logE('MJ → montée finale');riseFx(25.2);setTimeout(()=>finish(true,true),25200)}}
@@ -1288,7 +1395,7 @@ function buildExport(){
     etapes:STAGES.map(st=>({id:st.id,salle:st.room,titre:st.t,sous_titre:st.sub,enigmes:st.p})),
     enigmes:ORDER.map(p=>({id:p,libelle:PUZ[p].lab,reponses:PUZ[p].ans||null,final:!!PUZ[p].final})),
     textes:texts,
-    reglages:{mode:S.mode,duree_min:S.dur,relance_min:S.nudge,penalite_indice_min:S.hintPen,indice_toutes_les_min:S.hintEvery,trappe_s:S.trap,finale:S.finale,vol_ambiances:S.ambVol,vol_effets:S.fxVol,esprit_parle_seul:S.taunts},
+    reglages:{mode:S.mode,duree_min:S.dur,penalite_indice_min:S.hintPen,indice_toutes_les_min:S.hintEvery,trappe_s:S.trap,finale:S.finale,vol_ambiances:S.ambVol,vol_effets:S.fxVol,esprit_parle_seul:S.taunts},
     voix:S.fx,
     dernier_test:{indices:S.hintCount,resolu:S.solved,journal:(S.log||[]).map(l=>({h:hhmm(l.t),m:l.m}))}};
 }
@@ -1337,7 +1444,7 @@ function journalFile(){let j=null;if(S.started&&!S.ended)j={at:now(),res:'en cou
   const out=['LES ESPRITS DU CABANON · journal de partie','Date : '+new Date(j.at).toLocaleString('fr-FR'),'Résultat : '+({win:'victoire',lose:'défaite',abandon:'abandon'}[j.res]||j.res),'Indices demandés : '+j.hints,'','Bilan par épreuve :'].concat((j.rows||[]).map(r=>'  '+r.lab+' : '+fmt(r.sec)+(r.h?' ('+r.h+' indice(s))':''))).concat(['','Journal (temps de jeu · heure · événement) :']).concat((j.lines||[]).map(l=>'+'+dur(l.t)+'  '+d(l.t)+'  '+l.m));
   const bl=new Blob(['\ufeff'+out.join('\n')],{type:'text/plain'}),l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='journal-esprits-du-cabanon.txt';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},2000)}
 function finish(win,afterRise){
-  if(S.ended)return;S.ended=true;S.win=win;save();const used=Math.round((now()-S.startAt)/1000);const bil=bilanRows();S.bilan=bil;save();
+  if(S.ended)return;S.ended=true;S.win=win;lumFinish(win);save();const used=Math.round((now()-S.startAt)/1000);const bil=bilanRows();S.bilan=bil;save();
   const wins=scoresGet().filter(x=>x.res==='win'),prevBest=wins.length?Math.min(...wins.map(x=>x.used+x.pen*60)):null,total=used+((S.penalty||0)*60+(S.pauseTot||0)/1000);
   scoreAdd(win?'win':'lose',bil);saveJournal(win?'win':'lose');fadeOutAmb();
   $('blackout').classList.add('on');
@@ -1348,7 +1455,7 @@ function finish(win,afterRise){
     const toEnd=()=>{if(ENDSHOWN)return;ENDSHOWN=true;show('end');$('end').classList.add('win-glow');sfx('05_gong_de_minuit');$('blackout').classList.remove('on');$('fxLight').classList.remove('on');capClear();confetti();sparkles(50,6000);vib([150,80,150,80,500])};
     if(ROLE!=='mj'){const wh=$('fxWhite');wh.className='on';void wh.offsetWidth;setTimeout(()=>{wh.className='out'},afterRise?160:90);if(!afterRise)boomEvent()}
     setTimeout(()=>sayNow('win2',{silentText:true,cap:'dm'}),afterRise?1700:1000);
-    say('win',{silentText:true,cap:'jn',onStart:()=>{if(ROLE==='mj')return;fairyMusic();$('fxLight').classList.add('on');sparkles(70,9000);vib([100,80,100,80,300]);setTimeout(()=>cap('ELLE EST LIBRE','big'),3000);setTimeout(toEnd,13500)}});
+    say('win',{silentText:true,cap:'jn',onStart:()=>{if(ROLE==='mj')return;LFIN=1;fairyMusic();$('fxLight').classList.add('on');sparkles(70,9000);vib([100,80,100,80,300]);setTimeout(()=>cap('ELLE EST LIBRE','big'),3000);setTimeout(toEnd,13500)}});
     setTimeout(toEnd,45000)}
   else{$('endKick').textContent='MINUIT';$('endTitle').textContent='Ils restent enfermés';$('endText').textContent=TX('lose');
     sfx('07_defaite_trop_tard');setTimeout(()=>{show('end');$('blackout').classList.remove('on');sayNow('lose',{silentText:true})},3500)}
@@ -1361,12 +1468,12 @@ function capClear(){$('fxCap').innerHTML=''}
 function sparkles(n,ms){for(let i=0;i<n;i++)setTimeout(()=>{const d=document.createElement('div');d.className='spk';const z=4+Math.random()*10;d.style.cssText=`left:${Math.random()*100}vw;width:${z}px;height:${z}px;--dx:${Math.round(Math.random()*160-80)}px;animation-duration:${4+Math.random()*5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),9500)},Math.random()*ms)}
 let RISE=null,RISET=[],ENDSHOWN=false;
 function riseFx(sec){if(RISE||ROLE==='mj')return;RND.blank=true;document.body.classList.add('rising');const t0=now();let nb=0;
-  RISE=setInterval(()=>{const p=Math.min(1,(now()-t0)/(sec*1000));$('fxRise').style.opacity=(.1+.9*p).toFixed(2);$('fxStatic').style.opacity=(.1+.6*p*p).toFixed(2);
+  RISE=setInterval(()=>{const p=Math.min(1,(now()-t0)/(sec*1000));LRP=p;$('fxRise').style.opacity=(.1+.9*p).toFixed(2);$('fxStatic').style.opacity=(.1+.6*p*p).toFixed(2);
     const amp=p*p*16,e=document.querySelector('.screen.on');if(e)e.style.transform=`translate(${((Math.random()*2-1)*amp).toFixed(1)}px,${((Math.random()*2-1)*amp).toFixed(1)}px)`;
     if(now()>=nb){vib([70,60,70]);nb=now()+Math.round(900-600*p)}
     if(p>.55&&Math.random()<.05*p)blk(60)},80);
   RISET=[setTimeout(()=>sayNow('rise_j'),7000),setTimeout(()=>sayNow('rise_l'),15500)]}
-function riseStop(){clearInterval(RISE);RISE=null;RISET.forEach(clearTimeout);RISET=[];document.body.classList.remove('rising');$('fxRise').style.opacity=0;$('fxStatic').style.opacity='';const e=document.querySelector('.screen.on');if(e)e.style.transform=''}
+function riseStop(){clearInterval(RISE);RISE=null;LRP=0;RISET.forEach(clearTimeout);RISET=[];document.body.classList.remove('rising');$('fxRise').style.opacity=0;$('fxStatic').style.opacity='';const e=document.querySelector('.screen.on');if(e)e.style.transform=''}
 function finaleReset(){riseStop();ENDSHOWN=false;$('fxLight').classList.remove('on');$('fxWhite').className='';capClear();$('end').classList.remove('win-glow');document.querySelectorAll('.spk').forEach(x=>x.remove())}
 function confetti(){const cols=['#c9a45c','#d12f2f','#efe2c4','#9b6bff'];for(let i=0;i<120;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%4];d.style.animationDuration=(2.5+Math.random()*3)+'s';d.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}}
 
@@ -1402,6 +1509,7 @@ function renderMJ(){
   const st=STAGES[MJS.stage||0];$('mjStage').textContent=MJS.ended?(MJS.win?'Victoire !':'Défaite'):`Étape ${(MJS.stage||0)+1} / 4 · ${st.t}`;
   {const e=$('mjBat'),b=MJS.bat;if(b&&b.l!=null){const low=b.l<20&&!b.c;e.style.display='';e.style.color=low?'#ff5a4d':'';e.style.fontWeight=low?'700':'';e.textContent=(low?'⚠ BATTERIE TABLETTE FAIBLE : ':'🔋 Tablette : ')+b.l+' %'+(b.c?' ⚡ en charge':'')+(low?' — branche-la !':'');
     if(low&&!window.__batWarn){window.__batWarn=1;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}toast('⚠ Batterie de la tablette : '+b.l+' %')}if(!low&&b.l>=25)window.__batWarn=0}else e.style.display='none'}
+  {const e=$('mjLum'),m=MJS.lm;if(m&&m!=='-'){e.style.display='';const bad=m!=='ok';e.style.color=bad?'#ff5a4d':'';e.style.fontWeight=bad?'700':'';e.textContent=bad?'⚠ LUMIÈRES NON RELIÉES ('+(m==='lost'?'reconnexion…':'touche « Connecter » sur la tablette')+')':'💡 Lumières reliées';if(m==='lost'&&!window.__lumWarn){window.__lumWarn=1;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}toast('⚠ Lumières déconnectées')}if(m==='ok')window.__lumWarn=0}else e.style.display='none'}
   $('mjStats').textContent=`Indices demandés : ${MJS.hintCount||0}${MJS.paused?' · ⏸ EN PAUSE':''}`;
   {const ls=MJS.lastSolve;if(ls&&!ls.mj&&ls.at!==mjLsSeen){const fresh=(MJS.at||0)-ls.at<60000&&mjLsSeen!==null;mjLsSeen=ls.at;if(fresh){$('mjSolveTxt').textContent='✅ Les joueurs ont validé : '+(BILN[ls.p]||ls.p);$('mjSolveBar').style.display='block';try{navigator.vibrate(200)}catch(x){}setTimeout(()=>{$('mjSolveBar').style.display='none'},30000)}}else if(mjLsSeen===null)mjLsSeen=ls?ls.at:0}
   const cur=STAGES[MJS.stage||0],openP=cur.p.filter(p=>!(MJS.solved&&MJS.solved[p]));
@@ -1428,7 +1536,7 @@ async function sendCmd(c,a){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#mj [data-c]');if(b)sendCmd(b.dataset.c,b.dataset.a)});
 $('mjSend').onclick=()=>{const t=$('mjMsg').value.trim();if(t){sendCmd('msg',t);$('mjMsg').value=''}};
-$('mjFav').innerHTML=[['nudge','🗣 Relance : « Vous cherchez toujours ? »'],['wrong','🗣 « Non… ha ha ha »'],['t600','🗣 Il reste 10 min'],['t300','🗣 Il reste 5 min'],['t60','🗣 Il reste 1 min'],['t30','🗣 Il reste 30 s']].map(([k,l])=>`<button class="sm" data-c="say" data-a="${k}">${esc(l)}</button>`).join('');
+$('mjFav').innerHTML=[['wrong','🗣 « Non… ha ha ha »'],['t600','🗣 Il reste 10 min'],['t300','🗣 Il reste 5 min'],['t60','🗣 Il reste 1 min'],['t30','🗣 Il reste 30 s']].map(([k,l])=>`<button class="sm" data-c="say" data-a="${k}">${esc(l)}</button>`).join('');
 $('mjLines').innerHTML=ESSENTIAL.filter(([k])=>!['brief_ext'].includes(k)).map(([k,l])=>`<button class="sm" data-c="say" data-a="${k}">🗣 ${esc(l)}</button>`).join('');
 renderMJSnd();
 $('mjConnect').onclick=()=>connectMJ($('mjCode').value);
@@ -1449,9 +1557,9 @@ function renderScores(){const a=scoresGet(),w=a.filter(x=>x.res==='win');const b
   $('scoreList').innerHTML=a.length?('<b>'+a.length+' partie(s) · '+w.length+' victoire(s)'+(best!=null?' · meilleur temps '+fmt(best):'')+'</b><br>'+a.slice().reverse().slice(0,25).map(x=>{const d=new Date(x.at);return esc(d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+RESL[x.res]+' · '+fmt(x.used+x.pen*60)+' · '+x.hints+' indice(s) · étape '+x.stage+'/4')}).join('<br>')):'Aucune partie enregistrée pour l\'instant.'}
 $('scoreCsv').onclick=()=>{const a=scoresGet();if(!a.length){toast('Aucun score');return}const rows=['date;resultat;temps_s;penalite_min;indices;etape;duree_prevue_min;detail'].concat(a.map(x=>[new Date(x.at).toLocaleString('fr-FR'),x.res,x.used,x.pen,x.hints,x.stage,x.dur,(x.det||[]).map(r=>r.lab+' '+fmt(r.sec)+' ('+r.h+' ind.)').join(' | ')].join(';')));const bl=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='scores-esprits-du-cabanon.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},2000)};
 $('scoreClr').onclick=async()=>{if(await ask('Effacer tous les scores de cette tablette ?')){try{localStorage.removeItem('rituel4_scores')}catch(e){}renderScores()}};
-function openSet(){renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setNudge').value=S.nudge;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setPin').value=S.pin||'';$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumN').value=L.n||4;$('setLumAddr').value=L.addr||1;$('setLumPat').value=L.pat||'R,G,B';$('setLumStep').value=L.step||0;$('setLumMax').value=L.max||100;$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
-  S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.nudge=+$('setNudge').value;S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||6);S.finale=$('setFinale').value;S.pin=$('setPin').value.trim();
+  S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||6);S.finale=$('setFinale').value;
   S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
 ['setAmbVol','setFxVol'].forEach(id=>$(id).addEventListener('input',()=>{ac();S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;applyAmb();fxBus.gain.value=S.fxVol}));
 async function runCheck(){
@@ -1463,25 +1571,21 @@ async function runCheck(){
   add(okS===SNDS.length?'ok':okS>SNDS.length/2?'warn':'bad','Sons et ambiances',okS+' / '+SNDS.length+' disponibles');
   const nv=ESSENTIAL.filter(([k])=>CLIPS[k]).length;add(nv===ESSENTIAL.length?'ok':'warn','Voix enregistrées',nv+' / '+ESSENTIAL.length+' essentielles'+(nv<ESSENTIAL.length?' (les autres sont lues par la voix de synthèse)':''));
   if(!m.on)add('warn','SMS des indices','désactivés');else{const n=String(m.nums||'').split(/\n/).filter(x=>x.replace(/\D/g,'').length>=9).length;add(m.url&&m.token&&n?'ok':'bad','SMS des indices',(m.url?'relais ok':'adresse du relais manquante')+' · '+(m.token?'mot de passe ok':'mot de passe manquant')+' · '+n+' numéro(s)')}
+  if(S.lum&&S.lum.on)add(LST==='ok'?'ok':'warn','Lumières',LST==='ok'?'reliées':'non reliées : touche « Connecter les lumières » (le jeu marche sans)');
   let off='warn',offT='pas encore prêt (ouvre une fois la page en ligne)';try{if(window.caches&&(await caches.keys()).some(k=>k.startsWith('rituel-'))){off='ok';offT='sons et page gardés en mémoire'}}catch(e){}add(off,'Mode hors ligne',offT);
   add('wakeLock' in navigator?'ok':'warn','Écran toujours allumé','wakeLock' in navigator?'pris en charge':'non pris en charge : désactive la mise en veille');
   add(S.noDelay?'bad':'ok','Mode test',S.noDelay?'ACTIF : indices sans délai !':'désactivé');
-  add('ok','Réglages',(S.mode==='minuit'?'jusqu\'à minuit':S.dur+' min')+' · indice toutes les '+S.hintEvery+' min · relance vocale '+(S.nudge?S.nudge+' min':'jamais')+' · trappe '+S.trap+' s');
+  add('ok','Réglages',(S.mode==='minuit'?'jusqu\'à minuit':S.dur+' min')+' · indice toutes les '+S.hintEvery+' min · trappe '+S.trap+' s');
   const ic={ok:'🟢',warn:'🟠',bad:'🔴'};
   $('chkList').innerHTML=L.map(([st,t,d])=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${ic[st]} <b>${esc(t)}</b><br><span class="muted" style="font-size:.85rem">${esc(d)}</span></div>`).join('')+(L.some(x=>x[0]==='bad')?'<p style="color:#ff6a5d;margin-top:8px"><b>À corriger avant de lancer.</b></p>':'<p class="muted" style="margin-top:8px">Rien de bloquant. N\'oublie pas le volume de la tablette et le Bluetooth vers la sono.</p>')}
 $('btnCheck').onclick=()=>{$('chkList').textContent='Vérification…';$('mChk').classList.add('on');runCheck()};$('chkAgain').onclick=()=>{$('chkList').textContent='Vérification…';runCheck()};
 document.addEventListener('contextmenu',e=>{if(ROLE==='player'&&!e.target.closest('input,textarea,select'))e.preventDefault()});
 window.addEventListener('beforeunload',e=>{if(ROLE==='player'&&S.started&&!S.ended&&S.said&&S.said.trap){e.preventDefault();e.returnValue=''}});
-let PINCB=null;
-function needPin(cb){if(!S.pin){cb();return}$('pinIn').value='';$('pinErr').textContent='';PINCB=cb;$('mPin').classList.add('on');setTimeout(()=>$('pinIn').focus(),60)}
-$('pinOk').onclick=()=>{if($('pinIn').value===String(S.pin)){$('mPin').classList.remove('on');const f=PINCB;PINCB=null;f&&f()}else{$('pinErr').textContent='Code incorrect';$('pinIn').value=''}};
-$('pinNo').onclick=()=>{$('mPin').classList.remove('on');PINCB=null};
-$('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
-let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];needPin(openSet)}});
+let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
 $('smsCfgCopy').onclick=async()=>{const o={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};const t='RSMS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));$('smsCfg').value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copié')}catch(e){$('smsCfg').select();toast('Copie le texte à la main')}};
 $('smsCfgApply').onclick=()=>{try{const t=$('smsCfg').value.trim().replace(/^RSMS1:/,'');const o=JSON.parse(decodeURIComponent(escape(atob(t))));$('setSmsOn').checked=!!o.on;$('setSmsMode').value=o.mode||'once';$('setSmsUrl').value=o.url||'';$('setSmsTok').value=o.token||'';$('setSmsNums').value=o.nums||'';S.sms={on:!!o.on,mode:o.mode||'once',url:o.url||'',token:o.token||'',nums:o.nums||''};save();smsFillList();$('smsCfg').value='';toast('✅ Réglages SMS appliqués')}catch(e){toast('⚠ Texte invalide')}};
 $('btnUndo').onclick=undo;$('btnJournal').onclick=journalFile;
-async function resetGame(q){if(q&&!(await ask(q)))return false;finaleReset();if(S.started&&!S.ended&&S.said.trap){scoreAdd('abandon');saveJournal('abandon')}const keep={};['mode','dur','notes','ed','gnote','nudge','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints','pin','voxVol'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=RND.bloodNext=RND.finNext=RND.finN=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
+async function resetGame(q){if(q&&!(await ask(q)))return false;finaleReset();LFORCE=null;LO=null;LDEM=0;LFIN=1;LLAST='';if(S.started&&!S.ended&&S.said.trap){scoreAdd('abandon');saveJournal('abandon')}const keep={};['mode','dur','notes','ed','gnote','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints','voxVol','lum'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=RND.bloodNext=RND.finNext=RND.finN=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
 $('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
 $('btnNew').onclick=()=>resetGame('Commencer une autre partie ? La partie en cours sera effacée (voix et réglages conservés).');
 
@@ -1582,13 +1686,14 @@ function ask(t){return new Promise(res=>{$('askT').textContent=t;$('mAsk').class
 // =====================================================================
 let ROLE=(location.hash==='#mj'||localStorage.getItem('rituelRole')==='mj')?'mj':'player';
 $('briefTxt').textContent=TX('brief_ext');
-$('btnStart').onclick=()=>start();$('btnSet1').onclick=()=>needPin(openSet);
-$('btnToMJ').onclick=()=>needPin(()=>{ROLE='mj';try{localStorage.setItem('rituelRole','mj')}catch(e){}if(PEER&&!DB){try{PEER.destroy()}catch(e){}PEER=null}show('mj');startMJ();renderMJ()});
+['setLumOn','setLumN','setLumAddr','setLumPat','setLumStep','setLumMax','setLumSc'].forEach(i=>$(i).addEventListener('change',lumRead));$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});lumLoadX();updLumUI();
+$('btnStart').onclick=()=>start();$('btnSet1').onclick=()=>openSet();
+$('btnToMJ').onclick=()=>{ROLE='mj';try{localStorage.setItem('rituelRole','mj')}catch(e){}if(PEER&&!DB){try{PEER.destroy()}catch(e){}PEER=null}show('mj');startMJ();renderMJ()};
 $('btnHint').onclick=()=>askHint();
 $('btnDone').onclick=async()=>{const open=openPuzzles().filter(p=>!PUZ[p].final);if(open.length&&await ask('Valider : '+PUZ[open[0]].lab+' ?'))solve(open[0])};
 $('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière épreuve ?'))runCmd({c:'final',a:'rise'})};
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
-$('btnRestart').onclick=()=>needPin(()=>resetGame('Préparer la partie suivante ? (voix et réglages conservés)'));
+$('btnRestart').onclick=()=>resetGame('Préparer la partie suivante ? (voix et réglages conservés)');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mMix'){mxStop();save()}if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
 document.querySelectorAll('#mSet fieldset').forEach((f,i)=>{const l=f.querySelector('legend');if(!l)return;if(i>=2)f.classList.add('col');l.onclick=()=>f.classList.toggle('col')});
 const TESTMODE=/[?&]test=1/.test(location.search);
