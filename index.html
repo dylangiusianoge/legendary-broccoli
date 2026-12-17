@@ -154,6 +154,38 @@ body.demonOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 .settings fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 12px}
 .settings legend{font-family:var(--sc);color:var(--gold);padding:0 6px}
 input[type=radio],input[type=checkbox]{accent-color:var(--blood2);transform:scale(1.25);margin-right:8px}
+/* ===== version téléphone : réglages, éditeur, fenêtres ===== */
+@media(max-width:640px){
+ .modal{padding:0;align-items:stretch}
+ .modal .panel{max-width:none!important;width:100%;height:100%;max-height:none;border-radius:0;border-left:0;border-right:0;padding:12px 12px 16px;-webkit-overflow-scrolling:touch}
+ #mAsk .panel,#mRitual .panel{height:auto;max-height:100%;align-self:center;border-radius:16px;margin:0 10px;width:auto}
+ .modal .panel h2{font-size:1.35rem;position:sticky;top:-12px;z-index:3;background:#160f0b;margin:-12px -12px 8px;padding:12px;border-bottom:1px solid var(--line)}
+ .settings fieldset{min-width:0;margin:8px 0;padding:0 12px 6px}
+ .settings legend{float:left;width:calc(100% + 24px);box-sizing:border-box;margin:0 -12px;padding:14px 12px;font-size:1.12rem;background:#ffffff08;border-radius:10px;min-height:48px}
+ .settings legend+*{clear:both;margin-top:10px}
+ .settings textarea{background:#000;color:#fff;border:1px solid #5a4030;border-radius:8px;padding:8px}
+ .settings fieldset.col{padding-bottom:0}
+ .settings label{margin:10px 0}
+ .settings input[type=number],.settings select,.settings input[type=text],.settings input[type=password],.settings input[type=url],.settings textarea{font-size:16px;min-height:44px;box-sizing:border-box}
+ .settings select,.settings textarea{width:100%}
+ .settings input[type=range]{display:block;width:100%;margin:6px 0 2px;height:30px}
+ .settings input[type=checkbox],.settings input[type=radio]{transform:scale(1.4);margin-right:12px}
+ .settings button.sm,.rec button.sm{min-height:44px;font-size:.95rem;padding:10px 12px}
+ .settings .row{gap:8px}
+ .settings .row>button{flex:1 1 auto}
+ .settings .row>button.red{flex:1 1 100%}
+ .modal .panel>:has(>[data-close]){position:sticky;bottom:0;z-index:3;background:linear-gradient(rgba(22,15,11,0),#160f0b 35%);padding:16px 0 6px;margin:0}
+ .modal .panel>:has(>[data-close]) button[data-close]{min-height:50px;font-size:1.1rem;min-width:140px}
+ .settings>.row:has(>[data-close]) button{width:100%}
+ .rec .fxrow{gap:6px}
+ .rec .rit{padding:10px}
+ #lwBox button{min-height:46px}
+ #lwBox .row{gap:8px}
+ #lwBox .row>button{flex:1 1 auto}
+ .lib .it,.lib>div{min-width:0}
+ .panel table{display:block;overflow-x:auto}
+}
+
 .rec{display:flex;flex-direction:column;gap:8px;text-align:left}
 .rec summary{font-family:var(--sc);color:var(--gold);font-size:1.15rem;cursor:pointer;margin:10px 0 4px}
 .rit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#ffffff05;margin-bottom:8px}
@@ -1757,7 +1789,7 @@ $('btnRitual').onclick=async()=>{if(await ask('Avez-vous réussi la dernière é
 $('btnSound').onclick=()=>{ac();S.ambOn=!S.ambOn;save();$('btnSound').textContent=S.ambOn?'🔊':'🔇';if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb()};
 $('btnRestart').onclick=()=>resetGame('Préparer la partie suivante ? (voix et réglages conservés)');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id==='mSet')readSet();if(m.id==='mMix'){mxStop();save()}if(m.id==='mRec'&&recKey&&mrec)mrec.stop();m.classList.remove('on')});
-document.querySelectorAll('#mSet fieldset').forEach((f,i)=>{const l=f.querySelector('legend');if(!l)return;if(i>=2)f.classList.add('col');l.onclick=()=>f.classList.toggle('col')});
+{const FS=[...document.querySelectorAll('#mSet fieldset')];FS.forEach((f,i)=>{const l=f.querySelector('legend');if(!l)return;if(i>=1)f.classList.add('col');l.onclick=()=>{const opening=f.classList.contains('col');if(opening&&window.matchMedia('(max-width:640px)').matches)FS.forEach(o=>{if(o!==f)o.classList.add('col')});f.classList.toggle('col');if(opening)setTimeout(()=>{try{f.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},60)}})}
 const TESTMODE=/[?&]test=1/.test(location.search);
 if(!TESTMODE){['btnTest','btnTest2','btnSound'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});document.querySelectorAll('[data-c="amb"]').forEach(b=>b.style.display='none');const nd=$('setNoDelay');if(nd&&nd.closest('.smsb'))nd.closest('.smsb').style.display='none';
   S.noDelay=false;S.ambOn=true;S.ambVol=Math.max(.25,S.ambVol||.55);$('setAmbVol').min=.25;save()}
