@@ -116,3 +116,9 @@ Pour changer : ⚙ → 💡 Lumières → **Scènes (avancé)**, par exemple `{"
 | Un seul spot réagit | espacement des adresses : 8 canaux → d.001, d.009, d.017 |
 | L'enceinte sono se coupe | la tablette gère mal 2 appareils Bluetooth : essaie de relier la carte avant l'enceinte, ou branche la sono par câble |
 | Pas de Bluetooth du tout | joue sans lumière : désactive « Activer les lumières » |
+
+## Rendre les lumières plus sombres
+Réglages → 💡 Lumières :
+- **Luminosité maximum** (de 2 à 100 %) : plafond de toutes les scènes.
+- **Luminosité minimum** (0 à 40 %) : plancher en jeu (jamais noir).
+- **Niveau « très sombre »** (1 à 30 %, 14 par défaut) : rouge de veille et « noir de peur » (bouton 🌑 du tel MJ). Baisse-le à 3–5 % pour une obscurité presque totale ; en dessous de 2 %, certains spots scintillent ou s'éteignent (limite du DMX à bas niveau).

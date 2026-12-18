@@ -40,8 +40,6 @@ h1.t{font-family:var(--sc);font-weight:400;font-size:clamp(2.3rem,8vw,4.4rem);ma
 /* intro */
 #intro{align-items:center;justify-content:center;text-align:center;padding:22px;overflow:auto}
 .brief{max-width:720px;font-style:italic;font-size:1.12rem;line-height:1.55;background:#00000055;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px auto;max-height:36vh;overflow:auto;text-align:left;white-space:pre-wrap}
-.role{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-.role button{min-width:230px;padding:16px}
 /* game */
 #game{padding:10px 14px 12px}
 .bar{display:flex;align-items:center;gap:10px;font-family:var(--type);font-size:.85rem;color:var(--muted)}
@@ -123,29 +121,12 @@ body.demonOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 .word input{flex:1;min-width:0;font-family:var(--sc);font-size:1.6rem;letter-spacing:.12em;text-transform:uppercase;background:#000;color:var(--parch);border:2px solid #5a4030;border-radius:12px;padding:10px 14px}
 .word input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 16px #c9a45c55}
 .word button{flex:none}
-.badge{position:absolute;top:-8px;right:-6px;background:var(--blood2);color:#fff;border-radius:12px;padding:1px 8px;font-size:.75rem}
-.rel{position:relative}
 /* modals */
 .modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
 .modal.on{display:flex}
 .panel{background:#160f0b;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:660px;width:100%;max-height:92vh;overflow:auto;text-align:center}
 .panel h2{font-family:var(--sc);font-weight:400;color:var(--gold);margin:.1em 0 .5em;font-size:1.6rem}
-.pick{display:flex;flex-direction:column;gap:8px}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;text-align:left}
-.dcard{background:var(--parch);color:var(--ink);border-radius:6px;padding:12px;min-height:84px;cursor:pointer;position:relative;box-shadow:inset 0 0 30px #b8955a77}
-.dcard .dt{font-family:var(--sc);font-size:1rem}
-.dcard .dn{position:absolute;top:6px;right:6px;background:var(--blood2);color:#fff;font-family:var(--type);font-size:.62rem;padding:1px 6px;border-radius:8px}
-.dcard.lock{background:#1a120e;color:var(--muted);box-shadow:none;border:1px dashed var(--line);cursor:default}
-.paper{background:var(--parch);color:var(--ink);border-radius:6px;padding:24px 26px;text-align:left;box-shadow:inset 0 0 70px #b8955a88;font-size:1.18rem;line-height:1.65;font-style:italic;white-space:pre-wrap;max-height:62vh;overflow:auto}
-.paper.big{font-size:1.75rem;text-align:center;line-height:1.5}
 /* ritual */
-.objs{display:flex;gap:12px;justify-content:center;margin:12px 0}
-.ob{width:90px;height:90px;border-radius:50%;border:2px dashed #5a4030;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
-.ob svg{width:44px;height:44px}.ob small{font-family:var(--type);font-size:.65rem;margin-top:2px}
-.ob.on{border-style:solid;border-color:var(--gold);color:var(--parch);box-shadow:0 0 20px #c9a45c88;background:#1a1208}
-.holdc{width:180px;height:180px;border-radius:50%;margin:12px auto;border:3px solid var(--blood2);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--sc);color:var(--parch);position:relative;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle,#2a0f0f,#000)}
-.holdc.dis{opacity:.3;pointer-events:none}
-.holdc svg{position:absolute;inset:-6px;width:192px;height:192px;transform:rotate(-90deg)}
 /* settings / recorder */
 .settings{text-align:left}
 .settings label{display:block;margin:8px 0}
@@ -158,7 +139,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blood2);transform:scal
 @media(max-width:640px){
  .modal{padding:0;align-items:stretch}
  .modal .panel{max-width:none!important;width:100%;height:100%;max-height:none;border-radius:0;border-left:0;border-right:0;padding:12px 12px 16px;-webkit-overflow-scrolling:touch}
- #mAsk .panel,#mRitual .panel{height:auto;max-height:100%;align-self:center;border-radius:16px;margin:0 10px;width:auto}
+ #mAsk .panel{height:auto;max-height:100%;align-self:center;border-radius:16px;margin:0 10px;width:auto}
  .modal .panel h2{font-size:1.35rem;position:sticky;top:-12px;z-index:3;background:#160f0b;margin:-12px -12px 8px;padding:12px;border-bottom:1px solid var(--line)}
  .settings fieldset{min-width:0;margin:8px 0;padding:0 12px 6px}
  .settings legend{float:left;width:calc(100% + 24px);box-sizing:border-box;margin:0 -12px;padding:14px 12px;font-size:1.12rem;background:#ffffff08;border-radius:10px;min-height:48px}
@@ -205,15 +186,11 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blood2);transform:scal
 .dot.on{background:#4caf5a;box-shadow:0 0 8px #4caf5a}.dot.warn{background:#d1a12f}.dot.off{background:#d12f2f}
 .mjsec{margin-top:12px}
 .mjsec h3{font-family:var(--sc);color:var(--gold);font-weight:400;margin:0 0 8px;font-size:1.2rem}
-.mjpz{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px dashed #3b2b2288}
-.mjpz .nm{font-size:1.02rem}.mjpz .meta{font-family:var(--type);font-size:.72rem;color:var(--muted)}
-.mjpz.done .nm{color:#8fd19a}.mjpz.cur .nm{color:var(--parch);font-weight:bold}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tabs button{padding:7px 11px;font-size:.82rem;border-radius:20px}.tabs button.on{background:var(--blood,#8f1d1d);color:#fff}
 .sndb{text-align:left;font-size:.8rem;padding:9px 10px;border-radius:9px;line-height:1.2}.sndb.on{background:#2c6b3a;border-color:#58c66f;color:#fff}.sndb.on::before{content:"▶ "}.sndb small{display:block;opacity:.65;font-size:.7rem}
 .lib .lr{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #ffffff12;font-size:.82rem}.lib .lr span{flex:1}.lib .lr small{display:block;opacity:.6;font-size:.7rem}.lib h4{margin:10px 0 2px;font-family:var(--sc)}
 .edi{margin:8px 0;padding:8px;border:1px solid #ffffff18;border-radius:9px}.edt,.edt1,.edn{width:100%;box-sizing:border-box;background:#0008;color:inherit;border:1px solid #ffffff25;border-radius:7px;padding:7px;font:inherit;font-size:.88rem;margin-top:4px}.edn{border-style:dashed;color:var(--gold,#c9a45c)}#mEd details{margin:8px 0}#mEd summary{cursor:pointer;font-family:var(--sc);font-size:1.05rem}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sb button{font-size:.75rem;padding:9px 6px;line-height:1.2}
 .log{font-family:var(--type);font-size:.78rem;max-height:240px;overflow:auto;background:#0008;border-radius:8px;padding:8px;text-align:left}
 .log div{padding:3px 0;border-bottom:1px solid #ffffff10}
@@ -227,8 +204,6 @@ textarea.msg{width:100%;background:#000;color:var(--parch);border:1px solid #5a4
 .toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);background:#2a1a10;border:1px solid var(--gold);color:var(--parch);padding:12px 20px;border-radius:12px;font-family:var(--type);z-index:35;display:none;max-width:92vw;text-align:center}
 .toast.on{display:block;animation:tin .3s}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-14px)}}
-.shake{animation:shk .4s}
-@keyframes shk{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
 #end{align-items:center;justify-content:center;text-align:center;padding:22px}
 .conf{position:fixed;top:-20px;width:10px;height:16px;z-index:45;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -315,9 +290,6 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
-  <symbol id="i-chain" viewBox="0 0 120 60"><g fill="none" stroke="currentColor" stroke-width="8"><rect x="6" y="14" width="44" height="32" rx="16"/><rect x="38" y="14" width="44" height="32" rx="16"/><rect x="70" y="14" width="44" height="32" rx="16"/></g></symbol>
-  <symbol id="i-hand" viewBox="0 0 100 120"><path fill="currentColor" d="M30 118C18 104 10 86 8 70C6 60 18 58 22 68L28 80V22C28 12 40 12 40 22V58H43V12C43 2 56 2 56 12V58H59V16C59 6 72 6 72 16V60H75V30C75 20 88 20 88 30V80C88 100 78 112 70 118Z"/></symbol>
-  <symbol id="i-tool" viewBox="0 0 120 40"><g fill="currentColor"><rect x="2" y="8" width="38" height="24" rx="8"/><rect x="40" y="14" width="8" height="12"/><rect x="48" y="17" width="58" height="6"/><path d="M106 15L118 20L106 25Z"/></g></symbol>
 </svg>
 <div class="flash" id="flash"></div>
 <div class="blackout" id="blackout"></div><div id="pauseOv"><div><div style="font-size:3rem">⏸</div><div style="font-family:var(--sc);font-size:1.6rem;margin-top:8px">PAUSE</div><div class="muted" style="margin-top:6px">Le jeu est interrompu.</div></div></div><svg width="0" height="0" style="position:absolute"><filter id="drip"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg><div id="fxBlk"></div><div id="fxFlash"></div><div id="fxStatic"></div><div id="fxBlood"></div><div id="fxRise"></div><div id="fxLight"></div><div id="fxWhite"></div><div id="fxCap"></div>
@@ -484,16 +456,6 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <textarea id="testNote" rows="4" style="width:100%;margin-top:6px;font-size:1rem" placeholder="📝 Ce qu'il faut améliorer : trop fort, trop aigu, trop fréquent, manque de…"></textarea>
   <div class="row" style="margin-top:10px"><button class="sm" id="testCopy">📋 Copier mes notes</button><button class="red" data-close>Fermer</button></div></div></div>
 
-<div class="modal" id="mRitual"><div class="panel"><h2>Refermer le rituel</h2>
-  <p class="muted" style="margin:0">1. Les trois objets sont-ils posés sur leurs symboles ? Touchez-les.</p>
-  <div class="objs" id="objs">
-    <div class="ob" data-o="0"><svg viewBox="0 0 120 60"><use href="#i-chain"/></svg><small>la chaîne</small></div>
-    <div class="ob" data-o="1"><svg viewBox="0 0 100 120"><use href="#i-hand"/></svg><small>la main</small></div>
-    <div class="ob" data-o="2"><svg viewBox="0 0 120 40"><use href="#i-tool"/></svg><small>l'outil</small></div>
-  </div>
-  <p class="muted" style="margin:0">2. Lisez la formule tous ensemble, en gardant le doigt sur le cercle.</p>
-  <div class="holdc dis" id="holdc"><svg viewBox="0 0 192 192"><circle id="holdArc" cx="96" cy="96" r="92" fill="none" stroke="#c9a45c" stroke-width="5" stroke-dasharray="578" stroke-dashoffset="578"/></svg><span id="holdTxt"></span></div>
-  <div class="row"><button class="ghost" data-close>Fermer</button></div></div></div>
 
 
 <div class="modal" id="mChk"><div class="panel" style="max-width:560px"><h2>✔ Check avant partie</h2><div id="chkList" style="margin:8px 0"></div><div class="row"><button class="sm" id="chkAgain">↻ Relancer le check</button><button class="red" data-close>Fermer</button></div></div></div>
@@ -538,8 +500,9 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label><input type="checkbox" id="setLumOn"> Activer les lumières</label>
     <label>Tes spots, une ligne chacun : <b>salle:adresse:canaux</b><textarea id="setLumFix" rows="5" style="width:100%;font-family:var(--type)" placeholder="1:1:D,0,0,0,R,G,B,W"></textarea></label>
     <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Canaux : R,G,B ou D,R,G,B (D = dimmer, mis à fond). Un chiffre <b>0</b> = canal laissé à zéro (stroboscope, programmes auto…). Tes spots 8 canaux (1 dimmer, 2 flash, 3 fade, 4 rien, 5 rouge, 6 vert, 7 bleu, 8 blanc) : <b>D,0,0,0,R,G,B,W</b> aux adresses 1, 9 et 17. Le spot UV, lui, reste branché sur le secteur, hors DMX.</p>
-    <label>Luminosité maximum <input type="range" id="setLumMax" min="10" max="100" step="5"></label>
-    <label>Luminosité minimum (jamais noir) <input type="range" id="setLumMin" min="0" max="40" step="2"></label>
+    <label>Luminosité maximum : <b id="vLumMax"></b> % <input type="range" id="setLumMax" min="2" max="100" step="1"></label>
+    <label>Luminosité minimum (jamais noir) : <b id="vLumMin"></b> % <input type="range" id="setLumMin" min="0" max="40" step="1"></label>
+    <label>Niveau « très sombre » (veille, noir de peur) : <b id="vLumOff"></b> % <input type="range" id="setLumOff" min="1" max="30" step="1"></label>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sm red" id="btnLumConn">🔗 Connecter les lumières</button><span class="muted" id="lumStat" style="font-size:.85rem"></span></div>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="sm" data-lt="rouge">🔴</button><button class="sm" data-lt="vert">🟢</button><button class="sm" data-lt="bleu">🔵</button><button class="sm" data-lt="white">⚪</button><button class="sm" data-lt="off">🌑</button><button class="sm" id="btnLumChase">🔦 Un spot à la fois</button><button class="sm" id="btnLumAuto">↩ Auto</button></div>
     <details style="margin-top:8px"><summary><b>🧪 Assistant de test du matériel</b> (pas à pas)</summary>
@@ -878,7 +841,6 @@ function hbStop(){HBT.forEach(clearTimeout);HBT=[];vib(0)}
 function hbVib(sec,delayMs){hbStop();const ev=[];HB_LUB.forEach(t=>{if(t<sec){ev.push(t);ev.push(t+.22);HBT.push(setTimeout(lumBeat,Math.max(0,Math.round(t*1000+(delayMs||0)))))}});
   for(let i=0;i<ev.length;i+=40){const ch=ev.slice(i,i+40),pat=[];ch.forEach((t,j)=>{pat.push(70);if(j<ch.length-1)pat.push(Math.max(30,Math.round((ch[j+1]-t)*1000)-70))});
     HBT.push(setTimeout(()=>vib(pat),Math.max(0,Math.round(ch[0]*1000+(delayMs||0)))))}}
-function beatPattern(sec){const a=[];let t=0;while(t<sec*1000){a.push(60,110,60,730);t+=960}return a}
 function blk(ms){const e=$('fxBlk');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
 function staticBurst(ms){const e=$('fxStatic');e.classList.add('burst');setTimeout(()=>e.classList.remove('burst'),ms||600)}
 const BLOOD_W=['SORTEZ','TROP TARD','PAPA ARRIVE','IL VOUS VOIT','AIDEZ-MOI','MINUIT APPROCHE','NE PARTEZ PAS','ELLE EST À MOI','DERRIÈRE VOUS'];
@@ -909,7 +871,6 @@ function flickBlk(ms){lumFlash('off',ms+500);staticBurst(ms+500);const e=$('fxBl
 function flashW(){const e=$('fxFlash');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),90)}
 function duck(on,demon){LDEM=(on&&demon&&ROLE==='player')?now()+40000:0;duckF=!on?1:(demon?.16:.3);document.body.classList.toggle('demonOn',!!(on&&demon));applyAmb(on?.12:.8)}
 function tone(f,t,d,v,type='sine'){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+d+.05)}
-function chime(){}
 function fairyMusic(){const c=ac(),t0=c.currentTime+.3,D=42;
   const out=c.createGain();out.gain.setValueAtTime(.0001,t0);out.gain.linearRampToValueAtTime(.95,t0+5);out.gain.setValueAtTime(.95,t0+D-9);out.gain.linearRampToValueAtTime(.0001,t0+D);out.connect(fxBus);
   const conv=c.createConvolver();conv.buffer=impulse();const wet=c.createGain();wet.gain.value=.55;conv.connect(wet);wet.connect(out);
@@ -1113,7 +1074,6 @@ setInterval(tick,250);
 // =====================================================================
 // PARTIE : rendu
 // =====================================================================
-function solvedCount(){return ORDER.filter(p=>S.solved[p]).length}
 function pctOf(st){const n=ORDER.filter(p=>st.solved&&st.solved[p]).length;return st.win?100:Math.round(n/ORDER.length*100)}
 function curStage(){return STAGES[S.stage]}
 function openPuzzles(){return curStage().p.filter(p=>!S.solved[p])}
@@ -1214,15 +1174,6 @@ function solve(p,fromMJ){
 }
 function undo(){const p=S.hist.pop();if(!p)return;delete S.solved[p];const si=STAGES.findIndex(s=>s.p.includes(p));S.stage=si;S.stageAt=now();save();render();setAmb(curStage().amb);toast('↩ Annulé : '+PUZ[p].lab);logE('Annulé : '+PUZ[p].lab)}
 
-// rituel (secours / mode automatique)
-let objsOn=[0,0,0],holdStart=0,holdRaf=null;
-function openRitual(){objsOn=[0,0,0];document.querySelectorAll('.ob').forEach(o=>o.classList.remove('on'));updHold();$('mRitual').classList.add('on')}
-function updHold(){const ok=objsOn.every(Boolean);$('holdc').classList.toggle('dis',!ok);$('holdArc').style.strokeDashoffset=578;$('holdTxt').innerHTML=ok?'Gardez le doigt ici…<br>et lisez':'Posez d\'abord<br>les 3 objets'}
-$('objs').addEventListener('click',e=>{const o=e.target.closest('.ob');if(!o)return;const i=+o.dataset.o;objsOn[i]=objsOn[i]?0:1;o.classList.toggle('on',!!objsOn[i]);if(objsOn[i])tone(70,ac().currentTime,.25,.8);updHold()});
-$('holdc').addEventListener('pointerdown',e=>{e.preventDefault();if($('holdc').classList.contains('dis'))return;holdStart=now();sfx('15_grondement_du_passage');const need=12000;
-  const step=()=>{if(!holdStart)return;const p=Math.min(1,(now()-holdStart)/need);$('holdArc').style.strokeDashoffset=578*(1-p);$('holdTxt').innerHTML='Ne lâchez pas…';if(p>=1){holdStart=0;$('mRitual').classList.remove('on');finish(true);return}holdRaf=requestAnimationFrame(step)};holdRaf=requestAnimationFrame(step)});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>$('holdc').addEventListener(ev,()=>{if(!holdStart)return;cancelAnimationFrame(holdRaf);holdStart=0;updHold();stab();flash()}));
-
 // ===== LUMIÈRES DMX (Bluetooth → carte ESP32 ou Arduino → spots). Facultatif : le jeu marche sans. =====
 const RED=[235,0,0],ORG=[255,45,0],CRI=[215,0,35],DEFFIX='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W';
 const LUMSC={
@@ -1255,7 +1206,8 @@ function lumFix(){const src=(S.lum&&S.lum.fix)||DEFFIX;if(src===LFXK)return LFX;
   String(src).split(/[\n;]+/).forEach(l=>{const p=l.trim().split(':');if(p.length<3)return;const z=+p[0],a=+p[1],toks=p[2].split(/[,\s]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());
     if(z>=1&&z<=3&&a>=1&&a<=127&&toks.length&&LFX.length<32)LFX.push({z,a,toks,uv:/uv/i.test(p[3]||'')})});return LFX}
 const lumMin=()=>Math.max(0,Math.min(40,+((S.lum||{}).min==null?14:(S.lum||{}).min)))/100;
-const lumMax=()=>Math.max(5,Math.min(100,+((S.lum||{}).max)||100))/100;
+const lumOff=()=>Math.max(1,Math.min(30,+((S.lum||{}).off)||14))/100;
+const lumMax=()=>Math.max(2,Math.min(100,+((S.lum||{}).max)||100))/100;
 function lumRed(){if(!S.started)return 0;const tot=Math.max(60000,(S.endAt||0)-(S.startAt||0)),tf=Math.max(0,Math.min(1,(now()-S.startAt)/tot)),sf=[.1,.4,.7,1][Math.min(3,S.stage||0)];return Math.max(0,Math.min(1,.5*sf+.5*tf))}
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function lumScene(k){
@@ -1263,7 +1215,7 @@ function lumScene(k){
     return{rb:R,c:RED,lvl:crit?.95:.5+.4*R+(late?.1*(1-r/255):0),fade:late?400:2500,f:R>.3?.18:0,zm:late?[1,1,0]:ZSTAGE[st],uv:st>=3?1:0,beat:1,
       w:crit?{d:.65,a:1,b:2.5,k:.14}:late?{d:.6,a:1.5,b:3.5,k:.12}:{d:.55,a:4,b:9,k:.07}}}
   if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1};
-  return Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{})}
+  const o=Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{});if(k==='off'&&!(LX.off&&LX.off.lvl!=null))o.lvl=lumOff();return o}
 function lumBeatEnv(t){const d=t-LBT;if(d<0||d>900)return 0;const g=x=>Math.exp(-x*x);return LBA*Math.max(g((d-60)/90),.45*g((d-280)/90))/.7}
 function lumBeat(){LBT=now();LBA=.3+Math.random()*.4}
 function lumStep(t,sc){for(let z=1;z<=3;z++){if(t>=LHT[z]){LHT[z]=t+(7+Math.random()*12)*1000;LHV[z]=Math.random()}LHZ[z]+=(LHV[z]-LHZ[z])*.03;if(t>=LFLT[z]){LFLT[z]=t+350+Math.random()*450;LFLV[z]=Math.random()<.3?0:Math.random()}LFLZ[z]+=(LFLV[z]-LFLZ[z])*.6;
@@ -1343,7 +1295,8 @@ function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
 function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
-function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.sc=$('setLumSc').value.trim();
+function lumVals(){try{$('vLumMax').textContent=$('setLumMax').value;$('vLumMin').textContent=$('setLumMin').value;$('vLumOff').textContent=$('setLumOff').value}catch(e){}}
+function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.off=+$('setLumOff').value||14;lumVals();L.sc=$('setLumSc').value.trim();
   try{if(L.sc)JSON.parse(L.sc)}catch(e){toast('⚠ Scènes avancées : JSON invalide (ignoré)');L.sc=''}lumLoadX();LFXK='';LLAST='';save();updLumUI();
   const n=lumFix().length;if(L.on&&!n)toast('⚠ Aucun spot reconnu : écris une ligne par spot, ex. 1:1:R,G,B')}
 function updLumUI(){const L=S.lum||{},b=$('btnLum');if(b){b.hidden=!L.on||ROLE!=='player';b.textContent=LST==='ok'?'💡 Lumières reliées ✓':LST==='lost'||LST==='conn'?'💡 Reconnexion…':'💡 Connecter les lumières'}
@@ -1358,7 +1311,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=62;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=63;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1678,7 +1631,7 @@ function renderScores(){const a=scoresGet(),w=a.filter(x=>x.res==='win');const b
   $('scoreList').innerHTML=a.length?('<b>'+a.length+' partie(s) · '+w.length+' victoire(s)'+(best!=null?' · meilleur temps '+fmt(best):'')+'</b><br>'+a.slice().reverse().slice(0,25).map(x=>{const d=new Date(x.at);return esc(d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+RESL[x.res]+' · '+fmt(x.used+x.pen*60)+' · '+x.hints+' indice(s) · étape '+x.stage+'/4')}).join('<br>')):'Aucune partie enregistrée pour l\'instant.'}
 $('scoreCsv').onclick=()=>{const a=scoresGet();if(!a.length){toast('Aucun score');return}const rows=['date;resultat;temps_s;penalite_min;indices;etape;duree_prevue_min;detail'].concat(a.map(x=>[new Date(x.at).toLocaleString('fr-FR'),x.res,x.used,x.pen,x.hints,x.stage,x.dur,(x.det||[]).map(r=>r.lab+' '+fmt(r.sec)+' ('+r.h+' ind.)').join(' | ')].join(';')));const bl=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='scores-esprits-du-cabanon.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},2000)};
 $('scoreClr').onclick=async()=>{if(await ask('Effacer tous les scores de cette tablette ?')){try{localStorage.removeItem('rituel4_scores')}catch(e){}renderScores()}};
-function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumFix').value=L.fix||DEFFIX;$('setLumMax').value=L.max||100;$('setLumMin').value=L.min==null?14:L.min;$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumFix').value=L.fix||DEFFIX;$('setLumMax').value=L.max||100;$('setLumMin').value=L.min==null?14:L.min;$('setLumOff').value=L.off||14;lumVals();$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||6);S.finale=$('setFinale').value;
   S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
@@ -1807,7 +1760,7 @@ function ask(t){return new Promise(res=>{$('askT').textContent=t;$('mAsk').class
 // =====================================================================
 let ROLE=(location.hash==='#mj'||localStorage.getItem('rituelRole')==='mj')?'mj':'player';
 $('briefTxt').textContent=TX('brief_ext');
-['setLumOn','setLumFix','setLumMax','setLumMin','setLumSc'].forEach(i=>$(i).addEventListener('change',lumRead));$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});{const box=$('chSl');for(let i=0;i<8;i++){const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:2px 0';d.innerHTML='<span style="width:70px;font-size:.85rem">Canal '+(i+1)+'</span><input type="range" min="0" max="255" value="0" data-ch="'+i+'" style="flex:1"><b style="width:34px;text-align:right;font-size:.85rem">0</b>';box.appendChild(d)}
+['setLumOn','setLumFix','setLumMax','setLumMin','setLumOff','setLumSc'].forEach(i=>{$(i).addEventListener('change',lumRead);$(i).addEventListener('input',lumVals)});$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});{const box=$('chSl');for(let i=0;i<8;i++){const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:2px 0';d.innerHTML='<span style="width:70px;font-size:.85rem">Canal '+(i+1)+'</span><input type="range" min="0" max="255" value="0" data-ch="'+i+'" style="flex:1"><b style="width:34px;text-align:right;font-size:.85rem">0</b>';box.appendChild(d)}
   const zero=()=>{LMAN.v=[0,0,0,0,0,0,0,0];box.querySelectorAll('input').forEach(e=>{e.value=0;e.nextElementSibling.textContent='0'})};
   box.addEventListener('input',e=>{const i=e.target.dataset.ch;if(i==null)return;lumRead();LMAN.v[+i]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;LMAN.a=+$('chAddr').value||1;LFORCE='manual';LMANAT=now();LLAST=''});
   $('chAddr').addEventListener('change',()=>{const old=LMAN.a;if(LCHR&&LFORCE==='manual')lumPush('F60:'+Math.max(1,Math.min(120,old|0))+':'+'00'.repeat(8)+'\n');zero();LMAN.a=+$('chAddr').value||1;LMANAT=now();LLAST=''});
