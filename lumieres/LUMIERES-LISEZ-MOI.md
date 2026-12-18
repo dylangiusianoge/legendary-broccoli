@@ -46,7 +46,7 @@ Il faut un **ordinateur** et un câble USB qui transmet les données (pas un câ
 
 Sur chaque spot (menu ou petits interrupteurs) :
 - mets-le en **mode DMX** (pas en couleur manuelle ni en programme auto/son) ;
-- donne à chaque spot sa propre adresse (écran `d.xxx`). Tes spots (LED 7×12 W RGBW) ont **8 canaux** : spot de la salle 1 = `d.001`, uplights de la salle 2 = `d.009` et `d.017` (on espace de 8).
+- donne à chaque spot sa propre adresse (écran `d.xxx`). Tes spots (LED 7×12 W RGBW) ont **8 canaux** : 6 spots possibles : salle 1 = `d.001` et `d.025`, salle 2 = `d.009`, `d.017` et `d.033`, **salle 3 = `d.041`** (spot de victoire). On espace de 8. Un spot absent ne gêne rien.
 
 **Trouver à quoi sert chaque canal (spots sans notice)** : mets le spot sur le plus petit mode (3CH si possible) et sur l'adresse 1. Dans le jeu : ⚙ → 💡 Lumières → **🔧 Testeur de canaux**. Bouge les curseurs 1 à 8 un par un et note ce que chacun fait. Exemples fréquents : 3CH = R,G,B · 6CH = D,R,G,B,strobe,programme · 7CH = D,R,G,B,strobe,programme,vitesse. Écris ensuite le résultat dans la ligne du spot, en mettant un chiffre fixe `0` sur les canaux strobe/programme, par exemple `1:1:D,R,G,B,0,0`. Pour tes spots à 8 canaux, les canaux mesurés au testeur sont : 1 dimmer, 2 flash, 3 fade, 4 vide, 5 rouge, 6 vert, 7 bleu, 8 blanc.
 
@@ -58,17 +58,20 @@ Sur chaque spot (menu ou petits interrupteurs) :
 1:1:D,0,0,0,R,G,B,W
 2:9:D,0,0,0,R,G,B,W
 2:17:D,0,0,0,R,G,B,W
+1:25:D,0,0,0,R,G,B,W
+2:33:D,0,0,0,R,G,B,W
+3:41:D,0,0,0,R,G,B,W
 ```
- = 1 spot dans la salle 1, 2 uplights dans la salle 2 (D = dimmer mis à fond, les `0` = flash, fade et canal vide laissés à zéro, W = LED blanche). Canaux possibles : R,G,B · R,G,B,W · D,R,G,B · D seul (projecteur à un canal). Un chiffre fixe est possible : `255,R,G,B`. Le **spot UV de la salle 3 n'est pas dans le DMX** : branche-le directement sur une prise, toujours allumé.
+ = 2 spots dans la salle 1, 3 dans la salle 2, 1 dans la salle 3 (D = dimmer mis à fond, les `0` = flash, fade et canal vide laissés à zéro, W = LED blanche). Canaux possibles : R,G,B · R,G,B,W · D,R,G,B · D seul (projecteur à un canal). Un chiffre fixe est possible : `255,R,G,B`. Le **spot UV de la salle 3 n'est pas dans le DMX** : branche-le directement sur une prise, toujours allumé.
 3. **🔗 Connecter les lumières** → choisis **CABANON-LUM**. À refaire à chaque ouverture de la page (bouton aussi sur l'écran d'accueil).
 4. Teste : 🔴 🟢 🔵 ⚪ 🌑, puis **🔦 Un spot à la fois** pour vérifier chaque adresse. **↩ Auto** pour revenir au jeu.
 5. Lance l'**🧪 Assistant de test du matériel** (juste en dessous, voir ci-dessous), puis le **✔ Check avant partie**.
 
-### 🧪 L'assistant de test (14 étapes, à faire une fois tout branché)
+### 🧪 L'assistant de test (15 étapes, à faire une fois tout branché)
 
 Dans ⚙ → 💡 Lumières → **🧪 Assistant de test du matériel**. Pour chaque étape : ▶ Lancer, puis ✅ OK, ❌ Pas bon (affiche quoi vérifier) ou ⏭ Passer. À la fin, **📋 Copier** donne la liste des résultats. Monte le volume de la tablette : plusieurs étapes jouent du son.
 
-1. Liaison Bluetooth · 2. Plein feu (sécurité) · 3. Un spot à la fois (adresses) · 4. Couleurs rouge/vert/bleu/blanc · 5. Montée du rouge en 20 s, avec le son de montée (paliers ?) · 6. Jamais noir · 7. Cœur qui bat, **son + vibration + flash** qui accélèrent (le flash doit tomber sur le son) · 8. Cœur : le vrai fichier son · 9. Effets avec sons (indice, souffle de Louis, sang + coups, réussite + porte, or + gong) · 10. Défaite (son, noir 3,5 s, puis blanc) · 11. Coupure Bluetooth : plein feu après ~20 s (à la main) · 12. Portée en marchant dans les 3 salles, cœur avec son · 13. Avec la sono Bluetooth : ambiance + cœur pendant 90 s · 14. Salle 3 : rébus lisible en rouge + UV.
+1. Liaison Bluetooth · 2. Plein feu (sécurité) · 3. Un spot à la fois (adresses) · 4. Couleurs rouge/vert/bleu/blanc · 5. Montée du rouge en 20 s, avec le son de montée (paliers ?) · 6. Jamais noir · 7. Cœur qui bat, **son + vibration + flash** qui accélèrent (le flash doit tomber sur le son) · 8. Cœur : le vrai fichier son · 9. Effets avec sons (indice, souffle de Louis, sang + coups, réussite + porte, or + gong) · 10. Défaite (son, noir 3,5 s, puis blanc) · 11. Victoire (spot de la salle 3) · 12. Coupure Bluetooth : plein feu après ~20 s (à la main) · 13. Portée en marchant dans les 3 salles, cœur avec son · 14. Avec la sono Bluetooth : ambiance + cœur pendant 90 s · 15. Salle 3 : rébus lisible en rouge + UV.
 
 Si une étape est ❌, le **🔧 Testeur de canaux** sert à corriger l'ordre des canaux.
 
@@ -122,3 +125,6 @@ Réglages → 💡 Lumières :
 - **Luminosité maximum** (de 2 à 100 %) : plafond de toutes les scènes.
 - **Luminosité minimum** (0 à 40 %) : plancher en jeu (jamais noir).
 - **Niveau « très sombre »** (1 à 30 %, 14 par défaut) : rouge de veille et « noir de peur » (bouton 🌑 du tel MJ). Baisse-le à 3–5 % pour une obscurité presque totale ; en dessous de 2 %, certains spots scintillent ou s'éteignent (limite du DMX à bas niveau).
+
+## Victoire : le spot de la salle 3
+Ce spot reste **éteint pendant toute la partie** (seuls le plein feu de sécurité, le blanc de fin de défaite et les tests le rallument). À la victoire : flash blanc, puis les salles 1 et 2 restent très sombres pendant 20 s pendant que le spot de la salle 3 monte doucement en **rouge** en respirant ; ensuite les salles 1 et 2 passent à l'or doux et la salle 3 garde un rouge tamisé. Test : bouton 🎆 dans les réglages lumières, ou « 🎆 Victoire (test lumière) » sur le tel MJ.

@@ -415,7 +415,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
       <button data-c="lum" data-a="auto" style="grid-column:1/3">↩ Lumières en automatique</button>
       <button data-c="lum" data-a="blood">🩸 Rouge sang</button><button data-c="lum" data-a="boom">⚡ Éclair</button>
       <button data-c="lum" data-a="demon">😈 Louis</button><button data-c="lum" data-a="jeanne">👻 Lueur de Jeanne</button>
-      <button data-c="lum" data-a="ok">✨ Succès (or et blanc)</button><button data-c="lum" data-a="off">🌑 Très sombre 15 s</button></div></div>
+      <button data-c="lum" data-a="ok">✨ Succès (or et blanc)</button><button data-c="lum" data-a="off">🌑 Très sombre 15 s</button><button data-c="lum" data-a="vic">🎆 Victoire (test lumière)</button></div></div>
 
   <div class="card mjsec" data-tab="esprit"><h3>Faire parler l'esprit</h3>
     <textarea class="msg" id="mjMsg" rows="2" placeholder="Message qui s'affiche sur la tablette…"></textarea>
@@ -504,7 +504,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label>Luminosité minimum (jamais noir) : <b id="vLumMin"></b> % <input type="range" id="setLumMin" min="0" max="40" step="1"></label>
     <label>Niveau « très sombre » (veille, noir de peur) : <b id="vLumOff"></b> % <input type="range" id="setLumOff" min="1" max="30" step="1"></label>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sm red" id="btnLumConn">🔗 Connecter les lumières</button><span class="muted" id="lumStat" style="font-size:.85rem"></span></div>
-    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="sm" data-lt="rouge">🔴</button><button class="sm" data-lt="vert">🟢</button><button class="sm" data-lt="bleu">🔵</button><button class="sm" data-lt="white">⚪</button><button class="sm" data-lt="off">🌑</button><button class="sm" id="btnLumChase">🔦 Un spot à la fois</button><button class="sm" id="btnLumAuto">↩ Auto</button></div>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="sm" data-lt="rouge">🔴</button><button class="sm" data-lt="vert">🟢</button><button class="sm" data-lt="bleu">🔵</button><button class="sm" data-lt="white">⚪</button><button class="sm" data-lt="off">🌑</button><button class="sm" data-lt="vic">🎆</button><button class="sm" id="btnLumChase">🔦 Un spot à la fois</button><button class="sm" id="btnLumAuto">↩ Auto</button></div>
     <details style="margin-top:8px"><summary><b>🧪 Assistant de test du matériel</b> (pas à pas)</summary>
       <div id="lwBox" style="margin-top:6px"></div></details>
     <details style="margin-top:8px"><summary class="muted">🔧 Testeur de canaux (trouver à quoi sert chaque canal)</summary>
@@ -1175,7 +1175,7 @@ function solve(p,fromMJ){
 function undo(){const p=S.hist.pop();if(!p)return;delete S.solved[p];const si=STAGES.findIndex(s=>s.p.includes(p));S.stage=si;S.stageAt=now();save();render();setAmb(curStage().amb);toast('↩ Annulé : '+PUZ[p].lab);logE('Annulé : '+PUZ[p].lab)}
 
 // ===== LUMIÈRES DMX (Bluetooth → carte ESP32 ou Arduino → spots). Facultatif : le jeu marche sans. =====
-const RED=[235,0,0],ORG=[255,45,0],CRI=[215,0,35],DEFFIX='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W';
+const RED=[235,0,0],ORG=[255,45,0],CRI=[215,0,35],DEFFIX='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W\n1:25:D,0,0,0,R,G,B,W\n2:33:D,0,0,0,R,G,B,W\n3:41:D,0,0,0,R,G,B,W';
 const LUMSC={
  off:{c:[235,0,0],lvl:.14,fade:600,nomin:1},
  accueil:{c:[255,205,165],lvl:.6,fade:2000,zm:[1,1,0]},
@@ -1189,18 +1189,18 @@ const LUMSC={
  boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0]},
  white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0],keep:1},
  jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0]},
- libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,0]},
+ libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,.5],zc:{3:[255,0,0]},z3:1},
  lose:{c:[150,0,0],lvl:.4,fade:3000,zm:[1,1,0]},
  noir:{c:[0,0,0],lvl:0,fade:250,nomin:1},
- blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,0],keep:1},
- full:{c:[255,255,255],lvl:1,fade:200,uv:1,keep:1},
- chase:{c:[255,255,255],lvl:.8,fade:100,uv:1},
- rouge:{c:[255,0,0],lvl:1,fade:100,uv:1},vert:{c:[0,255,0],lvl:1,fade:100},bleu:{c:[0,0,255],lvl:1,fade:100}
+ blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,1],keep:1,z3:1},
+ full:{c:[255,255,255],lvl:1,fade:200,uv:1,keep:1,z3:1},
+ chase:{c:[255,255,255],lvl:.8,fade:100,uv:1,z3:1},
+ rouge:{c:[255,0,0],lvl:1,fade:100,uv:1,z3:1},vert:{c:[0,255,0],lvl:1,fade:100,z3:1},bleu:{c:[0,0,255],lvl:1,fade:100,z3:1}
 };
 const ZSTAGE=[[1,.45,0],[.55,1,0],[.8,1,0],[.7,.85,0]];
 let LMAN={a:1,v:[0,0,0,0,0,0,0,0]},LMANAT=0,LDEV=null,LCHR=null,LST='off',LRT=null,LQA=[],LBUSY=false,LWANT='',LT0=0,LFADEU=0,LLAST='',LLASTAT=0,LFORCE=null,LO=null,LDEM=0,LFIN=1,LFINAT=0,LRP=0,LSPOT=null,LX={},LBT=0,LBA=.5,LSYN=0,LFXK='',LFX=[];
 const LHZ=[.5,.5,.5,.5],LHT=[0,0,0,0],LHV=[.5,.5,.5,.5],LFLZ=[0,0,0,0],LFLT=[0,0,0,0],LFLV=[0,0,0,0],LWZ=[1,1,1,1],LWT=[0,0,0,0],LWV=[1,1,1,1];
-if(S.lum&&(S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B\n3:10:D:uv'||S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B'||S.lum.fix==='1:1:D,R,G,B,0,0,0,0\n2:9:D,R,G,B,0,0,0,0\n2:17:D,R,G,B,0,0,0,0'))S.lum.fix='';
+if(S.lum&&(S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B\n3:10:D:uv'||S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B'||S.lum.fix==='1:1:D,R,G,B,0,0,0,0\n2:9:D,R,G,B,0,0,0,0\n2:17:D,R,G,B,0,0,0,0'||S.lum.fix==='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W'))S.lum.fix='';
 function lumLoadX(){try{LX=JSON.parse((S.lum&&S.lum.sc)||'{}')||{}}catch(e){LX={}}}
 function lumFix(){const src=(S.lum&&S.lum.fix)||DEFFIX;if(src===LFXK)return LFX;LFXK=src;LFX=[];
   String(src).split(/[\n;]+/).forEach(l=>{const p=l.trim().split(':');if(p.length<3)return;const z=+p[0],a=+p[1],toks=p[2].split(/[,\s]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());
@@ -1214,6 +1214,7 @@ function lumScene(k){
   if(k==='play'){const r=Math.max(0,remOf(S)),late=r>0&&r<=255,crit=r>0&&r<=60,R=late?1:lumRed(),st=Math.min(3,S.stage||0);
     return{rb:R,c:RED,lvl:crit?.95:.5+.4*R+(late?.1*(1-r/255):0),fade:late?400:2500,f:R>.3?.18:0,zm:late?[1,1,0]:ZSTAGE[st],uv:st>=3?1:0,beat:1,
       w:crit?{d:.65,a:1,b:2.5,k:.14}:late?{d:.6,a:1.5,b:3.5,k:.12}:{d:.55,a:4,b:9,k:.07}}}
+  if(k==='vic'){const o=lumOff();return{c:[255,0,0],lvl:1,fade:3500,b:6,nomin:1,zm:[o,o,.9],z3:1}}
   if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1};
   const o=Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{});if(k==='off'&&!(LX.off&&LX.off.lvl!=null))o.lvl=lumOff();return o}
 function lumBeatEnv(t){const d=t-LBT;if(d<0||d>900)return 0;const g=x=>Math.exp(-x*x);return LBA*Math.max(g((d-60)/90),.45*g((d-280)/90))/.7}
@@ -1225,7 +1226,7 @@ function lumFrame(sc,t,tl,spot){
   const F=lumFix(),zm=sc.zm||[1,1,1],mx=lumMax(),E=sc.beat?lumBeatEnv(t):0;
   if(!F.length)return{start:1,arr:[]};
   const start=Math.min(...F.map(f=>f.a)),end=Math.min(128,Math.max(...F.map(f=>f.a+f.toks.length-1))),arr=new Array(end-start+1).fill(0);
-  F.forEach((f,i)=>{const on=(spot==null||spot===i),m=lumMulZ(sc,tl,f.z),zmv=zm[f.z-1]==null?1:zm[f.z-1];let col=sc.rb!=null?lerp(ORG,CRI,Math.max(0,Math.min(1,.15+.6*sc.rb+(LHZ[f.z]-.5)*.5))):sc.c,lv=(sc.lvl==null?1:sc.lvl)*zmv*m;if(!sc.nomin&&sc.lvl!==0&&(sc.c[0]||sc.c[1]||sc.c[2]||sc.rb!=null))lv=Math.max(lv,lumMin());
+  F.forEach((f,i)=>{const on=(spot==null||spot===i),m=lumMulZ(sc,tl,f.z),zmv=(f.z===3&&!f.uv&&!sc.z3)?0:(zm[f.z-1]==null?1:zm[f.z-1]);let col=(sc.zc&&sc.zc[f.z])||(sc.rb!=null?lerp(ORG,CRI,Math.max(0,Math.min(1,.15+.6*sc.rb+(LHZ[f.z]-.5)*.5))):sc.c),lv=(sc.lvl==null?1:sc.lvl)*zmv*m;if(zmv>0&&!sc.nomin&&sc.lvl!==0&&(sc.c[0]||sc.c[1]||sc.c[2]||sc.rb!=null))lv=Math.max(lv,lumMin());
     if(E>0&&zmv>.2){col=lerp(col,RED,Math.min(1,E));lv=Math.min(1,lv+.5*E)}
     let u=Math.min(1,(sc.uv||0)*m+(E>0&&(sc.uv||0)>0?.3*E:0));
     let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
@@ -1243,7 +1244,7 @@ function lumSafe(){const fr=lumFrame(lumScene('full'),now(),0);lumPush('Z:'+fr.s
 function lumWant(){
   const o=LO;if(o){const el=now()-o.t0;let acc=0;for(const [k,ms] of o.q){acc+=ms;if(el<acc)return k}LO=null}
   if(RISE)return'rise';
-  if(S.ended){if(S.win)return LFIN?'libre':'off';return now()-LFINAT<3500?'noir':'blanc'}
+  if(S.ended){if(S.win)return LFIN?'libre':'vic';return now()-LFINAT<3500?'noir':'blanc'}
   if(!S.started)return'accueil';
   if(S.paused)return'pause';
   if(now()<LDEM)return'demon';
@@ -1311,7 +1312,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=63;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=64;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1324,6 +1325,7 @@ const LWS=[
  {t:'Cœur : le fichier son',d:'Le vrai fichier « battement de cœur qui accélère » (environ 40 s). Les flashs suivent ses battements.',run:()=>{LFORCE='play';LLAST='';playSnd('04_battement_coeur_qui_accelere');lwAt(45000,lwStop)},ko:'Pas de son : fichier sons/04_battement… absent de GitHub ? Flashs décalés : dis-moi de combien.'},
  {t:'Effets (avec les sons)',d:'Indice (carillon), souffle de Louis, sang + coups, réussite (blanc puis surge + porte), or + gong. Environ 13 s.',run:()=>{LO={q:[['hint',2000],['demon',2000],['blood',1500],['white',300],['surge',2800],['gold',3000]],t0:now()};LLAST='';const c=ac(),t=c.currentTime;tone(523,t,.7,.22);tone(784,t+.18,.9,.18);lwAt(2000,()=>playSnd('13_respiration_lourde'));lwAt(4000,()=>{bloodWrite('SORTEZ');playSnd('12_coups_frappes')});lwAt(5500,()=>{flash(true);playSnd('09_porte_qui_grince')});lwAt(8600,()=>playSnd('05_gong_de_minuit'));lwAt(12600,lwStop)},ko:'Dis-moi quel effet est faux (trop violent, mauvaise couleur, trop long, flash pas calé sur le son).'},
  {t:'Défaite (avec le son)',d:'Son de défaite. Noir complet 3,5 s, puis blanc qui reste (6 s).',run:()=>{LO={q:[['noir',3500],['blanc',6000]],t0:now()};LLAST='';playSnd('07_defaite_trop_tard');lwAt(10000,lwStop)},ko:'Noir pas complet : un spot garde une lueur (canal blanc ou dimmer).'},
+ {t:'Victoire (spot de la salle 3)',d:'Flash blanc, puis les spots des salles 1 et 2 restent très sombres pendant que celui de la salle 3 monte doucement en rouge (20 s), puis or doux + rouge. Hors victoire, ce spot reste éteint.',run:()=>{LO={q:[['white',650],['vic',20000]],t0:now()};LLAST='';lwAt(22000,lwStop)},ko:'Spot salle 3 allumé hors victoire : vérifie sa ligne (zone 3). Jamais rouge : adresse d.041 ou câble.'},
  {t:'Coupure Bluetooth (sécurité)',d:'Coupe le Bluetooth de la tablette. Après ~20 s, les spots doivent passer en plein feu blanc. Réactive-le : la tablette doit se reconnecter seule.',ko:'Pas de plein feu : vérifie le programme (SAFE_DELAY_MS). Pas de reconnexion : touche « Connecter les lumières ».'},
  {t:'Portée en marchant',d:'Lancé : cœur rouge (avec son) pendant 2 min. Promène-toi avec la tablette dans les 3 salles, portes fermées. Les lumières ne doivent pas saccader ni se couper.',run:()=>{LFORCE='play';LLAST='';lwHeart(120000);lwAt(121000,lwStop)},ko:'Note où ça coupe. Pose la carte plus au centre, à hauteur de tête, loin du métal.',live:1},
  {t:'Avec la sono Bluetooth',d:'Ambiance du jeu + cœur pendant 90 s, sur la sono que tu utiliseras le soir. Son propre et lumières fluides en même temps ?',run:()=>{LFORCE='play';LLAST='';playSnd('20_ambiance_autel_tension_boucle_4min');lwHeart(90000);lwAt(91000,lwStop)},ko:'Saccades dès que la sono joue : branche la sono en câble jack ou utilise une enceinte distincte de la tablette.'},
@@ -1373,7 +1375,7 @@ function runCmd(c){
   else if(c.c==='louder'){const k='fin_louder'+(1+(S.louder||0)%3);S.louder=(S.louder||0)+1;S.lastAct=now();save();sayNow(k);vib([140,70,140]);if(ROLE!=='mj')flashW();logE('MJ → Plus fort !')}
   else if(c.c==='wrongname'){sayNow('fin_wrong');stab();logE('MJ → Mauvais prénom')}
   else if(c.c==='time'){S.penalty+=+a;save();logE(`MJ → temps ${+a>0?'−':'+'}${Math.abs(+a)} min`);pushState()}
-  else if(c.c==='lum'){if(a==='auto'){LFORCE=null;LO=null;LLAST='';toast('💡 Lumières en automatique')}else if(a==='full'){LFORCE='full';LLAST='';toast('🔆 PLEIN FEU')}else if(a==='off')lumFlash('off',15000);else if(a==='ok')lumSuccess();else lumFlash(a,a==='boom'?500:5000)}
+  else if(c.c==='lum'){if(a==='auto'){LFORCE=null;LO=null;LLAST='';toast('💡 Lumières en automatique')}else if(a==='full'){LFORCE='full';LLAST='';toast('🔆 PLEIN FEU')}else if(a==='off')lumFlash('off',15000);else if(a==='ok')lumSuccess();else lumFlash(a,a==='boom'?500:a==='vic'?20000:5000)}
   else if(c.c==='black')$('blackout').classList.toggle('on',a==='1');
   else if(c.c==='amb'&&TESTMODE){S.ambOn=a==='1';save();if(S.ambOn){curAmb='';setAmb(curStage().amb)}else fadeOutAmb();pushState()}
   else if(c.c==='final'){if(a==='win')finish(true);else if(a==='lose')finish(false);else if(a==='rise'){sfx('06_rituel_final_montee_et_impact');logE('MJ → montée finale');riseFx(25.2);setTimeout(()=>finish(true,true),25200)}}
