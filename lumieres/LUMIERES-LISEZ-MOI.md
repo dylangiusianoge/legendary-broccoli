@@ -126,5 +126,12 @@ Réglages → 💡 Lumières :
 - **Luminosité minimum** (0 à 40 %) : plancher en jeu (jamais noir).
 - **Niveau « très sombre »** (1 à 30 %, 14 par défaut) : rouge de veille et « noir de peur » (bouton 🌑 du tel MJ). Baisse-le à 3–5 % pour une obscurité presque totale ; en dessous de 2 %, certains spots scintillent ou s'éteignent (limite du DMX à bas niveau).
 
-## Victoire : le spot de la salle 3
-Ce spot reste **éteint pendant toute la partie** (seuls le plein feu de sécurité, le blanc de fin de défaite et les tests le rallument). À la victoire : flash blanc, puis les salles 1 et 2 restent très sombres pendant 20 s pendant que le spot de la salle 3 monte doucement en **rouge** en respirant ; ensuite les salles 1 et 2 passent à l'or doux et la salle 3 garde un rouge tamisé. Test : bouton 🎆 dans les réglages lumières, ou « 🎆 Victoire (test lumière) » sur le tel MJ.
+## Le spot de la salle 3 (victoire + réaction aux sons)
+- Il est **éteint au repos**. Il **réagit aux sons** (ambiance, cœur, effets) : plus c'est fort, plus il s'allume en rouge, jusqu'à ~70 %. Réglage « Spot salle 3 : réaction aux sons » dans ⚙ → 💡 Lumières (0 = jamais).
+- À chaque **« boom »** (impact, claquement, coup), il fait un **flash rouge** à pleine puissance.
+- **Victoire** : flash blanc, puis les salles 1 et 2 restent très sombres 20 s pendant que le spot de la salle 3 monte doucement en rouge en respirant. Ensuite **les 3 salles passent à l'or doux** jusqu'à la fin.
+- Plein feu de sécurité, blanc de fin de défaite et tests : il s'allume aussi. Noir de défaite : éteint.
+- Test : bouton 🎆 dans les réglages lumières, ou « 🎆 Victoire (test lumière) » sur le tel MJ.
+
+## Fiche des adresses (jour J)
+⚙ → 💡 Lumières affiche, pour chaque spot, la salle, la lettre et l'adresse `d.xxx` à régler sur son afficheur (calculée d'après tes lignes).

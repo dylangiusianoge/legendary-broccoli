@@ -498,11 +498,13 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <fieldset><legend>💡 Lumières (DMX)</legend>
     <p class="muted" style="font-size:.85rem;margin:2px 0 6px">Facultatif : le jeu marche très bien sans. Demande la petite carte Bluetooth + DMX (voir LUMIERES-LISEZ-MOI).</p>
     <label><input type="checkbox" id="setLumOn"> Activer les lumières</label>
+    <div id="lumAddr" style="background:#0007;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0"></div>
     <label>Tes spots, une ligne chacun : <b>salle:adresse:canaux</b><textarea id="setLumFix" rows="5" style="width:100%;font-family:var(--type)" placeholder="1:1:D,0,0,0,R,G,B,W"></textarea></label>
     <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Canaux : R,G,B ou D,R,G,B (D = dimmer, mis à fond). Un chiffre <b>0</b> = canal laissé à zéro (stroboscope, programmes auto…). Tes spots 8 canaux (1 dimmer, 2 flash, 3 fade, 4 rien, 5 rouge, 6 vert, 7 bleu, 8 blanc) : <b>D,0,0,0,R,G,B,W</b> aux adresses 1, 9 et 17. Le spot UV, lui, reste branché sur le secteur, hors DMX.</p>
     <label>Luminosité maximum : <b id="vLumMax"></b> % <input type="range" id="setLumMax" min="2" max="100" step="1"></label>
     <label>Luminosité minimum (jamais noir) : <b id="vLumMin"></b> % <input type="range" id="setLumMin" min="0" max="40" step="1"></label>
     <label>Niveau « très sombre » (veille, noir de peur) : <b id="vLumOff"></b> % <input type="range" id="setLumOff" min="1" max="30" step="1"></label>
+    <label>Spot salle 3 : réaction aux sons (0 = jamais) : <b id="vLumZ3"></b> % <input type="range" id="setLumZ3" min="0" max="100" step="5"></label>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sm red" id="btnLumConn">🔗 Connecter les lumières</button><span class="muted" id="lumStat" style="font-size:.85rem"></span></div>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="sm" data-lt="rouge">🔴</button><button class="sm" data-lt="vert">🟢</button><button class="sm" data-lt="bleu">🔵</button><button class="sm" data-lt="white">⚪</button><button class="sm" data-lt="off">🌑</button><button class="sm" data-lt="vic">🎆</button><button class="sm" id="btnLumChase">🔦 Un spot à la fois</button><button class="sm" id="btnLumAuto">↩ Auto</button></div>
     <details style="margin-top:8px"><summary><b>🧪 Assistant de test du matériel</b> (pas à pas)</summary>
@@ -1186,12 +1188,12 @@ const LUMSC={
  surge:{c:[255,70,10],lvl:1,fade:150,b:2.5,zm:[1,1,0]},
  gold:{c:[255,190,70],lvl:1,fade:200,b:3,zm:[1,1,0]},
  hint:{c:[255,90,80],lvl:.85,fade:200,zm:[1,1,0]},
- boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0]},
+ boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0],z3r:1},
  white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0],keep:1},
  jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0]},
- libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,.5],zc:{3:[255,0,0]},z3:1},
+ libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,1],z3:1},
  lose:{c:[150,0,0],lvl:.4,fade:3000,zm:[1,1,0]},
- noir:{c:[0,0,0],lvl:0,fade:250,nomin:1},
+ noir:{c:[0,0,0],lvl:0,fade:250,nomin:1,noaud:1},
  blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,1],keep:1,z3:1},
  full:{c:[255,255,255],lvl:1,fade:200,uv:1,keep:1,z3:1},
  chase:{c:[255,255,255],lvl:.8,fade:100,uv:1,z3:1},
@@ -1223,11 +1225,12 @@ function lumStep(t,sc){for(let z=1;z<=3;z++){if(t>=LHT[z]){LHT[z]=t+(7+Math.rand
     const w=sc.w;if(w){if(t>=LWT[z]){LWT[z]=t+(w.a+Math.random()*(w.b-w.a))*1000;LWV[z]=Math.random()}LWZ[z]+=(LWV[z]-LWZ[z])*(w.k||.06)}}}
 function lumMulZ(sc,t,z){let m=1;if(sc.f)m*=1-sc.f*LFLZ[z];if(sc.b)m*=1-.35*(.5-.5*Math.cos(2*Math.PI*t/(sc.b*1000)));if(sc.w)m*=(1-sc.w.d)+sc.w.d*LWZ[z];return m}
 function lumFrame(sc,t,tl,spot){
-  const F=lumFix(),zm=sc.zm||[1,1,1],mx=lumMax(),E=sc.beat?lumBeatEnv(t):0;
+  const F=lumFix(),zm=sc.zm||[1,1,1],mx=lumMax(),E=sc.beat?lumBeatEnv(t):0,az3=lumZ3();
   if(!F.length)return{start:1,arr:[]};
   const start=Math.min(...F.map(f=>f.a)),end=Math.min(128,Math.max(...F.map(f=>f.a+f.toks.length-1))),arr=new Array(end-start+1).fill(0);
-  F.forEach((f,i)=>{const on=(spot==null||spot===i),m=lumMulZ(sc,tl,f.z),zmv=(f.z===3&&!f.uv&&!sc.z3)?0:(zm[f.z-1]==null?1:zm[f.z-1]);let col=(sc.zc&&sc.zc[f.z])||(sc.rb!=null?lerp(ORG,CRI,Math.max(0,Math.min(1,.15+.6*sc.rb+(LHZ[f.z]-.5)*.5))):sc.c),lv=(sc.lvl==null?1:sc.lvl)*zmv*m;if(zmv>0&&!sc.nomin&&sc.lvl!==0&&(sc.c[0]||sc.c[1]||sc.c[2]||sc.rb!=null))lv=Math.max(lv,lumMin());
+  F.forEach((f,i)=>{const on=(spot==null||spot===i),m=lumMulZ(sc,tl,f.z),zmv=(f.z===3&&!f.uv&&!sc.z3)?0:(zm[f.z-1]==null?1:zm[f.z-1]);let col=sc.rb!=null?lerp(ORG,CRI,Math.max(0,Math.min(1,.15+.6*sc.rb+(LHZ[f.z]-.5)*.5))):sc.c,lv=(sc.lvl==null?1:sc.lvl)*zmv*m;if(zmv>0&&!sc.nomin&&sc.lvl!==0&&(sc.c[0]||sc.c[1]||sc.c[2]||sc.rb!=null))lv=Math.max(lv,lumMin());
     if(E>0&&zmv>.2){col=lerp(col,RED,Math.min(1,E));lv=Math.min(1,lv+.5*E)}
+    if(f.z===3&&!f.uv&&!sc.z3){col=RED;lv=sc.z3r?1:(sc.noaud?0:az3)}
     let u=Math.min(1,(sc.uv||0)*m+(E>0&&(sc.uv||0)>0?.3*E:0));
     let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
     if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);if(!sc.keep){R-=W;G-=W;B-=W}}
@@ -1257,7 +1260,7 @@ function lumTick(){
   const t=now(),want=LFORCE||lumWant(),sc=lumScene(want);
   if(want!==LWANT){LWANT=want;LT0=t;LFADEU=t+(sc.fade||500)}
   if(want==='play'){const r=remOf(S);if(r>0&&r<=255&&t-LBT>2600&&t>=LSYN){LBT=t;LSYN=t+Math.round(450+Math.min(1,r/255)*650)}}
-  lumStep(t,sc);
+  anLevel();lumStep(t,sc);
   const fr=lumFrame(sc,t,t-LT0,want==='chase'?LSPOT:null);if(!LCHR||!fr.arr.length)return;
   const key=fr.start+':'+lumHex(fr.arr);
   if(key!==LLAST||t-LLASTAT>4000){LLAST=key;LLASTAT=t;lumPush('F'+(t<LFADEU?Math.max(60,Math.round(LFADEU-t)):110)+':'+key+'\n')}}
@@ -1296,8 +1299,18 @@ function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
 function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
-function lumVals(){try{$('vLumMax').textContent=$('setLumMax').value;$('vLumMin').textContent=$('setLumMin').value;$('vLumOff').textContent=$('setLumOff').value}catch(e){}}
-function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.off=+$('setLumOff').value||14;lumVals();L.sc=$('setLumSc').value.trim();
+function lumAddr(){const el=$('lumAddr');if(!el)return;const F=lumFix().slice().sort((x,y)=>x.z-y.z||x.a-y.a),cnt={},NM=['A','B','C','D','E','F'];
+  const rows=F.map(f=>{cnt[f.z]=(cnt[f.z]||0)+1;const d='d.'+String(f.a).padStart(3,'0'),n=f.toks.length,uv=f.uv;
+    const role=f.z===3?(uv?'UV':'victoire + réagit aux sons'):f.z===2?'ambiance':'accueil / ambiance';
+    return `<tr><td>Salle ${f.z}</td><td>spot ${NM[cnt[f.z]-1]||cnt[f.z]}</td><td style="font-size:1.5rem;font-weight:bold;color:var(--gold);letter-spacing:2px">${d}</td><td class="muted" style="font-size:.78rem">canaux ${f.a}–${f.a+n-1}<br>${role}</td></tr>`}).join('');
+  el.innerHTML=`<b>📍 Adresse à afficher sur chaque spot (jour J)</b><table style="width:100%;border-collapse:collapse;margin:6px 0;text-align:left">${rows||'<tr><td>Aucun spot configuré</td></tr>'}</table>
+  <small class="muted">Sur chaque spot : menu de l'afficheur → mode DMX <b>8 canaux</b> → afficher <b>d.xxx</b> (pas CC ni CP, qui sont les programmes automatiques). Colle une étiquette « salle + lettre + adresse » sur chaque spot. Chaîne : XLR de l'ESP32 → entrée DMX (IN) du 1er spot, puis sortie (OUT) → entrée (IN) du suivant, dans n'importe quel ordre. Après avoir tout réglé : 🧪 assistant → « Un spot à la fois ».</small>`}
+function lumVals(){try{$('vLumMax').textContent=$('setLumMax').value;$('vLumMin').textContent=$('setLumMin').value;$('vLumOff').textContent=$('setLumOff').value;$('vLumZ3').textContent=$('setLumZ3').value;lumAddr()}catch(e){}}
+let ANL=null,ANB=null,LAZ=0;
+function anLevel(){if(!AC||!master)return LAZ=LAZ*.7;if(!ANL){ANL=AC.createAnalyser();ANL.fftSize=512;ANB=new Uint8Array(512);master.connect(ANL);const z=AC.createGain();z.gain.value=0;ANL.connect(z);z.connect(AC.destination)}
+  ANL.getByteTimeDomainData(ANB);let q=0;for(let i=0;i<512;i++){const v=(ANB[i]-128)/128;q+=v*v}const r=Math.sqrt(q/512);LAZ=r>LAZ?r:LAZ*.8+r*.2;return LAZ}
+const lumZ3=()=>{const k=((S.lum||{}).z3s==null?60:(S.lum||{}).z3s)/100;return Math.round(Math.min(1,Math.max(0,(LAZ-.02)/.15))*.7*k*20)/20};
+function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.off=+$('setLumOff').value||14;L.z3s=+$('setLumZ3').value;lumVals();L.sc=$('setLumSc').value.trim();
   try{if(L.sc)JSON.parse(L.sc)}catch(e){toast('⚠ Scènes avancées : JSON invalide (ignoré)');L.sc=''}lumLoadX();LFXK='';LLAST='';save();updLumUI();
   const n=lumFix().length;if(L.on&&!n)toast('⚠ Aucun spot reconnu : écris une ligne par spot, ex. 1:1:R,G,B')}
 function updLumUI(){const L=S.lum||{},b=$('btnLum');if(b){b.hidden=!L.on||ROLE!=='player';b.textContent=LST==='ok'?'💡 Lumières reliées ✓':LST==='lost'||LST==='conn'?'💡 Reconnexion…':'💡 Connecter les lumières'}
@@ -1312,7 +1325,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=64;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=65;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1633,7 +1646,7 @@ function renderScores(){const a=scoresGet(),w=a.filter(x=>x.res==='win');const b
   $('scoreList').innerHTML=a.length?('<b>'+a.length+' partie(s) · '+w.length+' victoire(s)'+(best!=null?' · meilleur temps '+fmt(best):'')+'</b><br>'+a.slice().reverse().slice(0,25).map(x=>{const d=new Date(x.at);return esc(d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+RESL[x.res]+' · '+fmt(x.used+x.pen*60)+' · '+x.hints+' indice(s) · étape '+x.stage+'/4')}).join('<br>')):'Aucune partie enregistrée pour l\'instant.'}
 $('scoreCsv').onclick=()=>{const a=scoresGet();if(!a.length){toast('Aucun score');return}const rows=['date;resultat;temps_s;penalite_min;indices;etape;duree_prevue_min;detail'].concat(a.map(x=>[new Date(x.at).toLocaleString('fr-FR'),x.res,x.used,x.pen,x.hints,x.stage,x.dur,(x.det||[]).map(r=>r.lab+' '+fmt(r.sec)+' ('+r.h+' ind.)').join(' | ')].join(';')));const bl=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='scores-esprits-du-cabanon.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},2000)};
 $('scoreClr').onclick=async()=>{if(await ask('Effacer tous les scores de cette tablette ?')){try{localStorage.removeItem('rituel4_scores')}catch(e){}renderScores()}};
-function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumFix').value=L.fix||DEFFIX;$('setLumMax').value=L.max||100;$('setLumMin').value=L.min==null?14:L.min;$('setLumOff').value=L.off||14;lumVals();$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumFix').value=L.fix||DEFFIX;$('setLumMax').value=L.max||100;$('setLumMin').value=L.min==null?14:L.min;$('setLumOff').value=L.off||14;$('setLumZ3').value=L.z3s==null?60:L.z3s;lumVals();$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||6);S.finale=$('setFinale').value;
   S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
@@ -1762,7 +1775,7 @@ function ask(t){return new Promise(res=>{$('askT').textContent=t;$('mAsk').class
 // =====================================================================
 let ROLE=(location.hash==='#mj'||localStorage.getItem('rituelRole')==='mj')?'mj':'player';
 $('briefTxt').textContent=TX('brief_ext');
-['setLumOn','setLumFix','setLumMax','setLumMin','setLumOff','setLumSc'].forEach(i=>{$(i).addEventListener('change',lumRead);$(i).addEventListener('input',lumVals)});$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});{const box=$('chSl');for(let i=0;i<8;i++){const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:2px 0';d.innerHTML='<span style="width:70px;font-size:.85rem">Canal '+(i+1)+'</span><input type="range" min="0" max="255" value="0" data-ch="'+i+'" style="flex:1"><b style="width:34px;text-align:right;font-size:.85rem">0</b>';box.appendChild(d)}
+['setLumOn','setLumFix','setLumMax','setLumMin','setLumOff','setLumZ3','setLumSc'].forEach(i=>{$(i).addEventListener('change',lumRead);$(i).addEventListener('input',lumVals)});$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});{const box=$('chSl');for(let i=0;i<8;i++){const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:2px 0';d.innerHTML='<span style="width:70px;font-size:.85rem">Canal '+(i+1)+'</span><input type="range" min="0" max="255" value="0" data-ch="'+i+'" style="flex:1"><b style="width:34px;text-align:right;font-size:.85rem">0</b>';box.appendChild(d)}
   const zero=()=>{LMAN.v=[0,0,0,0,0,0,0,0];box.querySelectorAll('input').forEach(e=>{e.value=0;e.nextElementSibling.textContent='0'})};
   box.addEventListener('input',e=>{const i=e.target.dataset.ch;if(i==null)return;lumRead();LMAN.v[+i]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;LMAN.a=+$('chAddr').value||1;LFORCE='manual';LMANAT=now();LLAST=''});
   $('chAddr').addEventListener('change',()=>{const old=LMAN.a;if(LCHR&&LFORCE==='manual')lumPush('F60:'+Math.max(1,Math.min(120,old|0))+':'+'00'.repeat(8)+'\n');zero();LMAN.a=+$('chAddr').value||1;LMANAT=now();LLAST=''});
