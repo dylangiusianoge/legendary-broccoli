@@ -15,6 +15,7 @@
   Le jeu parle à la carte avec des lignes de texte :
     F<fondu_ms>:<canal_de_départ>:<valeurs en hexa>   -> nouvelle scène (fondu fait par la carte)
     Z:<canal_de_départ>:<valeurs en hexa>             -> scène de SÉCURITÉ (plein feu)
+    Y:1:  sécurité désactivée  /  Y:2:  sécurité activée (réglage de l'appli)
   Si le Bluetooth est coupé plus de 20 s, la carte passe toute seule en scène de sécurité.
   PAS TESTÉ sur du vrai matériel par l'auteur : fais le test à 1 spot avant le grand jour.
 */
@@ -34,7 +35,7 @@
 uint8_t dmx[NCH + 1];               // dmx[0] = start code (0)
 float curV[NCH], fromV[NCH], toV[NCH];
 uint8_t safeV[NCH];
-bool haveSafe = false, safeDone = false, needAdv = false;
+bool haveSafe = false, safeDone = false, needAdv = false, safeOff = false;
 volatile bool connected = false;
 volatile uint32_t discAt = 0;
 uint32_t fadeT0 = 0, fadeDur = 0;
@@ -64,6 +65,8 @@ void applyLine(const String& s) {
   uint32_t fade = (kind == 'F') ? s.substring(1, c1).toInt() : 0;
   int start = s.substring(c1 + 1, c2).toInt();
   if (start < 1) start = 1;
+  if (kind == 'Y') { safeOff = (start == 1); if (safeOff) { haveSafe = false; safeDone = true; } return; }  // Y:1: sécurité désactivée, Y:2: activée
+  if (kind == 'Z' && safeOff) return;
   if (kind == 'Z') { memset(safeV, 0, sizeof(safeV)); haveSafe = true; }
   if (kind == 'F') { for (int i = 0; i < NCH; i++) fromV[i] = curV[i]; }
   int ch = start - 1;

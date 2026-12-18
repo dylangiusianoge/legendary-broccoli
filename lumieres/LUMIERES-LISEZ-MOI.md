@@ -135,3 +135,6 @@ Réglages → 💡 Lumières :
 
 ## Fiche des adresses (jour J)
 ⚙ → 💡 Lumières affiche, pour chaque spot, la salle, la lettre et l'adresse `d.xxx` à régler sur son afficheur (calculée d'après tes lignes).
+
+## Plein feu automatique (option)
+⚙ → 💡 Lumières → case **« Plein feu automatique si le Bluetooth est coupé plus de 20 s »** (cochée par défaut). Décochée : les spots gardent leur dernière lumière et le jeu continue normalement. Pour que le changement soit pris en compte tout de suite par la carte, **re-téléverse le programme** `.ino` (nouvelle commande `Y:`). Sans re-téléversement, éteins puis rallume la carte après avoir décoché.

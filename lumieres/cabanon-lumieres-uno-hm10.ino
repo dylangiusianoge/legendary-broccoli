@@ -27,7 +27,7 @@
 SoftwareSerial bt(10, 11);          // RX, TX
 float curV[NCH], fromV[NCH], toV[NCH];
 uint8_t safeV[NCH];
-bool haveSafe = false, safeDone = false;
+bool haveSafe = false, safeDone = false, safeOff = false;
 unsigned long fadeT0 = 0, fadeDur = 0, lastRx = 0;
 String line;
 
@@ -40,6 +40,8 @@ void applyLine(const String& s) {
   if (c1 < 0 || c2 < 0) return;
   unsigned long fade = (kind == 'F') ? s.substring(1, c1).toInt() : 0;
   int start = s.substring(c1 + 1, c2).toInt(); if (start < 1) start = 1;
+  if (kind == 'Y') { safeOff = (start == 1); if (safeOff) { haveSafe = false; safeDone = true; } return; }
+  if (kind == 'Z' && safeOff) return;
   if (kind == 'Z') { for (int i = 0; i < NCH; i++) safeV[i] = 0; haveSafe = true; }
   if (kind == 'F') for (int i = 0; i < NCH; i++) fromV[i] = curV[i];
   int ch = start - 1;
