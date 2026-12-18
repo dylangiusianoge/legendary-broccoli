@@ -556,7 +556,8 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <fieldset><legend>Partie en cours</legend>
     <div class="row" style="justify-content:flex-start"><button class="sm" id="btnJournal">📄 Exporter le journal</button><button class="sm" id="btnUndo">↩ Annuler la dernière validation</button><button class="sm" id="btnReset">🗑 Remettre à zéro</button></div></fieldset>
   <div class="row"><button class="red" data-close>OK</button></div>
-  <p class="muted" style="font-size:.8rem">En partie : 3 appuis rapides sur « Indices » (en haut à gauche) pour revenir ici.</p></div></div>
+  <p class="muted" style="font-size:.8rem">En partie : 3 appuis rapides sur « Indices » (en haut à gauche) pour revenir ici.</p>
+  <p class="muted" style="font-size:.8rem;text-align:center;margin:6px 0 0">Version <b id="appVer"></b></p></div></div>
 
 <div class="modal" id="mEd"><div class="panel" style="max-width:900px"><h2>🛠 Éditeur · tout le contenu du jeu</h2>
   <p class="muted" style="font-size:.88rem;margin:0">Modifie les textes, les mots à trouver, les titres. Écris une note sous chaque élément (ce qui ne va pas, ce que tu changerais). Teste la partie, puis <b>Exporter en JSON</b> et envoie-moi le fichier.</p>
@@ -1326,6 +1327,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
+const APPV=61;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
