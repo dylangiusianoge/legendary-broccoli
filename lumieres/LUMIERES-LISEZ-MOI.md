@@ -48,18 +48,18 @@ Sur chaque spot (menu ou petits interrupteurs) :
 - mets-le en **mode DMX** (pas en couleur manuelle ni en programme auto/son) ;
 - donne à chaque spot sa propre adresse (écran `d.xxx`). Tes spots (LED 7×12 W RGBW) ont **8 canaux** : spot de la salle 1 = `d.001`, uplights de la salle 2 = `d.009` et `d.017` (on espace de 8).
 
-**Trouver à quoi sert chaque canal (spots sans notice)** : mets le spot sur le plus petit mode (3CH si possible) et sur l'adresse 1. Dans le jeu : ⚙ → 💡 Lumières → **🔧 Testeur de canaux**. Bouge les curseurs 1 à 8 un par un et note ce que chacun fait. Exemples fréquents : 3CH = R,G,B · 6CH = D,R,G,B,strobe,programme · 7CH = D,R,G,B,strobe,programme,vitesse. Écris ensuite le résultat dans la ligne du spot, en mettant un chiffre fixe `0` sur les canaux strobe/programme, par exemple `1:1:D,R,G,B,0,0`. Pour tes spots à 8 canaux, la disposition la plus courante est : 1 dimmer, 2 rouge, 3 vert, 4 bleu, 5 blanc, 6 stroboscope, 7 mode/programmes, 8 vitesse.
+**Trouver à quoi sert chaque canal (spots sans notice)** : mets le spot sur le plus petit mode (3CH si possible) et sur l'adresse 1. Dans le jeu : ⚙ → 💡 Lumières → **🔧 Testeur de canaux**. Bouge les curseurs 1 à 8 un par un et note ce que chacun fait. Exemples fréquents : 3CH = R,G,B · 6CH = D,R,G,B,strobe,programme · 7CH = D,R,G,B,strobe,programme,vitesse. Écris ensuite le résultat dans la ligne du spot, en mettant un chiffre fixe `0` sur les canaux strobe/programme, par exemple `1:1:D,R,G,B,0,0`. Pour tes spots à 8 canaux, les canaux mesurés au testeur sont : 1 dimmer, 2 flash, 3 fade, 4 vide, 5 rouge, 6 vert, 7 bleu, 8 blanc.
 
 ## 5. Réglages dans le jeu (⚙ → 💡 Lumières)
 
 1. Coche **Activer les lumières**.
 2. Dans **Tes spots**, écris une ligne par spot : `salle:adresse:canaux`. Par défaut :
 ```
-1:1:D,R,G,B,0,0,0,0
-2:9:D,R,G,B,0,0,0,0
-2:17:D,R,G,B,0,0,0,0
+1:1:D,0,0,0,R,G,B,W
+2:9:D,0,0,0,R,G,B,W
+2:17:D,0,0,0,R,G,B,W
 ```
- = 1 spot dans la salle 1, 2 uplights dans la salle 2 (D = dimmer mis à fond, les `0` = stroboscope, programmes auto, vitesse laissés à zéro). Canaux possibles : R,G,B · R,G,B,W · D,R,G,B · D seul (projecteur à un canal). Un chiffre fixe est possible : `255,R,G,B`. Le **spot UV de la salle 3 n'est pas dans le DMX** : branche-le directement sur une prise, toujours allumé.
+ = 1 spot dans la salle 1, 2 uplights dans la salle 2 (D = dimmer mis à fond, les `0` = flash, fade et canal vide laissés à zéro, W = LED blanche). Canaux possibles : R,G,B · R,G,B,W · D,R,G,B · D seul (projecteur à un canal). Un chiffre fixe est possible : `255,R,G,B`. Le **spot UV de la salle 3 n'est pas dans le DMX** : branche-le directement sur une prise, toujours allumé.
 3. **🔗 Connecter les lumières** → choisis **CABANON-LUM**. À refaire à chaque ouverture de la page (bouton aussi sur l'écran d'accueil).
 4. Teste : 🔴 🟢 🔵 ⚪ 🌑, puis **🔦 Un spot à la fois** pour vérifier chaque adresse. **↩ Auto** pour revenir au jeu.
 5. Lance l'**🧪 Assistant de test du matériel** (juste en dessous, voir ci-dessous), puis le **✔ Check avant partie**.

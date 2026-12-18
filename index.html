@@ -536,8 +536,8 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <fieldset><legend>💡 Lumières (DMX)</legend>
     <p class="muted" style="font-size:.85rem;margin:2px 0 6px">Facultatif : le jeu marche très bien sans. Demande la petite carte Bluetooth + DMX (voir LUMIERES-LISEZ-MOI).</p>
     <label><input type="checkbox" id="setLumOn"> Activer les lumières</label>
-    <label>Tes spots, une ligne chacun : <b>salle:adresse:canaux</b><textarea id="setLumFix" rows="5" style="width:100%;font-family:var(--type)" placeholder="1:1:D,R,G,B,0,0,0,0"></textarea></label>
-    <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Canaux : R,G,B ou D,R,G,B (D = dimmer, mis à fond). Un chiffre <b>0</b> = canal laissé à zéro (stroboscope, programmes auto…). Tes spots 8 canaux : <b>D,R,G,B,0,0,0,0</b> aux adresses 1, 9 et 17. Le spot UV, lui, reste branché sur le secteur, hors DMX.</p>
+    <label>Tes spots, une ligne chacun : <b>salle:adresse:canaux</b><textarea id="setLumFix" rows="5" style="width:100%;font-family:var(--type)" placeholder="1:1:D,0,0,0,R,G,B,W"></textarea></label>
+    <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Canaux : R,G,B ou D,R,G,B (D = dimmer, mis à fond). Un chiffre <b>0</b> = canal laissé à zéro (stroboscope, programmes auto…). Tes spots 8 canaux (1 dimmer, 2 flash, 3 fade, 4 rien, 5 rouge, 6 vert, 7 bleu, 8 blanc) : <b>D,0,0,0,R,G,B,W</b> aux adresses 1, 9 et 17. Le spot UV, lui, reste branché sur le secteur, hors DMX.</p>
     <label>Luminosité maximum <input type="range" id="setLumMax" min="10" max="100" step="5"></label>
     <label>Luminosité minimum (jamais noir) <input type="range" id="setLumMin" min="0" max="40" step="2"></label>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sm red" id="btnLumConn">🔗 Connecter les lumières</button><span class="muted" id="lumStat" style="font-size:.85rem"></span></div>
@@ -1223,7 +1223,7 @@ $('holdc').addEventListener('pointerdown',e=>{e.preventDefault();if($('holdc').c
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('holdc').addEventListener(ev,()=>{if(!holdStart)return;cancelAnimationFrame(holdRaf);holdStart=0;updHold();stab();flash()}));
 
 // ===== LUMIÈRES DMX (Bluetooth → carte ESP32 ou Arduino → spots). Facultatif : le jeu marche sans. =====
-const RED=[235,0,0],ORG=[255,45,0],CRI=[215,0,35],DEFFIX='1:1:D,R,G,B,0,0,0,0\n2:9:D,R,G,B,0,0,0,0\n2:17:D,R,G,B,0,0,0,0';
+const RED=[235,0,0],ORG=[255,45,0],CRI=[215,0,35],DEFFIX='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W';
 const LUMSC={
  off:{c:[235,0,0],lvl:.14,fade:600,nomin:1},
  accueil:{c:[255,205,165],lvl:.6,fade:2000,zm:[1,1,0]},
@@ -1235,20 +1235,20 @@ const LUMSC={
  gold:{c:[255,190,70],lvl:1,fade:200,b:3,zm:[1,1,0]},
  hint:{c:[255,90,80],lvl:.85,fade:200,zm:[1,1,0]},
  boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0]},
- white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0]},
+ white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0],keep:1},
  jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0]},
  libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,0]},
  lose:{c:[150,0,0],lvl:.4,fade:3000,zm:[1,1,0]},
  noir:{c:[0,0,0],lvl:0,fade:250,nomin:1},
- blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,0]},
- full:{c:[255,255,255],lvl:1,fade:200,uv:1},
+ blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,0],keep:1},
+ full:{c:[255,255,255],lvl:1,fade:200,uv:1,keep:1},
  chase:{c:[255,255,255],lvl:.8,fade:100,uv:1},
  rouge:{c:[255,0,0],lvl:1,fade:100,uv:1},vert:{c:[0,255,0],lvl:1,fade:100},bleu:{c:[0,0,255],lvl:1,fade:100}
 };
 const ZSTAGE=[[1,.45,0],[.55,1,0],[.8,1,0],[.7,.85,0]];
 let LMAN={a:1,v:[0,0,0,0,0,0,0,0]},LMANAT=0,LDEV=null,LCHR=null,LST='off',LRT=null,LQA=[],LBUSY=false,LWANT='',LT0=0,LFADEU=0,LLAST='',LLASTAT=0,LFORCE=null,LO=null,LDEM=0,LFIN=1,LFINAT=0,LRP=0,LSPOT=null,LX={},LBT=0,LBA=.5,LSYN=0,LFXK='',LFX=[];
 const LHZ=[.5,.5,.5,.5],LHT=[0,0,0,0],LHV=[.5,.5,.5,.5],LFLZ=[0,0,0,0],LFLT=[0,0,0,0],LFLV=[0,0,0,0],LWZ=[1,1,1,1],LWT=[0,0,0,0],LWV=[1,1,1,1];
-if(S.lum&&(S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B\n3:10:D:uv'||S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B'))S.lum.fix='';
+if(S.lum&&(S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B\n3:10:D:uv'||S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B'||S.lum.fix==='1:1:D,R,G,B,0,0,0,0\n2:9:D,R,G,B,0,0,0,0\n2:17:D,R,G,B,0,0,0,0'))S.lum.fix='';
 function lumLoadX(){try{LX=JSON.parse((S.lum&&S.lum.sc)||'{}')||{}}catch(e){LX={}}}
 function lumFix(){const src=(S.lum&&S.lum.fix)||DEFFIX;if(src===LFXK)return LFX;LFXK=src;LFX=[];
   String(src).split(/[\n;]+/).forEach(l=>{const p=l.trim().split(':');if(p.length<3)return;const z=+p[0],a=+p[1],toks=p[2].split(/[,\s]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());
@@ -1276,7 +1276,7 @@ function lumFrame(sc,t,tl,spot){
     if(E>0&&zmv>.2){col=lerp(col,RED,Math.min(1,E));lv=Math.min(1,lv+.5*E)}
     let u=Math.min(1,(sc.uv||0)*m+(E>0&&(sc.uv||0)>0?.3*E:0));
     let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
-    if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);R-=W;G-=W;B-=W}
+    if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);if(!sc.keep){R-=W;G-=W;B-=W}}
     f.toks.forEach((t2,j)=>{const ch=f.a+j-start;if(ch<0||ch>=arr.length)return;let v=0;
       if(typeof t2==='number')v=t2;else if(f.uv){v=t2==='U'?uvv:t2==='D'?(hasU?255:uvv):0}
       else{v=t2==='R'?R:t2==='G'?G:t2==='B'?B:t2==='W'?W:t2==='D'?(hasC?255:L):0}
