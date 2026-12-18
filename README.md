@@ -7,10 +7,8 @@ Escape game fait maison pour le réveillon du 31 décembre : tablette des joueur
 | Fichier | Rôle |
 |---|---|
 | `index.html` | L'app : tablette des joueurs **et** téléphone du maître du jeu |
-| `documents-a-imprimer-esprits-du-cabanon.pdf` | Tous les papiers à imprimer |
-| `sons/` | Les 20 sons et ambiances |
-| `voix.json` | Les voix enregistrées (à garder !) |
-| `lumieres/` | Lumières DMX facultatives : programme de la carte ESP32 et mode d'emploi |
+| `documents-a-imprimer-rituel-de-minuit.pdf` | Tous les papiers à imprimer |
+| `sons/` | Les sons et ambiances (20 enregistrés + 17 créés pour le jeu) |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Fonctionnement hors ligne + icône sur l'écran d'accueil |
 
 ## Mettre en ligne sur GitHub Pages (gratuit, sans rien installer)

@@ -1309,6 +1309,37 @@ function lumTick(){
   const key=fr.start+':'+lumHex(fr.arr);
   if(key!==LLAST||t-LLASTAT>4000){LLAST=key;LLASTAT=t;lumPush('F'+(t<LFADEU?Math.max(60,Math.round(LFADEU-t)):110)+':'+key+'\n')}}
 function lumFlash(k,ms){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[[k,ms]],t0:now()}}
+function lumSeq(q){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:q,t0:now()}}
+const FL=(n,a,b)=>{const q=[];for(let i=0;i<n;i++){q.push(['boom',a]);if(i<n-1)q.push(['off',b])}return q};
+const LUMSND={
+ '02_trappe_qui_claque':[['boom',350]],
+ '03_chuchotements':[['off',3500]],
+ '05_gong_de_minuit':[['surge',2600]],
+ '08_horloge_qui_sarrete':[['off',1800]],
+ '09_porte_qui_grince':[['demon',1600]],
+ '10_pas_lourds_au_plafond':[['boom',180],['off',850],['boom',180],['off',850],['boom',180]],
+ '11_chaine_qui_traine':[['off',2200]],
+ '12_coups_frappes':FL(3,200,350),
+ '13_respiration_lourde':[['demon',2800]],
+ '14_douze_coups_de_minuit':[['surge',3200]],
+ '15_grondement_du_passage':[['demon',3200]],
+ '17_sursaut_jumpscare':[['boom',140],['off',90],['boom',140],['blood',1400]],
+ 'p_porte_claque':[['boom',350]],
+ 'p_verre_brise':[['boom',150],['off',600]],
+ 'p_lumiere_grille':[['off',90],['surge',60],['off',140],['hint',200],['off',70],['surge',50],['off',350],['hint',120],['off',60],['surge',70],['off',500],['hint',300],['off',80],['surge',50]],
+ 'p_pas_escalier':[['hint',250],['off',650],['hint',250],['off',650],['hint',250],['off',650],['hint',250]],
+ 'r_cloche_temple':[['surge',2500]],
+ 'r_gong_grave':[['surge',3000]],
+ 'r_bol_tibetain':[['hint',3500]],
+ 's_deverrouille':'ok','s_magie_succes':'ok','s_carillon':'ok',
+ 's_cliquetis_cle':[['hint',700]],
+ 'amb_orage':{period:38.5,ev:[[6,[['boom',160],['off',120],['boom',220],['off',300]]],[19,[['boom',200],['off',200],['boom',150]]],[31,[['boom',160],['off',100],['boom',160],['off',100],['boom',300]]]]},
+ 'r_tambour_lent':{period:30,ev:Array.from({length:15},(_,k)=>[k*2,[['hint',650]]])}
+};
+function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
+  if(v==='ok'){lumSuccess();return}
+  if(Array.isArray(v)){lumSeq(v);return}
+  const run=cy=>{v.ev.forEach(([t,q])=>setTimeout(()=>{if(PLAYING[id]===o)lumSeq(q)},t*1000));setTimeout(()=>{if(PLAYING[id]===o)run(cy+1)},v.period*1000)};run(0)}
 function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
@@ -1327,7 +1358,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=61;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=62;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1402,13 +1433,13 @@ function runCmd(c){
 const TH=['Ambiances','Peur','Rituel','Jeu'];
 const LIB=[
  ['01_ambiance_rituel_boucle_6min','Ambiances','Rituel (fond)',1,''],['16_vent_hurlant_boucle_3min','Ambiances','Vent hurlant',1,''],['18_gouttes_eau_boucle_2min','Ambiances','Gouttes d\'eau',1,''],['19_tic_tac_horloge_boucle_2min','Ambiances','Tic-tac horloge',1,''],['20_ambiance_autel_tension_boucle_4min','Ambiances','Autel (tension)',1,''],
- ['amb_cave','Ambiances','Cave humide',1,'cave dripping ambience'],['amb_grenier_bois','Ambiances','Grenier : bois qui craque',1,'old wooden house creaking ambience'],['amb_vent_fenetre','Ambiances','Vent sous la porte',1,'wind through window gap'],['amb_orage','Ambiances','Orage lointain',1,'distant thunderstorm rain loop'],['amb_nuit_hibou','Ambiances','Nuit + hibou',1,'night forest owl ambience'],['amb_cheminee','Ambiances','Feu qui crépite',1,'fireplace crackling loop'],['amb_ame_en_peine','Ambiances','Gémissements lointains',1,'ghost moaning ambience'],
+ ['amb_orage','Ambiances','Orage lointain',1,''],['amb_cheminee','Ambiances','Feu qui crépite',1,''],
  ['03_chuchotements','Peur','Chuchotements',0,''],['04_battement_coeur_qui_accelere','Peur','Cœur qui accélère',0,''],['10_pas_lourds_au_plafond','Peur','Pas au plafond',0,''],['12_coups_frappes','Peur','Coups frappés',0,''],['13_respiration_lourde','Peur','Respiration lourde',0,''],['17_sursaut_jumpscare','Peur','Sursaut',0,''],
- ['p_cri_lointain','Peur','Cri lointain',0,'distant scream horror'],['p_rire_enfant','Peur','Rire d\'enfant',0,'creepy child laugh'],['p_porte_claque','Peur','Porte qui claque',0,'door slam'],['p_verre_brise','Peur','Verre brisé',0,'glass break'],['p_pas_escalier','Peur','Pas dans l\'escalier',0,'footsteps wooden stairs'],['p_coup_porte','Peur','Coups violents sur la porte',0,'banging on door'],['p_cri_corbeau','Peur','Corbeau',0,'raven crow caw'],['p_souffle_nuque','Peur','Souffle derrière soi',0,'breath whisper close ear'],['p_lumiere_grille','Peur','Lampe qui grésille',0,'light bulb buzz flicker'],['p_voix_demon','Peur','Voix grave démoniaque',0,'demon voice growl'],
+ ['p_porte_claque','Peur','Porte qui claque',0,''],['p_verre_brise','Peur','Verre brisé',0,''],['p_pas_escalier','Peur','Pas dans l\'escalier',0,''],['p_lumiere_grille','Peur','Lampe qui grésille',0,''],
  ['05_gong_de_minuit','Rituel','Gong de minuit',0,''],['14_douze_coups_de_minuit','Rituel','12 coups de minuit',0,''],['06_rituel_final_montee_et_impact','Rituel','Montée finale',0,''],
- ['r_chant_gregorien','Rituel','Chant grégorien',1,'gregorian chant choir loop'],['r_cloche_temple','Rituel','Cloche lente',0,'church bell toll'],['r_gong_grave','Rituel','Gong grave',0,'deep gong'],['r_incantation','Rituel','Incantation murmurée',1,'latin chant whisper ritual'],['r_bol_tibetain','Rituel','Bol chantant',0,'singing bowl'],['r_tambour_lent','Rituel','Tambour lent',1,'slow tribal drum loop'],['r_orgue_sombre','Rituel','Orgue sombre',1,'dark organ drone'],['r_cordes_tension','Rituel','Cordes de tension',1,'horror strings tension'],['r_boite_a_musique','Rituel','Boîte à musique',1,'creepy music box'],
+ ['r_cloche_temple','Rituel','Cloche lente',0,''],['r_gong_grave','Rituel','Gong grave',0,''],['r_bol_tibetain','Rituel','Bol chantant',0,''],['r_tambour_lent','Rituel','Tambour lent',1,''],['r_orgue_sombre','Rituel','Orgue sombre',1,''],['r_cordes_tension','Rituel','Cordes de tension',1,''],['r_boite_a_musique','Rituel','Boîte à musique',1,''],
  ['02_trappe_qui_claque','Jeu','Trappe qui claque',0,''],['08_horloge_qui_sarrete','Jeu','Horloge qui s\'arrête',0,''],['09_porte_qui_grince','Jeu','Porte qui grince',0,''],['11_chaine_qui_traine','Jeu','Chaîne qui traîne',0,''],['15_grondement_du_passage','Jeu','Passage qui s\'ouvre',0,''],['07_defaite_trop_tard','Jeu','Défaite',0,''],
- ['s_deverrouille','Jeu','Déverrouillé !',0,'unlock click success'],['s_cliquetis_cle','Jeu','Clé dans la serrure',0,'key in lock'],['s_magie_succes','Jeu','Éclat magique',0,'magic chime reveal'],['s_carillon','Jeu','Carillon de réussite',0,'success chime'],
+ ['s_deverrouille','Jeu','Déverrouillé !',0,''],['s_cliquetis_cle','Jeu','Clé dans la serrure',0,''],['s_magie_succes','Jeu','Éclat magique',0,''],['s_carillon','Jeu','Carillon de réussite',0,''],
 ].map(([id,th,l,loop,q])=>({id,th,l,loop:!!loop,q}));
 const LIBID={};LIB.forEach(x=>LIBID[x.id]=x);
 const OLD=new Set(SNDS);
@@ -1422,7 +1453,7 @@ function playSnd(id){
   const o={a,g};PLAYING[id]=o;
   a.onended=()=>{if(PLAYING[id]===o){delete PLAYING[id];pushState()}};
   a.onerror=()=>{if(PLAYING[id]===o)delete PLAYING[id];if(OLD.has(id))fallbackSfx(id);else toast('Son manquant : '+x.l+' (à importer)');logE('Son manquant : '+x.l);pushState()};
-  a.play().then(()=>{if(/^04_battement/.test(id))hbVib(a.duration||40,0);pushState()}).catch(()=>{delete PLAYING[id];pushState()});
+  a.play().then(()=>{if(/^04_battement/.test(id))hbVib(a.duration||40,0);lumSnd(id,o);pushState()}).catch(()=>{delete PLAYING[id];pushState()});
   logE('Son : '+x.l);
 }
 function stopSnd(id,quick){
@@ -1435,7 +1466,7 @@ let mjTab='Ambiances';
 function renderMJSnd(){
   $('mjTabs').innerHTML=TH.map(t=>`<button class="sm ${t===mjTab?'on':''}" data-tab="${t}">${t}</button>`).join('');
   const pl=(MJS&&MJS.snd)||[];
-  $('mjSnd').innerHTML=LIB.filter(x=>x.th===mjTab).map(x=>`<button class="sndb ${pl.includes(x.id)?'on':''}" data-c="snd" data-a="${x.id}">${esc(x.l)}<small>${x.loop?'↻ boucle · ':''}${/^[a-z]_|^amb_/.test(x.id)?'son à ajouter':''}</small></button>`).join('');
+  $('mjSnd').innerHTML=LIB.filter(x=>x.th===mjTab).map(x=>`<button class="sndb ${pl.includes(x.id)?'on':''}" data-c="snd" data-a="${x.id}">${esc(x.l)}<small>${x.loop?'↻ boucle':''}${LUMSND[x.id]?(x.loop?' · ':'')+'💡 lumière':''}</small></button>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#mjTabs [data-tab]');if(b){mjTab=b.dataset.tab;renderMJSnd()}});
 ['mjVolA','mjVolF'].forEach(id=>document.addEventListener('change',e=>{if(e.target.id===id)sendCmd('vol',(id==='mjVolA'?'amb:':'fx:')+e.target.value)}));
