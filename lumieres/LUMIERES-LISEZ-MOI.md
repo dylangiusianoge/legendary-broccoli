@@ -152,3 +152,9 @@ En ambiance rouge, l'anneau blanc reste éteint ; il ne s'allume que sur les fla
 Canaux : 1 dimmer · 2-5 centre RVB+blanc (rouge fixe) · 6-9, 10-13, 14-17 les 3 têtes RVB+blanc · 18-23 les 6 LED blanches de l'anneau · 24-25 modes auto (0) · 26 flash.
 Effets : sur Louis, le sang, les « surge », les indices, la lueur de Jeanne, la montée finale (qui accélère) et la victoire, les têtes et l'anneau **s'allument à tour de rôle en tournant**. Jeu normal : rotation lente et discrète, plus rapide en fin de partie.
 ⚠️ **Il faut re-téléverser le programme `cabanon-lumieres-esp32.ino`** (il envoie maintenant 256 canaux au lieu de 128 : 6 spots × 26 = 156 canaux). Si la lumière saccade (beaucoup de données en Bluetooth), repasse sur le modèle 13 canaux.
+
+## Latence (lumière en retard sur le son)
+- Le bouton « 💡 Lumières reliées ✓ · NN ms » affiche le temps d'écriture Bluetooth mesuré (≈ 50-150 ms normal ; plus de 400 ms = Bluetooth saturé).
+- Certaines scènes montent lentement **exprès** (accueil 2 s, jeu 2,5 s) : ce n'est pas de la latence.
+- Le programme de la carte demande maintenant au téléphone une liaison rapide (7,5-15 ms) : **re-téléverse `cabanon-lumieres-esp32.ino`**.
+- Si le retard persiste : rapproche la tablette de la carte, évite les autres appareils Bluetooth, passe en 13 canaux.

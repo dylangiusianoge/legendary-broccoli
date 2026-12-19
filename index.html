@@ -1229,7 +1229,8 @@ function lumScene(k){
   if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1,rg:.8*LRP,sw:3.2-2.4*LRP,swd:.3+.5*LRP};
   const o=Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{});if(k==='off'&&!(LX.off&&LX.off.lvl!=null))o.lvl=lumOff();return o}
 function lumBeatEnv(t){const d=t-LBT;if(d<0||d>900)return 0;const g=x=>Math.exp(-x*x);return LBA*Math.max(g((d-60)/90),.45*g((d-280)/90))/.7}
-function lumBeat(){LBT=now();LBA=.3+Math.random()*.4}
+function lumBeat(){LBT=now();LBA=.3+Math.random()*.4;lumKick()}
+function lumKick(){try{lumTick()}catch(e){}}
 function lumStep(t,sc){for(let z=1;z<=3;z++){if(t>=LHT[z]){LHT[z]=t+(7+Math.random()*12)*1000;LHV[z]=Math.random()}LHZ[z]+=(LHV[z]-LHZ[z])*.03;if(t>=LFLT[z]){LFLT[z]=t+350+Math.random()*450;LFLV[z]=Math.random()<.3?0:Math.random()}LFLZ[z]+=(LFLV[z]-LFLZ[z])*.6;
     const w=sc.w;if(w){if(t>=LWT[z]){LWT[z]=t+(w.a+Math.random()*(w.b-w.a))*1000;LWV[z]=Math.random()}LWZ[z]+=(LWV[z]-LWZ[z])*(w.k||.06)}}}
 function lumMulZ(sc,t,z){let m=1;if(sc.f)m*=1-sc.f*LFLZ[z];if(sc.b)m*=1-.35*(.5-.5*Math.cos(2*Math.PI*t/(sc.b*1000)));if(sc.w)m*=(1-sc.w.d)+sc.w.d*LWZ[z];return m}
@@ -1254,9 +1255,10 @@ function lumFrame(sc,t,tl,spot){
       arr[ch]=Math.max(0,Math.min(255,Math.round(v)))})});
   return{start,arr}}
 const lumHex=a=>a.map(v=>(v<16?'0':'')+v.toString(16)).join('');
-function lumPush(s){if(s[0]==='F')LQA=LQA.filter(x=>x[0]!=='F');LQA.push(s);lumPump()}
+let LPT=0,LLAT=0,LLATUI=0;
+function lumPush(s){if(s[0]==='F'){LQA=LQA.filter(x=>x[0]!=='F');if(!LPT)LPT=now()}LQA.push(s);lumPump()}
 async function lumPump(){if(LBUSY||!LCHR)return;LBUSY=true;try{const w=LCHR.writeValueWithoutResponse?LCHR.writeValueWithoutResponse.bind(LCHR):LCHR.writeValue.bind(LCHR);
-  while(LQA.length&&LCHR){const b=new TextEncoder().encode(LQA.shift());for(let i=0;i<b.length;i+=20)await w(b.slice(i,i+20))}}catch(e){}LBUSY=false}
+  while(LQA.length&&LCHR){const ln=LQA.shift(),b=new TextEncoder().encode(ln);for(let i=0;i<b.length;i+=20)await w(b.slice(i,i+20));if(ln[0]==='F'&&LPT){const d=now()-LPT;LLAT=LLAT?Math.round(.7*LLAT+.3*d):d;LPT=0;if(now()-LLATUI>2000){LLATUI=now();updLumUI()}}}}catch(e){}LBUSY=false}
 const lumSafeOn=()=>(S.lum||{}).safe!==false;
 function lumSafe(){const on=lumSafeOn();lumPush('Y:'+(on?2:1)+':\n');if(!on)return;const fr=lumFrame(lumScene('full'),now(),0);lumPush('Z:'+fr.start+':'+lumHex(fr.arr)+'\n')}
 function lumWant(){
@@ -1279,8 +1281,8 @@ function lumTick(){
   const fr=lumFrame(sc,t,t-LT0,want==='chase'?LSPOT:null);if(!LCHR||!fr.arr.length)return;
   const key=fr.start+':'+lumHex(fr.arr);
   if(key!==LLAST||t-LLASTAT>4000){LLAST=key;LLASTAT=t;lumPush('F'+(t<LFADEU?Math.max(60,Math.round(LFADEU-t)):110)+':'+key+'\n')}}
-function lumFlash(k,ms){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[[k,ms]],t0:now()}}
-function lumSeq(q){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:q,t0:now()}}
+function lumFlash(k,ms){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[[k,ms]],t0:now()};lumKick()}
+function lumSeq(q){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:q,t0:now()};lumKick()}
 const FL=(n,a,b)=>{const q=[];for(let i=0;i<n;i++){q.push(['boom',a]);if(i<n-1)q.push(['off',b])}return q};
 const LUMSND={
  '02_trappe_qui_claque':[['boom',350]],
@@ -1311,7 +1313,7 @@ function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
   if(v==='ok'){lumSuccess();return}
   if(Array.isArray(v)){lumSeq(v);return}
   const run=cy=>{v.ev.forEach(([t,q])=>setTimeout(()=>{if(PLAYING[id]===o)lumSeq(q)},t*1000));setTimeout(()=>{if(PLAYING[id]===o)run(cy+1)},v.period*1000)};run(0)}
-function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
+function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()};lumKick()}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
 const LMOD={par8:{step:8,pre:'d.',ch:8,t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',ch:13,t:'D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL'},cp26:{step:26,pre:'A.',ch:26,t:'D,CR,CG,CB,CW,R,G,B,W,R3,G3,B3,W3,R4,G4,B4,W4,RW1,RW2,RW3,RW4,RW5,RW6,0,0,FL'}};
@@ -1331,7 +1333,7 @@ const lumZ3=()=>{const k=((S.lum||{}).z3s==null?60:(S.lum||{}).z3s)/100;return M
 function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.off=+$('setLumOff').value||14;L.z3s=+$('setLumZ3').value;L.ctr=+$('setLumCtr').value;L.model=$('setLumModel').value;{const sf=$('setLumSafe').checked;if(sf!==(L.safe!==false)){L.safe=sf;if(LCHR)lumSafe()}else L.safe=sf}lumVals();L.sc=$('setLumSc').value.trim();
   try{if(L.sc)JSON.parse(L.sc)}catch(e){toast('⚠ Scènes avancées : JSON invalide (ignoré)');L.sc=''}lumLoadX();LFXK='';LLAST='';save();updLumUI();
   const n=lumFix().length;if(L.on&&!n)toast('⚠ Aucun spot reconnu : écris une ligne par spot, ex. 1:1:R,G,B')}
-function updLumUI(){const L=S.lum||{},b=$('btnLum');if(b){b.hidden=!L.on||ROLE!=='player';b.textContent=LST==='ok'?'💡 Lumières reliées ✓':LST==='lost'||LST==='conn'?'💡 Reconnexion…':'💡 Connecter les lumières'}
+function updLumUI(){const L=S.lum||{},b=$('btnLum');if(b){b.hidden=!L.on||ROLE!=='player';b.textContent=LST==='ok'?'💡 Lumières reliées ✓'+(LLAT?' · '+LLAT+' ms':''):LST==='lost'||LST==='conn'?'💡 Reconnexion…':'💡 Connecter les lumières'}
   const e=$('lumStat');if(e)e.textContent=!navigator.bluetooth?'⚠ Bluetooth indisponible ici (utilise Chrome sur Android)':LST==='ok'?'✅ reliées':LST==='conn'?'connexion…':LST==='lost'?'⚠ liaison perdue, nouvel essai…':LST==='err'?'⚠ échec : réessaie':'non reliées'}
 async function lumOpen(){LST='conn';updLumUI();const srv=await LDEV.gatt.connect(),svc=await srv.getPrimaryService(0xFFE0);LCHR=await svc.getCharacteristic(0xFFE1);LST='ok';LLAST='';LQA=[];updLumUI();lumSafe();try{pushState()}catch(e){}}
 function lumLost(){LCHR=null;LST='lost';updLumUI();try{pushState()}catch(e){}clearTimeout(LRT);LRT=setTimeout(lumRetry,2500)}
@@ -1343,7 +1345,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=71;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=72;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},

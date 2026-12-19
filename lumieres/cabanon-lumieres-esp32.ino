@@ -46,6 +46,8 @@ String line;
 
 class SrvCb : public BLEServerCallbacks {
   void onConnect(BLEServer*) { connected = true; discAt = 0; safeDone = false; digitalWrite(PIN_LED, HIGH); }
+  // demande une liaison Bluetooth rapide (7,5 à 15 ms) pour réduire la latence des lumières
+  void onConnect(BLEServer* s, esp_ble_gatts_cb_param_t* p) { s->updateConnParams(p->connect.remote_bda, 6, 12, 0, 400); }
   void onDisconnect(BLEServer*) { connected = false; discAt = millis(); needAdv = true; digitalWrite(PIN_LED, LOW); }
 };
 class RxCb : public BLECharacteristicCallbacks {
@@ -112,7 +114,7 @@ void loop() {
   while (rxTail != rxHead) {
     char c = rx[rxTail]; rxTail = (rxTail + 1) % RXN;
     if (c == '\n') { applyLine(line); line = ""; }
-    else if (c != '\r') { if (line.length() < 400) line += c; }
+    else if (c != '\r') { if (line.length() < 800) line += c; }
   }
   if (needAdv) { needAdv = false; delay(200); BLEDevice::startAdvertising(); }
 
