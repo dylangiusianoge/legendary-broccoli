@@ -138,3 +138,9 @@ Réglages → 💡 Lumières :
 
 ## Plein feu automatique (option)
 ⚙ → 💡 Lumières → case **« Plein feu automatique si le Bluetooth est coupé plus de 20 s »** (cochée par défaut). Décochée : les spots gardent leur dernière lumière et le jeu continue normalement. Pour que le changement soit pris en compte tout de suite par la carte, **re-téléverse le programme** `.ino` (nouvelle commande `Y:`). Sans re-téléversement, éteins puis rallume la carte après avoir décoché.
+
+## Autre modèle : LOTRONIC COMBOPAR-FX (13 canaux)
+⚙ → 💡 Lumières → **Modèle de spot** → « LOTRONIC COMBOPAR-FX · 13 canaux » : l'appli remplace les lignes des spots et la fiche des adresses (`A.001`, `A.014`, `A.027`, `A.040`, `A.053`, `A.066`, espacées de 13).
+Canaux : 1 dimmer · 2-5 LED centrale R,V,B,Blanc · 6-9 trois LED R,V,B,Blanc · 10 anneau blanc · 11 modes auto (**0**) · 12 vitesse (0) · 13 flash (**0**).
+Sur chaque spot : MENU → Addr → adresse `A.xxx` puis mode 13 canaux. Mets r1, g1, b1, u1, r2, g2, b2, u2, u3 à 12. N'utilise pas ASC, ACC, FAde, SOUF.
+En ambiance rouge, l'anneau blanc reste éteint ; il ne s'allume que sur les flashs blancs, le plein feu et l'accueil.
