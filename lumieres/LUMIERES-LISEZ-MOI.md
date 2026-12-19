@@ -158,3 +158,8 @@ Effets : sur Louis, le sang, les « surge », les indices, la lueur de Jeanne, l
 - Certaines scènes montent lentement **exprès** (accueil 2 s, jeu 2,5 s) : ce n'est pas de la latence.
 - Le programme de la carte demande maintenant au téléphone une liaison rapide (7,5-15 ms) : **re-téléverse `cabanon-lumieres-esp32.ino`**.
 - Si le retard persiste : rapproche la tablette de la carte, évite les autres appareils Bluetooth, passe en 13 canaux.
+
+## 🧪 Test complet en 1 clic (≈ 2 min)
+Tel MJ → onglet « esprit » → **🧪 TEST COMPLET**, ou tablette ⚙ → 💡 → « Test complet 2 min ». Impossible pendant une partie.
+Il enchaîne : toutes les ambiances de lumière (veille, accueil, brief, pause, 4 étapes de jeu, cœur qui accélère, montée finale), les effets (impact, sang, indice, réussite, Louis, sursaut + stroboscope, blackout, bip, grondement), **tous les sons** de la bibliothèque (💡 = avec lumière), le plein feu de sécurité, la défaite et la victoire (salle 3 rouge puis or).
+Pendant le test, le tel MJ affiche l'étape ; **⚠ Problème ici** note l'étape en cours. Un son qui ne démarre pas est signalé automatiquement. À la fin : « Tout est bon » ou la liste « à revoir » (aussi dans le journal).
