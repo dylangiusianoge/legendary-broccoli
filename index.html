@@ -486,7 +486,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
       <label>Mot de passe du relais<input type="password" id="setSmsTok" autocomplete="off"></label>
       <label>Numéros des joueurs (un par ligne)<textarea id="setSmsNums" rows="4" placeholder="06 12 34 56 78"></textarea></label>
       <label>Tester un seul numéro (choisis dans la liste ou tape-en un)<input type="text" id="smsTestNum" list="smsNumList" inputmode="tel" placeholder="06 12 34 56 78" autocomplete="off"></label><datalist id="smsNumList"></datalist>
-      <details style="margin:8px 0"><summary>🔁 Copier ces réglages vers un autre appareil</summary><p class="muted" style="font-size:.82rem;margin:6px 0">Les réglages SMS ne sont gardés que sur l'appareil où tu les saisis. Génère le texte ici, envoie-le-toi en message privé, colle-le sur l'autre appareil puis « Appliquer ». Il contient le mot de passe du relais : ne le publie nulle part.</p><textarea id="smsCfg" rows="3" placeholder="Texte de configuration"></textarea><div class="row" style="justify-content:flex-start"><button class="sm" id="smsCfgCopy">📋 Générer et copier</button><button class="sm" id="smsCfgApply">📥 Appliquer le texte collé</button></div></details>
+      <details style="margin:8px 0"><summary>🔁 Sauvegarder / restaurer la configuration (SMS, lumières, jeu)</summary><p class="muted" style="font-size:.82rem;margin:6px 0">Les réglages ne sont gardés que sur l'appareil où tu les saisis. Génère le texte ici (SMS + lumières + réglages du jeu), garde-le en lieu sûr ou envoie-le-toi en message privé, puis colle-le sur la tablette et « Appliquer ». Il contient le mot de passe du relais : ne le publie nulle part. Les sons et voix importés ne sont pas inclus.</p><textarea id="smsCfg" rows="3" placeholder="Texte de configuration"></textarea><div class="row" style="justify-content:flex-start"><button class="sm" id="smsCfgCopy">📋 Générer et copier</button><button class="sm" id="smsCfgApply">📥 Appliquer le texte collé</button></div></details>
       <div class="row" style="justify-content:flex-start"><button class="sm" id="smsTest1">📨 Tester ce numéro</button><button class="sm" id="smsTest">📨 Tester tous les numéros</button><button class="sm" id="smsTestHint">📨 Simuler un indice découpé</button></div><p class="muted" id="smsStat" style="font-size:.85rem;margin:6px 0 0"></p></div>
     <label><input type="checkbox" id="setRnd" checked> Bruits aléatoires dans le cabanon (pas, coups, chuchotements…)</label>
     <label>Un bruit environ toutes les <input type="number" id="setRndEvery" min="1" max="10" step="0.5" style="width:70px"> min</label>
@@ -1149,6 +1149,8 @@ function smsOne(txt){const d=$('smsTestNum').value.replace(/\D/g,'');let n=d;if(
 async function smsRun(msgs,label){readSet();if(!S.sms.url||!S.sms.token){$('smsStat').textContent='⚠ Remplis l\'adresse et le mot de passe du relais.';return}
   if(!msgs.length){$('smsStat').textContent='⚠ Aucun numéro valide.';return}
   $('smsStat').textContent='⏳ Envoi…';try{const r=await smsSend(msgs);$('smsStat').textContent=r.ok?'✅ '+label+' ('+msgs.length+' SMS). Vérifie les téléphones.':'⚠ Échec : '+JSON.stringify(r.j).slice(0,140)}catch(e){$('smsStat').textContent='⚠ Relais injoignable (adresse ou connexion).'}}
+function smsSaveNow(){S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};save()}
+['setSmsOn','setSmsMode','setSmsUrl','setSmsTok','setSmsNums'].forEach(i=>{$(i).addEventListener('input',smsSaveNow);$(i).addEventListener('change',smsSaveNow)});
 $('setSmsNums').addEventListener('input',smsFillList);
 $('smsTest1').onclick=()=>{const n=smsOne();if(!n){$('smsStat').textContent='⚠ Numéro invalide (ex. 06 12 34 56 78).';return}smsRun([{to:n,text:'Test OK. Message de la tablette du cabanon.'}],'Test envoyé')};
 $('smsTestHint').onclick=()=>{readSet();smsRun(smsSplit(TX('h_p1_0'),smsNums()),'Indice de test découpé')};
@@ -1341,7 +1343,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=70;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=71;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1688,8 +1690,12 @@ $('btnCheck').onclick=()=>{$('chkList').textContent='Vérification…';$('mChk')
 document.addEventListener('contextmenu',e=>{if(ROLE==='player'&&!e.target.closest('input,textarea,select'))e.preventDefault()});
 window.addEventListener('beforeunload',e=>{if(ROLE==='player'&&S.started&&!S.ended&&S.said&&S.said.trap){e.preventDefault();e.returnValue=''}});
 let taps=[];$('hintCount').addEventListener('click',()=>{const n=now();taps=taps.filter(t=>n-t<800);taps.push(n);if(taps.length>=3){taps=[];openSet()}});
-$('smsCfgCopy').onclick=async()=>{const o={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};const t='RSMS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));$('smsCfg').value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copié')}catch(e){$('smsCfg').select();toast('Copie le texte à la main')}};
-$('smsCfgApply').onclick=()=>{try{const t=$('smsCfg').value.trim().replace(/^RSMS1:/,'');const o=JSON.parse(decodeURIComponent(escape(atob(t))));$('setSmsOn').checked=!!o.on;$('setSmsMode').value=o.mode||'once';$('setSmsUrl').value=o.url||'';$('setSmsTok').value=o.token||'';$('setSmsNums').value=o.nums||'';S.sms={on:!!o.on,mode:o.mode||'once',url:o.url||'',token:o.token||'',nums:o.nums||''};save();smsFillList();$('smsCfg').value='';toast('✅ Réglages SMS appliqués')}catch(e){toast('⚠ Texte invalide')}};
+const CFGK=['mode','dur','trap','hintPen','hintEvery','finale','ambVol','fxVol','taunts','noDelay','rnd','rndEvery','bass','voxVol','maxHints'];
+$('smsCfgCopy').onclick=async()=>{readSet();const o={v:2,sms:S.sms||{},lum:S.lum||{},game:{}};CFGK.forEach(k=>{if(S[k]!==undefined)o.game[k]=S[k]});const t='RCFG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));$('smsCfg').value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copié : SMS + lumières + réglages du jeu')}catch(e){$('smsCfg').select();toast('Copie le texte à la main')}};
+$('smsCfgApply').onclick=()=>{try{const raw=$('smsCfg').value.trim();let o=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^RS?[A-Z]*[0-9]:/,'')))));if(!/^RCFG1:/.test(raw))o={v:1,sms:o};
+  if(o.sms)S.sms={on:!!o.sms.on,mode:o.sms.mode||'once',url:o.sms.url||'',token:o.sms.token||'',nums:o.sms.nums||''};
+  if(o.lum)S.lum=o.lum;if(o.game)CFGK.forEach(k=>{if(o.game[k]!==undefined)S[k]=o.game[k]});
+  save();openSet();$('smsCfg').value='';toast('✅ Réglages appliqués'+(o.lum?' (SMS + lumières + jeu)':' (SMS)'))}catch(e){toast('⚠ Texte invalide')}};
 $('btnUndo').onclick=undo;$('btnJournal').onclick=journalFile;
 async function resetGame(q){if(q&&!(await ask(q)))return false;finaleReset();LFORCE=null;LO=null;LDEM=0;LFIN=1;LLAST='';if(S.started&&!S.ended&&S.said.trap){scoreAdd('abandon');saveJournal('abandon')}const keep={};['mode','dur','notes','ed','gnote','hintPen','hintEvery','trap','finale','grave','echo','taunts','sms','rnd','rndEvery','bass','ambVol','fxVol','txt','lastCmd','bundleAt','noDelay','fx','defP','defA','ambOn','maxHints','voxVol','lum'].forEach(k=>keep[k]=S[k]);S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);save();cancelVoices();fadeOutAmb();stopAllSnd();RND.next=RND.bassNext=RND.boomNext=RND.bipNext=RND.blankNext=RND.bloodNext=RND.finNext=RND.finN=0;RND.n=0;RND.blank=false;blankF=1;show('intro');$('mSet').classList.remove('on');$('btnStart').textContent='▶ Démarrer';$('btnNew').hidden=true;pushState();return true}
 $('btnReset').onclick=()=>resetGame('Remettre la partie à zéro ? (les voix sont conservées)');
