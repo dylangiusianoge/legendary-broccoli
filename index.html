@@ -498,7 +498,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
   <fieldset><legend>💡 Lumières (DMX)</legend>
     <p class="muted" style="font-size:.85rem;margin:2px 0 6px">Facultatif : le jeu marche très bien sans. Demande la petite carte Bluetooth + DMX (voir LUMIERES-LISEZ-MOI).</p>
     <label><input type="checkbox" id="setLumOn"> Activer les lumières</label>
-    <label>Modèle de spot <select id="setLumModel" style="width:100%"><option value="par8">LED par 7×12 W RGBW · 8 canaux (actuel)</option><option value="cp13">LOTRONIC COMBOPAR-FX · 13 canaux</option></select></label>
+    <label>Modèle de spot <select id="setLumModel" style="width:100%"><option value="par8">LED par 7×12 W RGBW · 8 canaux (actuel)</option><option value="cp13">LOTRONIC COMBOPAR-FX · 13 canaux</option><option value="cp26">LOTRONIC COMBOPAR-FX · 26 canaux (tourbillons)</option></select></label>
     <div id="lumAddr" style="background:#0007;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0"></div>
     <label>Tes spots, une ligne chacun : <b>salle:adresse:canaux</b><textarea id="setLumFix" rows="5" style="width:100%;font-family:var(--type)" placeholder="1:1:D,0,0,0,R,G,B,W"></textarea></label>
     <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Canaux : R,G,B ou D,R,G,B (D = dimmer, mis à fond). Un chiffre <b>0</b> = canal laissé à zéro (stroboscope, programmes auto…). Tes spots 8 canaux (1 dimmer, 2 flash, 3 fade, 4 rien, 5 rouge, 6 vert, 7 bleu, 8 blanc) : <b>D,0,0,0,R,G,B,W</b> aux adresses 1, 9 et 17. Le spot UV, lui, reste branché sur le secteur, hors DMX.</p>
@@ -1186,16 +1186,16 @@ const LUMSC={
  accueil:{c:[255,205,165],lvl:.6,fade:2000,zm:[1,1,0]},
  brief:{c:[255,120,85],lvl:.5,fade:2500,zm:[1,.9,0],b:8},
  pause:{c:[255,170,90],lvl:.55,fade:800,zm:[1,1,0]},
- demon:{c:[255,0,0],lvl:1,fade:250,f:.5,uv:1,rg:.4},
- blood:{c:[230,0,0],lvl:1,fade:150,uv:.6,rg:.3},
- surge:{c:[255,70,10],lvl:1,fade:150,b:2.5,zm:[1,1,0],rg:1},
+ demon:{c:[255,0,0],lvl:1,fade:250,f:.5,uv:1,rg:.4,sw:1.4,swd:.8},
+ blood:{c:[230,0,0],lvl:1,fade:150,uv:.6,rg:.3,sw:.9,swd:.6},
+ surge:{c:[255,70,10],lvl:1,fade:150,b:2.5,zm:[1,1,0],rg:1,sw:.7,swd:.75},
  gold:{c:[255,190,70],lvl:1,fade:200,b:3,zm:[1,1,0]},
- hint:{c:[255,90,80],lvl:.85,fade:200,zm:[1,1,0],rg:.7},
+ hint:{c:[255,90,80],lvl:.85,fade:200,zm:[1,1,0],rg:.7,sw:1.2,swd:.5},
  boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0],z3r:1,rg:1},
  strobe:{c:[255,255,255],lvl:1,fade:30,zm:[1,1,0],fl:.55,rg:1},
  white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0],keep:1},
- jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0],rg:.5},
- libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,1],z3:1,nocr:1},
+ jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0],rg:.5,sw:4,swd:.5},
+ libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,1],z3:1,nocr:1,sw:6,swd:.3},
  lose:{c:[150,0,0],lvl:.4,fade:3000,zm:[1,1,0]},
  noir:{c:[0,0,0],lvl:0,fade:250,nomin:1,noaud:1,nocr:1},
  blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,1],keep:1,z3:1,nocr:1},
@@ -1211,19 +1211,20 @@ function lumLoadX(){try{LX=JSON.parse((S.lum&&S.lum.sc)||'{}')||{}}catch(e){LX={
 if(S.lum&&S.lum.fix){S.lum.fix=S.lum.fix.split('D,R,G,B,W,R,G,B,W,W,0,0,0').join('D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL').split('D,CR,CG,CB,CW,R,G,B,W,W,0,0,0').join('D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL')}
 function lumFix(){const src=(S.lum&&S.lum.fix)||DEFFIX;if(src===LFXK)return LFX;LFXK=src;LFX=[];
   String(src).split(/[\n;]+/).forEach(l=>{const p=l.trim().split(':');if(p.length<3)return;const z=+p[0],a=+p[1],toks=p[2].split(/[,\s]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());
-    if(z>=1&&z<=3&&a>=1&&a<=127&&toks.length&&LFX.length<32)LFX.push({z,a,toks,uv:/uv/i.test(p[3]||'')})});return LFX}
+    if(z>=1&&z<=3&&a>=1&&a<=480&&toks.length&&LFX.length<32)LFX.push({z,a,toks,uv:/uv/i.test(p[3]||'')})});return LFX}
 const lumMin=()=>Math.max(0,Math.min(40,+((S.lum||{}).min==null?14:(S.lum||{}).min)))/100;
 const lumCtr=()=>Math.max(0,Math.min(60,+(((S.lum||{}).ctr==null)?20:(S.lum||{}).ctr)))/100;
+function lumSwirl(sc,t,n){const o=new Array(n).fill(1);if(!sc.sw)return o;const per=sc.sw*1000,d=sc.swd==null?.7:sc.swd;for(let k=0;k<n;k++)o[k]=1-d*(.5-.5*Math.cos(2*Math.PI*(t/per-k/n)));return o}
 const lumOff=()=>Math.max(1,Math.min(30,+((S.lum||{}).off)||14))/100;
 const lumMax=()=>Math.max(2,Math.min(100,+((S.lum||{}).max)||100))/100;
 function lumRed(){if(!S.started)return 0;const tot=Math.max(60000,(S.endAt||0)-(S.startAt||0)),tf=Math.max(0,Math.min(1,(now()-S.startAt)/tot)),sf=[.1,.4,.7,1][Math.min(3,S.stage||0)];return Math.max(0,Math.min(1,.5*sf+.5*tf))}
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function lumScene(k){
   if(k==='play'){const r=Math.max(0,remOf(S)),late=r>0&&r<=255,crit=r>0&&r<=60,R=late?1:lumRed(),st=Math.min(3,S.stage||0);
-    return{rb:R,c:RED,lvl:crit?.95:.5+.4*R+(late?.1*(1-r/255):0),fade:late?400:2500,f:R>.3?.18:0,zm:late?[1,1,0]:ZSTAGE[st],uv:st>=3?1:0,beat:1,rg:crit?.12:0,
+    return{rb:R,c:RED,lvl:crit?.95:.5+.4*R+(late?.1*(1-r/255):0),fade:late?400:2500,f:R>.3?.18:0,zm:late?[1,1,0]:ZSTAGE[st],uv:st>=3?1:0,beat:1,rg:crit?.12:0,sw:crit?2.2:late?4:9,swd:crit?.6:late?.45:.3,
       w:crit?{d:.65,a:1,b:2.5,k:.14}:late?{d:.6,a:1.5,b:3.5,k:.12}:{d:.55,a:4,b:9,k:.07}}}
   if(k==='vic'){const o=lumOff();return{c:[255,0,0],lvl:1,fade:3500,b:6,nomin:1,zm:[o,o,.9],z3:1}}
-  if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1,rg:.8*LRP};
+  if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1,rg:.8*LRP,sw:3.2-2.4*LRP,swd:.3+.5*LRP};
   const o=Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{});if(k==='off'&&!(LX.off&&LX.off.lvl!=null))o.lvl=lumOff();return o}
 function lumBeatEnv(t){const d=t-LBT;if(d<0||d>900)return 0;const g=x=>Math.exp(-x*x);return LBA*Math.max(g((d-60)/90),.45*g((d-280)/90))/.7}
 function lumBeat(){LBT=now();LBA=.3+Math.random()*.4}
@@ -1233,20 +1234,21 @@ function lumMulZ(sc,t,z){let m=1;if(sc.f)m*=1-sc.f*LFLZ[z];if(sc.b)m*=1-.35*(.5-
 function lumFrame(sc,t,tl,spot){
   const F=lumFix(),zm=sc.zm||[1,1,1],mx=lumMax(),E=sc.beat?lumBeatEnv(t):0,az3=lumZ3();
   if(!F.length)return{start:1,arr:[]};
-  const start=Math.min(...F.map(f=>f.a)),end=Math.min(128,Math.max(...F.map(f=>f.a+f.toks.length-1))),arr=new Array(end-start+1).fill(0);
+  const start=Math.min(...F.map(f=>f.a)),end=Math.min(256,Math.max(...F.map(f=>f.a+f.toks.length-1))),arr=new Array(end-start+1).fill(0);
   F.forEach((f,i)=>{const on=(spot==null||spot===i),m=lumMulZ(sc,tl,f.z),zmv=(f.z===3&&!f.uv&&!sc.z3)?0:(zm[f.z-1]==null?1:zm[f.z-1]);let col=sc.rb!=null?lerp(ORG,CRI,Math.max(0,Math.min(1,.15+.6*sc.rb+(LHZ[f.z]-.5)*.5))):sc.c,lv=(sc.lvl==null?1:sc.lvl)*zmv*m;if(zmv>0&&!sc.nomin&&sc.lvl!==0&&(sc.c[0]||sc.c[1]||sc.c[2]||sc.rb!=null))lv=Math.max(lv,lumMin());
     if(E>0&&zmv>.2){col=lerp(col,RED,Math.min(1,E));lv=Math.min(1,lv+.5*E)}
     if(f.z===3&&!f.uv&&!sc.z3){col=RED;lv=sc.z3r?1:(sc.noaud?0:az3)}
     let u=Math.min(1,(sc.uv||0)*m+(E>0&&(sc.uv||0)>0?.3*E:0));
     let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'||x==='CR'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
     if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);if(!sc.keep){R-=W;G-=W;B-=W}}
+    const sw26=f.toks.includes('R3'),hm=sw26?lumSwirl(sc,t,3):[1,1,1],rm=sw26?lumSwirl(sc,t,6):[1,1,1,1,1,1];
     let cR=R,cG=G,cB=B,cW=W,rw=W,flv=0;
     if(f.toks.includes('RW')&&!f.uv){const rl=Math.min(1,(sc.rg||0)*zmv*m+(sc.beat?.5*E:0));rw=Math.max(W,rl*255*mx*(on?1:0))}
     if(sc.fl&&f.z!==3&&!f.uv&&on&&zmv>0)flv=Math.round(6+sc.fl*249);
     if(f.toks.includes('CR')&&f.z!==3&&!f.uv&&!sc.nocr){const cl=Math.min(1,lumCtr()+.5*E)*mx*(on?1:0);cR=RED[0]*cl;cG=cB=cW=0}
     f.toks.forEach((t2,j)=>{const ch=f.a+j-start;if(ch<0||ch>=arr.length)return;let v=0;
       if(typeof t2==='number')v=t2;else if(f.uv){v=t2==='U'?uvv:t2==='D'?(hasU?255:uvv):0}
-      else{v=t2==='R'?R:t2==='G'?G:t2==='B'?B:t2==='W'?W:t2==='CR'?cR:t2==='CG'?cG:t2==='CB'?cB:t2==='CW'?cW:t2==='RW'?rw:t2==='FL'?flv:t2==='D'?(hasC?255:L):0}
+      else{v=t2==='R'?R*hm[0]:t2==='G'?G*hm[0]:t2==='B'?B*hm[0]:t2==='W'?W*hm[0]:t2==='R3'?R*hm[1]:t2==='G3'?G*hm[1]:t2==='B3'?B*hm[1]:t2==='W3'?W*hm[1]:t2==='R4'?R*hm[2]:t2==='G4'?G*hm[2]:t2==='B4'?B*hm[2]:t2==='W4'?W*hm[2]:/^RW[1-6]$/.test(t2)?rw*rm[+t2[2]-1]:t2==='CR'?cR:t2==='CG'?cG:t2==='CB'?cB:t2==='CW'?cW:t2==='RW'?rw:t2==='FL'?flv:t2==='D'?(hasC?255:L):0}
       arr[ch]=Math.max(0,Math.min(255,Math.round(v)))})});
   return{start,arr}}
 const lumHex=a=>a.map(v=>(v<16?'0':'')+v.toString(16)).join('');
@@ -1310,7 +1312,7 @@ function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
 function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
-const LMOD={par8:{step:8,pre:'d.',t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',t:'D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL'}};
+const LMOD={par8:{step:8,pre:'d.',ch:8,t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',ch:13,t:'D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL'},cp26:{step:26,pre:'A.',ch:26,t:'D,CR,CG,CB,CW,R,G,B,W,R3,G3,B3,W3,R4,G4,B4,W4,RW1,RW2,RW3,RW4,RW5,RW6,0,0,FL'}};
 const LZONES=[1,2,2,1,2,3];
 function lumPreset(m){const M=LMOD[m]||LMOD.par8;return LZONES.map((z,i)=>z+':'+(1+i*M.step)+':'+M.t).join('\n')}
 function lumAddr(){const el=$('lumAddr');if(!el)return;const F=lumFix().slice().sort((x,y)=>x.z-y.z||x.a-y.a),cnt={},NM=['A','B','C','D','E','F'];
@@ -1318,7 +1320,7 @@ function lumAddr(){const el=$('lumAddr');if(!el)return;const F=lumFix().slice().
     const role=f.z===3?(uv?'UV':'victoire + réagit aux sons'):f.z===2?'ambiance':'accueil / ambiance';
     return `<tr><td>Salle ${f.z}</td><td>spot ${NM[cnt[f.z]-1]||cnt[f.z]}</td><td style="font-size:1.5rem;font-weight:bold;color:var(--gold);letter-spacing:2px">${d}</td><td class="muted" style="font-size:.78rem">canaux ${f.a}–${f.a+n-1}<br>${role}</td></tr>`}).join('');
   el.innerHTML=`<b>📍 Adresse à afficher sur chaque spot (jour J)</b><table style="width:100%;border-collapse:collapse;margin:6px 0;text-align:left">${rows||'<tr><td>Aucun spot configuré</td></tr>'}</table>
-  <small class="muted">${(S.lum||{}).model==='cp13'?'Sur chaque spot : touche <b>MENU</b> → <b>Addr</b> → <b>ENTER</b> → règle l\'adresse <b>A.xxx</b> avec UP/DOWN → <b>ENTER</b> → choisis le mode <b>13 canaux</b> → <b>ENTER</b>. Dans le menu, mets r1, g1, b1, u1, r2, g2, b2, u2, u3 à <b>12</b> (luminosité max) et n\'utilise pas ASC, ACC, FAde, SOUF (programmes automatiques).':'Sur chaque spot : menu de l\'afficheur → mode DMX <b>8 canaux</b> → afficher <b>d.xxx</b> (pas CC ni CP, qui sont les programmes automatiques).'} Colle une étiquette « salle + lettre + adresse » sur chaque spot. Chaîne : XLR de l'ESP32 → entrée DMX (IN) du 1er spot, puis sortie (OUT) → entrée (IN) du suivant, dans n'importe quel ordre. Après avoir tout réglé : 🧪 assistant → « Un spot à la fois ».</small>`}
+  <small class="muted">${/^cp/.test((S.lum||{}).model||'')?'Sur chaque spot : touche <b>MENU</b> → <b>Addr</b> → <b>ENTER</b> → règle l\'adresse <b>A.xxx</b> avec UP/DOWN → <b>ENTER</b> → choisis le mode <b>${(LMOD[(S.lum||{}).model]||{}).ch} canaux</b> → <b>ENTER</b>. Dans le menu, mets r1, g1, b1, u1, r2, g2, b2, u2, u3 à <b>12</b> (luminosité max) et n\'utilise pas ASC, ACC, FAde, SOUF (programmes automatiques).':'Sur chaque spot : menu de l\'afficheur → mode DMX <b>8 canaux</b> → afficher <b>d.xxx</b> (pas CC ni CP, qui sont les programmes automatiques).'} Colle une étiquette « salle + lettre + adresse » sur chaque spot. Chaîne : XLR de l'ESP32 → entrée DMX (IN) du 1er spot, puis sortie (OUT) → entrée (IN) du suivant, dans n'importe quel ordre. Après avoir tout réglé : 🧪 assistant → « Un spot à la fois ».</small>`}
 function lumVals(){try{$('vLumMax').textContent=$('setLumMax').value;$('vLumMin').textContent=$('setLumMin').value;$('vLumOff').textContent=$('setLumOff').value;$('vLumZ3').textContent=$('setLumZ3').value;$('vLumCtr').textContent=$('setLumCtr').value;lumAddr()}catch(e){}}
 let ANL=null,ANB=null,LAZ=0;
 function anLevel(){if(!AC||!master)return LAZ=LAZ*.7;if(!ANL){ANL=AC.createAnalyser();ANL.fftSize=512;ANB=new Uint8Array(512);master.connect(ANL);const z=AC.createGain();z.gain.value=0;ANL.connect(z);z.connect(AC.destination)}
@@ -1339,7 +1341,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=69;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=70;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1353,6 +1355,7 @@ const LWS=[
  {t:'Effets (avec les sons)',d:'Indice (carillon), souffle de Louis, sang + coups, réussite (blanc puis surge + porte), or + gong. Environ 13 s.',run:()=>{LO={q:[['hint',2000],['demon',2000],['blood',1500],['white',300],['surge',2800],['gold',3000]],t0:now()};LLAST='';const c=ac(),t=c.currentTime;tone(523,t,.7,.22);tone(784,t+.18,.9,.18);lwAt(2000,()=>playSnd('13_respiration_lourde'));lwAt(4000,()=>{bloodWrite('SORTEZ');playSnd('12_coups_frappes')});lwAt(5500,()=>{flash(true);playSnd('09_porte_qui_grince')});lwAt(8600,()=>playSnd('05_gong_de_minuit'));lwAt(12600,lwStop)},ko:'Dis-moi quel effet est faux (trop violent, mauvaise couleur, trop long, flash pas calé sur le son).'},
  {t:'Défaite (avec le son)',d:'Son de défaite. Noir complet 3,5 s, puis blanc qui reste (6 s).',run:()=>{LO={q:[['noir',3500],['blanc',6000]],t0:now()};LLAST='';playSnd('07_defaite_trop_tard');lwAt(10000,lwStop)},ko:'Noir pas complet : un spot garde une lueur (canal blanc ou dimmer).'},
  {t:'Victoire (spot de la salle 3)',d:'Flash blanc, puis les spots des salles 1 et 2 restent très sombres pendant que celui de la salle 3 monte doucement en rouge (20 s), puis or doux + rouge. Hors victoire, ce spot reste éteint.',run:()=>{LO={q:[['white',650],['vic',20000]],t0:now()};LLAST='';lwAt(22000,lwStop)},ko:'Spot salle 3 allumé hors victoire : vérifie sa ligne (zone 3). Jamais rouge : adresse d.041 ou câble.'},
+ {t:'Tourbillons (modèle 26 canaux)',d:'Louis en rouge 10 s : sur chaque spot, les 3 têtes et les 6 LED de l\'anneau doivent s\'allumer à tour de rôle, en tournant. Sans le modèle 26 canaux, tout s\'allume ensemble (normal).',run:()=>{LFORCE='demon';LLAST='';lwAt(10000,lwStop)},ko:'Pas de rotation : modèle de spot sur « 26 canaux » ? Spots en mode 26 canaux ? Saccades : trop de données Bluetooth, repasse en 13 canaux.'},
  {t:'Coupure Bluetooth (sécurité)',d:'À faire seulement si l\'option « Plein feu automatique » est cochée (sinon touche OK). Coupe le Bluetooth de la tablette : après ~20 s, les spots doivent passer en plein feu blanc. Réactive-le : la tablette doit se reconnecter seule.',ko:'Pas de plein feu : vérifie le programme (SAFE_DELAY_MS). Pas de reconnexion : touche « Connecter les lumières ».'},
  {t:'Portée en marchant',d:'Lancé : cœur rouge (avec son) pendant 2 min. Promène-toi avec la tablette dans les 3 salles, portes fermées. Les lumières ne doivent pas saccader ni se couper.',run:()=>{LFORCE='play';LLAST='';lwHeart(120000);lwAt(121000,lwStop)},ko:'Note où ça coupe. Pose la carte plus au centre, à hauteur de tête, loin du métal.',live:1},
  {t:'Avec la sono Bluetooth',d:'Ambiance du jeu + cœur pendant 90 s, sur la sono que tu utiliseras le soir. Son propre et lumières fluides en même temps ?',run:()=>{LFORCE='play';LLAST='';playSnd('20_ambiance_autel_tension_boucle_4min');lwHeart(90000);lwAt(91000,lwStop)},ko:'Saccades dès que la sono joue : branche la sono en câble jack ou utilise une enceinte distincte de la tablette.'},

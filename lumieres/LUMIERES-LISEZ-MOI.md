@@ -67,7 +67,7 @@ Sur chaque spot (menu ou petits interrupteurs) :
 4. Teste : 🔴 🟢 🔵 ⚪ 🌑, puis **🔦 Un spot à la fois** pour vérifier chaque adresse. **↩ Auto** pour revenir au jeu.
 5. Lance l'**🧪 Assistant de test du matériel** (juste en dessous, voir ci-dessous), puis le **✔ Check avant partie**.
 
-### 🧪 L'assistant de test (15 étapes, à faire une fois tout branché)
+### 🧪 L'assistant de test (16 étapes, à faire une fois tout branché)
 
 Dans ⚙ → 💡 Lumières → **🧪 Assistant de test du matériel**. Pour chaque étape : ▶ Lancer, puis ✅ OK, ❌ Pas bon (affiche quoi vérifier) ou ⏭ Passer. À la fin, **📋 Copier** donne la liste des résultats. Monte le volume de la tablette : plusieurs étapes jouent du son.
 
@@ -146,3 +146,9 @@ Canaux : 1 dimmer · 2-5 LED centrale R,V,B,Blanc · 6-9 trois LED R,V,B,Blanc �
 Effets renforcés : l'anneau blanc pulse sur le cœur, monte pendant la montée finale et s'allume sur les sursauts, indices, Louis et le sang ; double flash sur les impacts ; vrai stroboscope sur le sursaut.
 Sur chaque spot : MENU → Addr → adresse `A.xxx` puis mode 13 canaux. Mets r1, g1, b1, u1, r2, g2, b2, u2, u3 à 12. N'utilise pas ASC, ACC, FAde, SOUF.
 En ambiance rouge, l'anneau blanc reste éteint ; il ne s'allume que sur les flashs blancs, le plein feu et l'accueil.
+
+## Mode 26 canaux : les tourbillons (le plus spectaculaire)
+⚙ → 💡 Lumières → Modèle « LOTRONIC COMBOPAR-FX · 26 canaux (tourbillons) ». Chaque spot passe en mode **26 canaux** (MENU → Addr → 26). Adresses espacées de 26 : `A.001`, `A.027`, `A.053`, `A.079`, `A.105`, `A.131`.
+Canaux : 1 dimmer · 2-5 centre RVB+blanc (rouge fixe) · 6-9, 10-13, 14-17 les 3 têtes RVB+blanc · 18-23 les 6 LED blanches de l'anneau · 24-25 modes auto (0) · 26 flash.
+Effets : sur Louis, le sang, les « surge », les indices, la lueur de Jeanne, la montée finale (qui accélère) et la victoire, les têtes et l'anneau **s'allument à tour de rôle en tournant**. Jeu normal : rotation lente et discrète, plus rapide en fin de partie.
+⚠️ **Il faut re-téléverser le programme `cabanon-lumieres-esp32.ino`** (il envoie maintenant 256 canaux au lieu de 128 : 6 spots × 26 = 156 canaux). Si la lumière saccade (beaucoup de données en Bluetooth), repasse sur le modèle 13 canaux.

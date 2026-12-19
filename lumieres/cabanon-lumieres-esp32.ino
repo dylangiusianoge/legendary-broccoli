@@ -26,11 +26,11 @@
 #define PIN_TX   17
 #define PIN_DE    4
 #define PIN_LED   2
-#define NCH     128                 // nombre de canaux DMX envoyés
+#define NCH     256                 // nombre de canaux DMX envoyés
 #define SAFE_DELAY_MS 20000         // coupure Bluetooth -> sécurité après ce délai (les joueurs se baladent)
 #define SVC_UUID "0000ffe0-0000-1000-8000-00805f9b34fb"
 #define CHR_UUID "0000ffe1-0000-1000-8000-00805f9b34fb"
-#define RXN 1024
+#define RXN 2048
 
 uint8_t dmx[NCH + 1];               // dmx[0] = start code (0)
 float curV[NCH], fromV[NCH], toV[NCH];
