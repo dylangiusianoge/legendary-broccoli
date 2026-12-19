@@ -506,6 +506,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
     <label>Luminosité minimum (jamais noir) : <b id="vLumMin"></b> % <input type="range" id="setLumMin" min="0" max="40" step="1"></label>
     <label>Niveau « très sombre » (veille, noir de peur) : <b id="vLumOff"></b> % <input type="range" id="setLumOff" min="1" max="30" step="1"></label>
     <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="setLumSafe" style="width:auto;margin-top:4px"> <span>🛟 Plein feu automatique si le Bluetooth est coupé plus de 20 s <small class="muted">(décoché : les spots gardent leur dernière lumière, le jeu continue de toute façon)</small></span></label>
+    <label>Rouge fixe au centre des spots (modèle COMBOPAR) : <b id="vLumCtr"></b> % <input type="range" id="setLumCtr" min="0" max="60" step="1"></label>
     <label>Spot salle 3 : réaction aux sons (0 = jamais) : <b id="vLumZ3"></b> % <input type="range" id="setLumZ3" min="0" max="100" step="5"></label>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sm red" id="btnLumConn">🔗 Connecter les lumières</button><span class="muted" id="lumStat" style="font-size:.85rem"></span></div>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="sm" data-lt="rouge">🔴</button><button class="sm" data-lt="vert">🟢</button><button class="sm" data-lt="bleu">🔵</button><button class="sm" data-lt="white">⚪</button><button class="sm" data-lt="off">🌑</button><button class="sm" data-lt="vic">🎆</button><button class="sm" id="btnLumChase">🔦 Un spot à la fois</button><button class="sm" id="btnLumAuto">↩ Auto</button></div>
@@ -1193,23 +1194,25 @@ const LUMSC={
  boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0],z3r:1},
  white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0],keep:1},
  jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0]},
- libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,1],z3:1},
+ libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,1],z3:1,nocr:1},
  lose:{c:[150,0,0],lvl:.4,fade:3000,zm:[1,1,0]},
- noir:{c:[0,0,0],lvl:0,fade:250,nomin:1,noaud:1},
- blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,1],keep:1,z3:1},
- full:{c:[255,255,255],lvl:1,fade:200,uv:1,keep:1,z3:1},
- chase:{c:[255,255,255],lvl:.8,fade:100,uv:1,z3:1},
- rouge:{c:[255,0,0],lvl:1,fade:100,uv:1,z3:1},vert:{c:[0,255,0],lvl:1,fade:100,z3:1},bleu:{c:[0,0,255],lvl:1,fade:100,z3:1}
+ noir:{c:[0,0,0],lvl:0,fade:250,nomin:1,noaud:1,nocr:1},
+ blanc:{c:[255,255,255],lvl:.95,fade:700,zm:[1,1,1],keep:1,z3:1,nocr:1},
+ full:{c:[255,255,255],lvl:1,fade:200,uv:1,keep:1,z3:1,nocr:1},
+ chase:{c:[255,255,255],lvl:.8,fade:100,uv:1,z3:1,nocr:1},
+ rouge:{c:[255,0,0],lvl:1,fade:100,uv:1,z3:1,nocr:1},vert:{c:[0,255,0],lvl:1,fade:100,z3:1,nocr:1},bleu:{c:[0,0,255],lvl:1,fade:100,z3:1,nocr:1}
 };
 const ZSTAGE=[[1,.45,0],[.55,1,0],[.8,1,0],[.7,.85,0]];
 let LMAN={a:1,v:[0,0,0,0,0,0,0,0]},LMANAT=0,LDEV=null,LCHR=null,LST='off',LRT=null,LQA=[],LBUSY=false,LWANT='',LT0=0,LFADEU=0,LLAST='',LLASTAT=0,LFORCE=null,LO=null,LDEM=0,LFIN=1,LFINAT=0,LRP=0,LSPOT=null,LX={},LBT=0,LBA=.5,LSYN=0,LFXK='',LFX=[];
 const LHZ=[.5,.5,.5,.5],LHT=[0,0,0,0],LHV=[.5,.5,.5,.5],LFLZ=[0,0,0,0],LFLT=[0,0,0,0],LFLV=[0,0,0,0],LWZ=[1,1,1,1],LWT=[0,0,0,0],LWV=[1,1,1,1];
 if(S.lum&&(S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B\n3:10:D:uv'||S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B'||S.lum.fix==='1:1:D,R,G,B,0,0,0,0\n2:9:D,R,G,B,0,0,0,0\n2:17:D,R,G,B,0,0,0,0'||S.lum.fix==='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W'))S.lum.fix='';
 function lumLoadX(){try{LX=JSON.parse((S.lum&&S.lum.sc)||'{}')||{}}catch(e){LX={}}}
+if(S.lum&&S.lum.fix&&S.lum.fix.indexOf('D,R,G,B,W,R,G,B,W,W,0,0,0')>=0)S.lum.fix=S.lum.fix.split('D,R,G,B,W,R,G,B,W,W,0,0,0').join('D,CR,CG,CB,CW,R,G,B,W,W,0,0,0');
 function lumFix(){const src=(S.lum&&S.lum.fix)||DEFFIX;if(src===LFXK)return LFX;LFXK=src;LFX=[];
   String(src).split(/[\n;]+/).forEach(l=>{const p=l.trim().split(':');if(p.length<3)return;const z=+p[0],a=+p[1],toks=p[2].split(/[,\s]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());
     if(z>=1&&z<=3&&a>=1&&a<=127&&toks.length&&LFX.length<32)LFX.push({z,a,toks,uv:/uv/i.test(p[3]||'')})});return LFX}
 const lumMin=()=>Math.max(0,Math.min(40,+((S.lum||{}).min==null?14:(S.lum||{}).min)))/100;
+const lumCtr=()=>Math.max(0,Math.min(60,+(((S.lum||{}).ctr==null)?20:(S.lum||{}).ctr)))/100;
 const lumOff=()=>Math.max(1,Math.min(30,+((S.lum||{}).off)||14))/100;
 const lumMax=()=>Math.max(2,Math.min(100,+((S.lum||{}).max)||100))/100;
 function lumRed(){if(!S.started)return 0;const tot=Math.max(60000,(S.endAt||0)-(S.startAt||0)),tf=Math.max(0,Math.min(1,(now()-S.startAt)/tot)),sf=[.1,.4,.7,1][Math.min(3,S.stage||0)];return Math.max(0,Math.min(1,.5*sf+.5*tf))}
@@ -1234,11 +1237,13 @@ function lumFrame(sc,t,tl,spot){
     if(E>0&&zmv>.2){col=lerp(col,RED,Math.min(1,E));lv=Math.min(1,lv+.5*E)}
     if(f.z===3&&!f.uv&&!sc.z3){col=RED;lv=sc.z3r?1:(sc.noaud?0:az3)}
     let u=Math.min(1,(sc.uv||0)*m+(E>0&&(sc.uv||0)>0?.3*E:0));
-    let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
+    let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'||x==='CR'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
     if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);if(!sc.keep){R-=W;G-=W;B-=W}}
+    let cR=R,cG=G,cB=B,cW=W;
+    if(f.toks.includes('CR')&&f.z!==3&&!f.uv&&!sc.nocr){const cl=Math.min(1,lumCtr()+.5*E)*mx*(on?1:0);cR=RED[0]*cl;cG=cB=cW=0}
     f.toks.forEach((t2,j)=>{const ch=f.a+j-start;if(ch<0||ch>=arr.length)return;let v=0;
       if(typeof t2==='number')v=t2;else if(f.uv){v=t2==='U'?uvv:t2==='D'?(hasU?255:uvv):0}
-      else{v=t2==='R'?R:t2==='G'?G:t2==='B'?B:t2==='W'?W:t2==='D'?(hasC?255:L):0}
+      else{v=t2==='R'?R:t2==='G'?G:t2==='B'?B:t2==='W'?W:t2==='CR'?cR:t2==='CG'?cG:t2==='CB'?cB:t2==='CW'?cW:t2==='D'?(hasC?255:L):0}
       arr[ch]=Math.max(0,Math.min(255,Math.round(v)))})});
   return{start,arr}}
 const lumHex=a=>a.map(v=>(v<16?'0':'')+v.toString(16)).join('');
@@ -1302,7 +1307,7 @@ function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
 function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
-const LMOD={par8:{step:8,pre:'d.',t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',t:'D,R,G,B,W,R,G,B,W,W,0,0,0'}};
+const LMOD={par8:{step:8,pre:'d.',t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',t:'D,CR,CG,CB,CW,R,G,B,W,W,0,0,0'}};
 const LZONES=[1,2,2,1,2,3];
 function lumPreset(m){const M=LMOD[m]||LMOD.par8;return LZONES.map((z,i)=>z+':'+(1+i*M.step)+':'+M.t).join('\n')}
 function lumAddr(){const el=$('lumAddr');if(!el)return;const F=lumFix().slice().sort((x,y)=>x.z-y.z||x.a-y.a),cnt={},NM=['A','B','C','D','E','F'];
@@ -1311,12 +1316,12 @@ function lumAddr(){const el=$('lumAddr');if(!el)return;const F=lumFix().slice().
     return `<tr><td>Salle ${f.z}</td><td>spot ${NM[cnt[f.z]-1]||cnt[f.z]}</td><td style="font-size:1.5rem;font-weight:bold;color:var(--gold);letter-spacing:2px">${d}</td><td class="muted" style="font-size:.78rem">canaux ${f.a}–${f.a+n-1}<br>${role}</td></tr>`}).join('');
   el.innerHTML=`<b>📍 Adresse à afficher sur chaque spot (jour J)</b><table style="width:100%;border-collapse:collapse;margin:6px 0;text-align:left">${rows||'<tr><td>Aucun spot configuré</td></tr>'}</table>
   <small class="muted">${(S.lum||{}).model==='cp13'?'Sur chaque spot : touche <b>MENU</b> → <b>Addr</b> → <b>ENTER</b> → règle l\'adresse <b>A.xxx</b> avec UP/DOWN → <b>ENTER</b> → choisis le mode <b>13 canaux</b> → <b>ENTER</b>. Dans le menu, mets r1, g1, b1, u1, r2, g2, b2, u2, u3 à <b>12</b> (luminosité max) et n\'utilise pas ASC, ACC, FAde, SOUF (programmes automatiques).':'Sur chaque spot : menu de l\'afficheur → mode DMX <b>8 canaux</b> → afficher <b>d.xxx</b> (pas CC ni CP, qui sont les programmes automatiques).'} Colle une étiquette « salle + lettre + adresse » sur chaque spot. Chaîne : XLR de l'ESP32 → entrée DMX (IN) du 1er spot, puis sortie (OUT) → entrée (IN) du suivant, dans n'importe quel ordre. Après avoir tout réglé : 🧪 assistant → « Un spot à la fois ».</small>`}
-function lumVals(){try{$('vLumMax').textContent=$('setLumMax').value;$('vLumMin').textContent=$('setLumMin').value;$('vLumOff').textContent=$('setLumOff').value;$('vLumZ3').textContent=$('setLumZ3').value;lumAddr()}catch(e){}}
+function lumVals(){try{$('vLumMax').textContent=$('setLumMax').value;$('vLumMin').textContent=$('setLumMin').value;$('vLumOff').textContent=$('setLumOff').value;$('vLumZ3').textContent=$('setLumZ3').value;$('vLumCtr').textContent=$('setLumCtr').value;lumAddr()}catch(e){}}
 let ANL=null,ANB=null,LAZ=0;
 function anLevel(){if(!AC||!master)return LAZ=LAZ*.7;if(!ANL){ANL=AC.createAnalyser();ANL.fftSize=512;ANB=new Uint8Array(512);master.connect(ANL);const z=AC.createGain();z.gain.value=0;ANL.connect(z);z.connect(AC.destination)}
   ANL.getByteTimeDomainData(ANB);let q=0;for(let i=0;i<512;i++){const v=(ANB[i]-128)/128;q+=v*v}const r=Math.sqrt(q/512);LAZ=r>LAZ?r:LAZ*.8+r*.2;return LAZ}
 const lumZ3=()=>{const k=((S.lum||{}).z3s==null?60:(S.lum||{}).z3s)/100;return Math.round(Math.min(1,Math.max(0,(LAZ-.02)/.15))*.7*k*20)/20};
-function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.off=+$('setLumOff').value||14;L.z3s=+$('setLumZ3').value;L.model=$('setLumModel').value;{const sf=$('setLumSafe').checked;if(sf!==(L.safe!==false)){L.safe=sf;if(LCHR)lumSafe()}else L.safe=sf}lumVals();L.sc=$('setLumSc').value.trim();
+function lumRead(){const L=S.lum=S.lum||{};L.on=$('setLumOn').checked;L.fix=$('setLumFix').value.trim();L.max=+$('setLumMax').value||100;L.min=+$('setLumMin').value;L.off=+$('setLumOff').value||14;L.z3s=+$('setLumZ3').value;L.ctr=+$('setLumCtr').value;L.model=$('setLumModel').value;{const sf=$('setLumSafe').checked;if(sf!==(L.safe!==false)){L.safe=sf;if(LCHR)lumSafe()}else L.safe=sf}lumVals();L.sc=$('setLumSc').value.trim();
   try{if(L.sc)JSON.parse(L.sc)}catch(e){toast('⚠ Scènes avancées : JSON invalide (ignoré)');L.sc=''}lumLoadX();LFXK='';LLAST='';save();updLumUI();
   const n=lumFix().length;if(L.on&&!n)toast('⚠ Aucun spot reconnu : écris une ligne par spot, ex. 1:1:R,G,B')}
 function updLumUI(){const L=S.lum||{},b=$('btnLum');if(b){b.hidden=!L.on||ROLE!=='player';b.textContent=LST==='ok'?'💡 Lumières reliées ✓':LST==='lost'||LST==='conn'?'💡 Reconnexion…':'💡 Connecter les lumières'}
@@ -1331,7 +1336,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=67;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=68;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
@@ -1652,7 +1657,7 @@ function renderScores(){const a=scoresGet(),w=a.filter(x=>x.res==='win');const b
   $('scoreList').innerHTML=a.length?('<b>'+a.length+' partie(s) · '+w.length+' victoire(s)'+(best!=null?' · meilleur temps '+fmt(best):'')+'</b><br>'+a.slice().reverse().slice(0,25).map(x=>{const d=new Date(x.at);return esc(d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+RESL[x.res]+' · '+fmt(x.used+x.pen*60)+' · '+x.hints+' indice(s) · étape '+x.stage+'/4')}).join('<br>')):'Aucune partie enregistrée pour l\'instant.'}
 $('scoreCsv').onclick=()=>{const a=scoresGet();if(!a.length){toast('Aucun score');return}const rows=['date;resultat;temps_s;penalite_min;indices;etape;duree_prevue_min;detail'].concat(a.map(x=>[new Date(x.at).toLocaleString('fr-FR'),x.res,x.used,x.pen,x.hints,x.stage,x.dur,(x.det||[]).map(r=>r.lab+' '+fmt(r.sec)+' ('+r.h+' ind.)').join(' | ')].join(';')));const bl=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='scores-esprits-du-cabanon.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},2000)};
 $('scoreClr').onclick=async()=>{if(await ask('Effacer tous les scores de cette tablette ?')){try{localStorage.removeItem('rituel4_scores')}catch(e){}renderScores()}};
-function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumFix').value=L.fix||DEFFIX;$('setLumMax').value=L.max||100;$('setLumMin').value=L.min==null?14:L.min;$('setLumOff').value=L.off||14;$('setLumZ3').value=L.z3s==null?60:L.z3s;$('setLumModel').value=L.model||'par8';$('setLumSafe').checked=L.safe!==false;lumVals();$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
+function openSet(){{const L=S.lum||{};$('setLumOn').checked=!!L.on;$('setLumFix').value=L.fix||DEFFIX;$('setLumMax').value=L.max||100;$('setLumMin').value=L.min==null?14:L.min;$('setLumOff').value=L.off||14;$('setLumZ3').value=L.z3s==null?60:L.z3s;$('setLumCtr').value=L.ctr==null?20:L.ctr;$('setLumModel').value=L.model||'par8';$('setLumSafe').checked=L.safe!==false;lumVals();$('setLumSc').value=L.sc||'';updLumUI()}renderLib();renderScores();$('setNoDelay').checked=!!S.noDelay;document.querySelector(`input[name=mode][value=${S.mode}]`).checked=true;$('setMin').value=S.dur;$('setTrap').value=S.trap;$('setHintPen').value=S.hintPen;$('setHintGap').value=S.hintEvery;$('setFinale').value=S.finale;$('setAmbVol').value=S.ambVol;$('setFxVol').value=S.fxVol;$('setTaunts').checked=S.taunts;{const m=S.sms||{};$('setSmsOn').checked=!!m.on;$('setSmsMode').value=m.mode||'once';$('setSmsUrl').value=m.url||'';$('setSmsTok').value=m.token||'';$('setSmsNums').value=m.nums||'';$('smsStat').textContent='';smsFillList()}$('setRnd').checked=S.rnd!==false;$('setBass').value=S.bass==null?.6:S.bass;$('setRndEvery').value=S.rndEvery||2.5;updSndStat();$('mSet').classList.add('on')}
 function readSet(){const nd=+$('setMin').value||60;if(S.started&&S.mode==='duree'&&nd!==S.dur)S.endAt+=(nd-S.dur)*60000;
   S.mode=document.querySelector('input[name=mode]:checked').value;S.dur=nd;S.trap=Math.max(0,+$('setTrap').value||0);S.hintPen=Math.max(0,+$('setHintPen').value||0);S.hintEvery=Math.max(1,+$('setHintGap').value||6);S.finale=$('setFinale').value;
   S.ambVol=+$('setAmbVol').value;S.fxVol=+$('setFxVol').value;S.taunts=$('setTaunts').checked;S.noDelay=$('setNoDelay').checked;S.sms={on:$('setSmsOn').checked,mode:$('setSmsMode').value,url:$('setSmsUrl').value.trim(),token:$('setSmsTok').value,nums:$('setSmsNums').value};S.rnd=$('setRnd').checked;S.bass=+$('setBass').value;if(S.started&&S.ambOn&&ROLE==='player')ensureBass([41.2,43.65,49,55][S.stage]||41.2);S.rndEvery=Math.min(10,Math.max(1,+$('setRndEvery').value||2.5));if(ambBus){applyAmb();fxBus.gain.value=S.fxVol}save();if(S.started&&ROLE==='player')render();pushState()}
@@ -1781,7 +1786,7 @@ function ask(t){return new Promise(res=>{$('askT').textContent=t;$('mAsk').class
 // =====================================================================
 let ROLE=(location.hash==='#mj'||localStorage.getItem('rituelRole')==='mj')?'mj':'player';
 $('briefTxt').textContent=TX('brief_ext');
-['setLumOn','setLumFix','setLumMax','setLumMin','setLumOff','setLumZ3','setLumSafe','setLumSc'].forEach(i=>{$(i).addEventListener('change',lumRead);$(i).addEventListener('input',lumVals)});$('setLumModel').addEventListener('change',()=>{const m=$('setLumModel').value;$('setLumFix').value=lumPreset(m);lumRead();toast('Lignes des spots remplacées pour ce modèle')});$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});{const box=$('chSl');for(let i=0;i<8;i++){const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:2px 0';d.innerHTML='<span style="width:70px;font-size:.85rem">Canal '+(i+1)+'</span><input type="range" min="0" max="255" value="0" data-ch="'+i+'" style="flex:1"><b style="width:34px;text-align:right;font-size:.85rem">0</b>';box.appendChild(d)}
+['setLumOn','setLumFix','setLumMax','setLumMin','setLumOff','setLumZ3','setLumCtr','setLumSafe','setLumSc'].forEach(i=>{$(i).addEventListener('change',lumRead);$(i).addEventListener('input',lumVals)});$('setLumModel').addEventListener('change',()=>{const m=$('setLumModel').value;$('setLumFix').value=lumPreset(m);lumRead();toast('Lignes des spots remplacées pour ce modèle')});$('btnLumConn').onclick=()=>{lumRead();lumConnect()};$('btnLum').onclick=()=>lumConnect();$('btnLumChase').onclick=lumChase;$('btnLumAuto').onclick=()=>{LFORCE=null;LO=null;LLAST='';toast('Lumières en automatique')};document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{lumRead();lumFlash(b.dataset.lt,20000)});{const box=$('chSl');for(let i=0;i<8;i++){const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:2px 0';d.innerHTML='<span style="width:70px;font-size:.85rem">Canal '+(i+1)+'</span><input type="range" min="0" max="255" value="0" data-ch="'+i+'" style="flex:1"><b style="width:34px;text-align:right;font-size:.85rem">0</b>';box.appendChild(d)}
   const zero=()=>{LMAN.v=[0,0,0,0,0,0,0,0];box.querySelectorAll('input').forEach(e=>{e.value=0;e.nextElementSibling.textContent='0'})};
   box.addEventListener('input',e=>{const i=e.target.dataset.ch;if(i==null)return;lumRead();LMAN.v[+i]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;LMAN.a=+$('chAddr').value||1;LFORCE='manual';LMANAT=now();LLAST=''});
   $('chAddr').addEventListener('change',()=>{const old=LMAN.a;if(LCHR&&LFORCE==='manual')lumPush('F60:'+Math.max(1,Math.min(120,old|0))+':'+'00'.repeat(8)+'\n');zero();LMAN.a=+$('chAddr').value||1;LMANAT=now();LLAST=''});
