@@ -802,7 +802,7 @@ function ensureBass(root){
   const timer=setInterval(()=>{const t=c.currentTime;lfo.frequency.setTargetAtTime(.04+Math.random()*.2,t,3);lp.frequency.setTargetAtTime(60+Math.random()*130,t,3);rg.gain.setTargetAtTime(.12+Math.random()*.6,t,3);oscs.forEach(o=>o.detune.setTargetAtTime((Math.random()-.5)*40,t,4))},6000);
   out.gain.setTargetAtTime(bassLevel(),c.currentTime,2.5);BASS={out,oscs,lfo,ns,timer}}
 function stopBass(){if(!BASS||!AC)return;const b=BASS;BASS=null;clearInterval(b.timer);try{b.out.gain.setTargetAtTime(0,AC.currentTime,.4)}catch(e){}setTimeout(()=>{try{b.oscs.forEach(o=>o.stop());b.lfo.stop();b.ns.stop()}catch(e){}},2500)}
-function boomEvent(q){lumFlash('boom',300);const c=ac(),t=c.currentTime;staticBurst(900);
+function boomEvent(q){lumSeq([['boom',110],['off',60],['boom',190]]);const c=ac(),t=c.currentTime;staticBurst(900);
   const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(26,t+1.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.85,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+2.7);
   const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(80,t+1.4);const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.9,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+1.8);s.connect(f);f.connect(ng);ng.connect(fxBus);s.start(t);s.stop(t+1.9);
   if(ROLE!=='mj'&&!q){flashW();vib([450,90,200]);setTimeout(()=>blk(1300),110)}
@@ -1186,14 +1186,15 @@ const LUMSC={
  accueil:{c:[255,205,165],lvl:.6,fade:2000,zm:[1,1,0]},
  brief:{c:[255,120,85],lvl:.5,fade:2500,zm:[1,.9,0],b:8},
  pause:{c:[255,170,90],lvl:.55,fade:800,zm:[1,1,0]},
- demon:{c:[255,0,0],lvl:1,fade:250,f:.5,uv:1},
- blood:{c:[230,0,0],lvl:1,fade:150,uv:.6},
- surge:{c:[255,70,10],lvl:1,fade:150,b:2.5,zm:[1,1,0]},
+ demon:{c:[255,0,0],lvl:1,fade:250,f:.5,uv:1,rg:.4},
+ blood:{c:[230,0,0],lvl:1,fade:150,uv:.6,rg:.3},
+ surge:{c:[255,70,10],lvl:1,fade:150,b:2.5,zm:[1,1,0],rg:1},
  gold:{c:[255,190,70],lvl:1,fade:200,b:3,zm:[1,1,0]},
- hint:{c:[255,90,80],lvl:.85,fade:200,zm:[1,1,0]},
- boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0],z3r:1},
+ hint:{c:[255,90,80],lvl:.85,fade:200,zm:[1,1,0],rg:.7},
+ boom:{c:[255,255,255],lvl:1,fade:40,zm:[1,1,0],z3r:1,rg:1},
+ strobe:{c:[255,255,255],lvl:1,fade:30,zm:[1,1,0],fl:.55,rg:1},
  white:{c:[255,255,255],lvl:1,fade:80,zm:[1,1,0],keep:1},
- jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0]},
+ jeanne:{c:[255,110,120],lvl:.8,fade:600,b:5,zm:[1,1,0],rg:.5},
  libre:{c:[255,190,70],lvl:.95,fade:3500,b:6,zm:[1,1,1],z3:1,nocr:1},
  lose:{c:[150,0,0],lvl:.4,fade:3000,zm:[1,1,0]},
  noir:{c:[0,0,0],lvl:0,fade:250,nomin:1,noaud:1,nocr:1},
@@ -1207,7 +1208,7 @@ let LMAN={a:1,v:[0,0,0,0,0,0,0,0]},LMANAT=0,LDEV=null,LCHR=null,LST='off',LRT=nu
 const LHZ=[.5,.5,.5,.5],LHT=[0,0,0,0],LHV=[.5,.5,.5,.5],LFLZ=[0,0,0,0],LFLT=[0,0,0,0],LFLV=[0,0,0,0],LWZ=[1,1,1,1],LWT=[0,0,0,0],LWV=[1,1,1,1];
 if(S.lum&&(S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B\n3:10:D:uv'||S.lum.fix==='1:1:R,G,B\n2:4:R,G,B\n2:7:R,G,B'||S.lum.fix==='1:1:D,R,G,B,0,0,0,0\n2:9:D,R,G,B,0,0,0,0\n2:17:D,R,G,B,0,0,0,0'||S.lum.fix==='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W'))S.lum.fix='';
 function lumLoadX(){try{LX=JSON.parse((S.lum&&S.lum.sc)||'{}')||{}}catch(e){LX={}}}
-if(S.lum&&S.lum.fix&&S.lum.fix.indexOf('D,R,G,B,W,R,G,B,W,W,0,0,0')>=0)S.lum.fix=S.lum.fix.split('D,R,G,B,W,R,G,B,W,W,0,0,0').join('D,CR,CG,CB,CW,R,G,B,W,W,0,0,0');
+if(S.lum&&S.lum.fix){S.lum.fix=S.lum.fix.split('D,R,G,B,W,R,G,B,W,W,0,0,0').join('D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL').split('D,CR,CG,CB,CW,R,G,B,W,W,0,0,0').join('D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL')}
 function lumFix(){const src=(S.lum&&S.lum.fix)||DEFFIX;if(src===LFXK)return LFX;LFXK=src;LFX=[];
   String(src).split(/[\n;]+/).forEach(l=>{const p=l.trim().split(':');if(p.length<3)return;const z=+p[0],a=+p[1],toks=p[2].split(/[,\s]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Math.min(255,+x):x.toUpperCase());
     if(z>=1&&z<=3&&a>=1&&a<=127&&toks.length&&LFX.length<32)LFX.push({z,a,toks,uv:/uv/i.test(p[3]||'')})});return LFX}
@@ -1219,10 +1220,10 @@ function lumRed(){if(!S.started)return 0;const tot=Math.max(60000,(S.endAt||0)-(
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function lumScene(k){
   if(k==='play'){const r=Math.max(0,remOf(S)),late=r>0&&r<=255,crit=r>0&&r<=60,R=late?1:lumRed(),st=Math.min(3,S.stage||0);
-    return{rb:R,c:RED,lvl:crit?.95:.5+.4*R+(late?.1*(1-r/255):0),fade:late?400:2500,f:R>.3?.18:0,zm:late?[1,1,0]:ZSTAGE[st],uv:st>=3?1:0,beat:1,
+    return{rb:R,c:RED,lvl:crit?.95:.5+.4*R+(late?.1*(1-r/255):0),fade:late?400:2500,f:R>.3?.18:0,zm:late?[1,1,0]:ZSTAGE[st],uv:st>=3?1:0,beat:1,rg:crit?.12:0,
       w:crit?{d:.65,a:1,b:2.5,k:.14}:late?{d:.6,a:1.5,b:3.5,k:.12}:{d:.55,a:4,b:9,k:.07}}}
   if(k==='vic'){const o=lumOff();return{c:[255,0,0],lvl:1,fade:3500,b:6,nomin:1,zm:[o,o,.9],z3:1}}
-  if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1};
+  if(k==='rise')return{c:[255,0,0],lvl:.12+.88*LRP,fade:150,f:LRP*.7,zm:[1,1,0],uv:.3+.7*LRP,beat:1,rg:.8*LRP};
   const o=Object.assign({},LUMSC[k]||LUMSC.off,LX[k]||{});if(k==='off'&&!(LX.off&&LX.off.lvl!=null))o.lvl=lumOff();return o}
 function lumBeatEnv(t){const d=t-LBT;if(d<0||d>900)return 0;const g=x=>Math.exp(-x*x);return LBA*Math.max(g((d-60)/90),.45*g((d-280)/90))/.7}
 function lumBeat(){LBT=now();LBA=.3+Math.random()*.4}
@@ -1239,11 +1240,13 @@ function lumFrame(sc,t,tl,spot){
     let u=Math.min(1,(sc.uv||0)*m+(E>0&&(sc.uv||0)>0?.3*E:0));
     let R=on?col[0]*lv*mx:0,G=on?col[1]*lv*mx:0,B=on?col[2]*lv*mx:0,W=0;const L=Math.max(R,G,B),hasC=f.toks.some(x=>x==='R'||x==='G'||x==='B'||x==='W'||x==='CR'),hasU=f.toks.includes('U'),uvv=(on?u:0)*255*mx;
     if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);if(!sc.keep){R-=W;G-=W;B-=W}}
-    let cR=R,cG=G,cB=B,cW=W;
+    let cR=R,cG=G,cB=B,cW=W,rw=W,flv=0;
+    if(f.toks.includes('RW')&&!f.uv){const rl=Math.min(1,(sc.rg||0)*zmv*m+(sc.beat?.5*E:0));rw=Math.max(W,rl*255*mx*(on?1:0))}
+    if(sc.fl&&f.z!==3&&!f.uv&&on&&zmv>0)flv=Math.round(6+sc.fl*249);
     if(f.toks.includes('CR')&&f.z!==3&&!f.uv&&!sc.nocr){const cl=Math.min(1,lumCtr()+.5*E)*mx*(on?1:0);cR=RED[0]*cl;cG=cB=cW=0}
     f.toks.forEach((t2,j)=>{const ch=f.a+j-start;if(ch<0||ch>=arr.length)return;let v=0;
       if(typeof t2==='number')v=t2;else if(f.uv){v=t2==='U'?uvv:t2==='D'?(hasU?255:uvv):0}
-      else{v=t2==='R'?R:t2==='G'?G:t2==='B'?B:t2==='W'?W:t2==='CR'?cR:t2==='CG'?cG:t2==='CB'?cB:t2==='CW'?cW:t2==='D'?(hasC?255:L):0}
+      else{v=t2==='R'?R:t2==='G'?G:t2==='B'?B:t2==='W'?W:t2==='CR'?cR:t2==='CG'?cG:t2==='CB'?cB:t2==='CW'?cW:t2==='RW'?rw:t2==='FL'?flv:t2==='D'?(hasC?255:L):0}
       arr[ch]=Math.max(0,Math.min(255,Math.round(v)))})});
   return{start,arr}}
 const lumHex=a=>a.map(v=>(v<16?'0':'')+v.toString(16)).join('');
@@ -1287,7 +1290,7 @@ const LUMSND={
  '13_respiration_lourde':[['demon',2800]],
  '14_douze_coups_de_minuit':[['surge',3200]],
  '15_grondement_du_passage':[['demon',3200]],
- '17_sursaut_jumpscare':[['boom',140],['off',90],['boom',140],['blood',1400]],
+ '17_sursaut_jumpscare':[['boom',140],['off',80],['strobe',800],['blood',1400]],
  'p_porte_claque':[['boom',350]],
  'p_verre_brise':[['boom',150],['off',600]],
  'p_lumiere_grille':[['off',90],['surge',60],['off',140],['hint',200],['off',70],['surge',50],['off',350],['hint',120],['off',60],['surge',70],['off',500],['hint',300],['off',80],['surge',50]],
@@ -1307,7 +1310,7 @@ function lumSnd(id,o){const v=LUMSND[id];if(!v||ROLE!=='player')return;
 function lumSuccess(){if(ROLE!=='player'||!S.lum||!S.lum.on)return;LO={q:[['white',300],['surge',2800]],t0:now()}}
 function lumFinish(win){LFINAT=now();LFIN=win?0:1;LDEM=0;if(win){lumFlash('white',650);setTimeout(()=>{LFIN=1},20000)}}
 function lumChase(){lumRead();const n=lumFix().length;let i=0;LFORCE='chase';LSPOT=0;toast('Chenillard : un spot à la fois ('+n+')');const iv=setInterval(()=>{i++;if(i>=n){clearInterval(iv);LFORCE=null;LSPOT=null;LLAST='';return}LSPOT=i},1800)}
-const LMOD={par8:{step:8,pre:'d.',t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',t:'D,CR,CG,CB,CW,R,G,B,W,W,0,0,0'}};
+const LMOD={par8:{step:8,pre:'d.',t:'D,0,0,0,R,G,B,W'},cp13:{step:13,pre:'A.',t:'D,CR,CG,CB,CW,R,G,B,W,RW,0,0,FL'}};
 const LZONES=[1,2,2,1,2,3];
 function lumPreset(m){const M=LMOD[m]||LMOD.par8;return LZONES.map((z,i)=>z+':'+(1+i*M.step)+':'+M.t).join('\n')}
 function lumAddr(){const el=$('lumAddr');if(!el)return;const F=lumFix().slice().sort((x,y)=>x.z-y.z||x.a-y.a),cnt={},NM=['A','B','C','D','E','F'];
@@ -1336,7 +1339,7 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=68;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=69;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
