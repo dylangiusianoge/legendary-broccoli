@@ -458,7 +458,7 @@ body.glitching .screen.on{animation:glj .17s steps(2) infinite;filter:grayscale(
 
 
 
-<div id="tstBar" style="display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:70;background:#000d;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-family:var(--type)"><div id="tstTxt" style="font-size:.95rem"></div><div style="height:6px;background:#3b2b22;border-radius:4px;margin:6px 0"><div id="tstFill" style="height:100%;width:0;background:var(--gold);border-radius:4px"></div></div><div class="row" style="justify-content:flex-start"><button class="sm" id="tstBad">⚠ Problème ici</button><button class="sm" id="tstStop">⏹ Arrêter</button></div></div>
+<div id="tstBar" style="display:none;position:fixed;top:8px;right:8px;width:min(380px,48vw);max-height:calc(100vh - 16px);z-index:70;background:#000e;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-family:var(--type);flex-direction:column;gap:6px"><div id="tstHead" class="muted" style="font-size:.8rem"></div><div id="tstTitle" style="font-size:1.25rem;line-height:1.2;color:var(--gold)"></div><div id="tstDesc" style="font-size:.95rem;line-height:1.35"></div><div style="height:6px;background:#3b2b22;border-radius:4px"><div id="tstFill" style="height:100%;width:0;background:var(--gold);border-radius:4px"></div></div><div id="tstList" style="overflow:auto;flex:1;min-height:60px;max-height:34vh;font-size:.78rem;line-height:1.5;border-top:1px solid #5a4636;padding-top:4px"></div><div class="row" style="justify-content:flex-start"><button class="sm" id="tstBad">⚠ Problème ici</button><button class="sm" id="tstStop">⏹ Arrêter</button></div></div>
 <div class="modal" id="mChk"><div class="panel" style="max-width:560px"><h2>✔ Check avant partie</h2><div id="chkList" style="margin:8px 0"></div><div class="row"><button class="sm" id="chkAgain">↻ Relancer le check</button><button class="red" data-close>Fermer</button></div></div></div>
 
 <div class="modal" id="mSet"><div class="panel settings"><h2>⚙ Réglages organisateur</h2>
@@ -685,7 +685,7 @@ function loadPeerJS(){if(peerLib)return peerLib;peerLib=new Promise((res,rej)=>{
 function roomCode(){if(!S.room){S.room=String(Math.floor(10000+Math.random()*90000));save()}return S.room}
 const PID=c=>'rituel-de-minuit-'+String(c).replace(/\D/g,'')+'-tablette';
 let BAT=null;
-function stateObj(){return{v:4,at:now(),started:S.started,ended:S.ended,win:S.win,mode:S.mode,startAt:S.startAt,endAt:S.endAt,penalty:S.penalty,solved:S.solved,hintLvl:S.hintLvl,prog:S.prog,paused:S.paused,pausedRem:S.pausedRem,hintCount:S.hintCount,hevery:S.hintEvery||6,bilan:S.bilan||null,lastAct:S.lastAct,trapDone:!!(S.said&&S.said.trap),lastSolve:S.lastSolve||null,wrong:S.wrong,stage:S.stage,log:S.log.slice(-40),lastCmd:S.lastCmd,ambOn:S.ambOn,bat:BAT,snd:Object.keys(PLAYING),av:S.ambVol,fv:S.fxVol,lm:(S.lum&&S.lum.on)?LST:'-',lw:LWANT,tst:TST?{i:TST.i,n:TST.n,t:TST.t,g:TST.g,end:TST.end,done:!!TST.done,bad:TST.bad.slice(0,40),on:!!(S.lum&&S.lum.on&&LST==='ok')}:null}}
+function stateObj(){return{v:4,at:now(),started:S.started,ended:S.ended,win:S.win,mode:S.mode,startAt:S.startAt,endAt:S.endAt,penalty:S.penalty,solved:S.solved,hintLvl:S.hintLvl,prog:S.prog,paused:S.paused,pausedRem:S.pausedRem,hintCount:S.hintCount,hevery:S.hintEvery||6,bilan:S.bilan||null,lastAct:S.lastAct,trapDone:!!(S.said&&S.said.trap),lastSolve:S.lastSolve||null,wrong:S.wrong,stage:S.stage,log:S.log.slice(-40),lastCmd:S.lastCmd,ambOn:S.ambOn,bat:BAT,snd:Object.keys(PLAYING),av:S.ambVol,fv:S.fxVol,lm:(S.lum&&S.lum.on)?LST:'-',lw:LWANT,tst:TST?{i:TST.i,n:TST.n,t:TST.t,g:TST.g,d:TST.d||'',end:TST.end,done:!!TST.done,bad:TST.bad.slice(0,40),on:!!(S.lum&&S.lum.on&&LST==='ok')}:null}}
 async function initPeerTablet(){
   try{await loadPeerJS()}catch(e){$('netStat').textContent='⚪ Pas d\'internet : la tablette marche seule (pas de suivi à distance).';return}
   const code=roomCode();
@@ -1348,28 +1348,36 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=73;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=74;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- TEST COMPLET : lumières + sons + effets + fin en ~2 min (bouton du tel MJ ou des réglages) -----
-function tstSteps(){const A=[],L=(g,t,ms,fn,snd)=>A.push({g,t,ms,fn,snd});
-  const sc=(k,t,ms)=>L('Lumières',t,ms,()=>{LFORCE=k;LLAST=''});
-  sc('off','Veille très sombre',2200);sc('accueil','Accueil',2200);sc('brief','Brief',2200);sc('pause','Pause',2000);
-  sc('playT0','Jeu : étape 1',2500);sc('playT1','Jeu : étape 2',2500);sc('playT2','Jeu : étape 3',2500);sc('playT3','Jeu : étape 4 (UV)',2500);
-  L('Lumières','Cœur qui bat (accélère)',6000,()=>{LFORCE='playT2';LLAST='';const b0=now(),idx=TST.i;const beat=()=>{if(!TST||TST.i!==idx)return;const k=Math.max(0,1-(now()-b0)/6000),t=ac().currentTime;tone(58,t,.22,.5);tone(52,t+.2,.24,.35);vib([55,110,55]);lumBeat();TSTT.push(setTimeout(beat,Math.round(450+k*650)))};beat()});
-  L('Lumières','Montée finale du rouge',5000,()=>{LFORCE='rise';LRP=0;LLAST='';const t0=now(),idx=TST.i;const up=()=>{if(!TST||TST.i!==idx)return;LRP=Math.min(1,(now()-t0)/4800);TSTT.push(setTimeout(up,150))};up();playSnd('06_rituel_final_montee_et_impact')});
-  const E=(t,ms,fn)=>L('Effets',t,ms,()=>{LFORCE=null;LRP=0;LLAST='';fn()});
-  E('Impact : double flash',2200,()=>boomEvent());
-  E('Sang qui s\'écrit',3800,()=>bloodWrite('SORTEZ'));
-  E('Indice : triple pulsation',3000,()=>{stab();lumSeq([['hint',180],['off',90],['hint',180],['off',90],['hint',1100]])});
-  E('Énigme réussie',4500,()=>{lumSuccess();sfx('s_carillon')});
-  E('Louis parle',3500,()=>{lumFlash('demon',3200);playSnd('13_respiration_lourde')});
-  E('Sursaut + stroboscope',3200,()=>playSnd('17_sursaut_jumpscare'));
-  E('Coupure de lumière (blackout)',3000,()=>flickBlk(1800));
-  E('Bip étrange',1600,()=>bipEvent(0));
-  E('Grondement',2600,()=>bassEvent(0));
-  LIB.filter(x=>x.id!=='04_battement_coeur_qui_accelere'&&x.id!=='06_rituel_final_montee_et_impact').forEach(x=>L('Sons','Son : '+x.l+(LUMSND[x.id]?' 💡':''),1300,()=>{LFORCE=null;LLAST='';stopAllSnd();playSnd(x.id)},x.id));
-  L('Sécurité','Plein feu blanc (sécurité)',2600,()=>{stopAllSnd();LFORCE='full';LLAST=''});
-  L('Fin','Défaite : noir puis blanc',6500,()=>{LFORCE=null;LO={q:[['noir',3500],['blanc',2800]],t0:now()};LLAST='';playSnd('07_defaite_trop_tard')});
-  L('Fin','Victoire : flash, salle 3 rouge, or',12500,()=>{LFORCE=null;LO={q:[['white',650],['vic',7000],['libre',4800]],t0:now()};LLAST='';sfx('05_gong_de_minuit');setTimeout(()=>{try{playSnd('s_carillon')}catch(e){}},1800)});
+const LTXT={boom:'flash blanc',off:'creux sombre',surge:'montée orange',demon:'rouge intense qui tourne',hint:'pulsation rosée',blood:'rouge sang',white:'flash blanc',strobe:'stroboscope'};
+function lumTxt(v){if(v==='ok')return 'flash blanc puis or (succès)';if(Array.isArray(v)){const o=[];v.forEach(x=>{const t=LTXT[x[0]]||x[0];if(o[o.length-1]!==t)o.push(t)});return o.slice(0,4).join(' → ')}return 'effet en continu qui suit le rythme du son'}
+function tstSteps(){const A=[],L=(g,t,ms,fn,snd,d)=>A.push({g,t,ms,fn,snd,d});
+  const sc=(k,t,ms,d)=>L('Lumières',t,ms,()=>{LFORCE=k;LLAST=''},null,d);
+  sc('off','Veille très sombre',2200,'Rouge très sombre dans les salles 1 et 2. Salle 3 éteinte. Le centre de chaque spot reste rouge.');
+  sc('accueil','Accueil',2200,'Blanc chaud doux (salles 1 et 2) pour accueillir les joueurs. Centre rouge fixe.');
+  sc('brief','Brief',2200,'Orange-rouge qui respire lentement pendant le briefing.');
+  sc('pause','Pause',2000,'Orange doux et stable : la partie est en pause.');
+  sc('playT0','Jeu : étape 1',2500,'Début de partie : rouge sombre, variations lentes, tourbillon discret.');
+  sc('playT1','Jeu : étape 2',2500,'Le rouge monte un peu, plus de variations.');
+  sc('playT2','Jeu : étape 3',2500,'Rouge plus vif, scintillements, battements possibles.');
+  sc('playT3','Jeu : étape 4 (UV)',2500,'Dernière étape : rouge intense. Le spot UV de la salle 3 s\'allume.');
+  L('Lumières','Cœur qui bat (accélère)',6000,()=>{LFORCE='playT2';LLAST='';const b0=now(),idx=TST.i;const beat=()=>{if(!TST||TST.i!==idx)return;const k=Math.max(0,1-(now()-b0)/6000),t=ac().currentTime;tone(58,t,.22,.5);tone(52,t+.2,.24,.35);vib([55,110,55]);lumBeat();TSTT.push(setTimeout(beat,Math.round(450+k*650)))};beat()},null,'Battements de cœur (son + vibration) de plus en plus rapides. À chaque battement : le rouge pulse, le centre et l\'anneau blanc battent.');
+  L('Lumières','Montée finale du rouge',5000,()=>{LFORCE='rise';LRP=0;LLAST='';const t0=now(),idx=TST.i;const up=()=>{if(!TST||TST.i!==idx)return;LRP=Math.min(1,(now()-t0)/4800);TSTT.push(setTimeout(up,150))};up();playSnd('06_rituel_final_montee_et_impact')},null,'Le rouge monte progressivement, la rotation accélère et l\'anneau blanc s\'allume, avec la montée sonore du rituel.');
+  const E=(t,ms,fn,d)=>L('Effets',t,ms,()=>{LFORCE=null;LRP=0;LLAST='';fn()},null,d);
+  E('Impact : double flash',2200,()=>boomEvent(),'Coup sourd + éclair : flash blanc, courte coupure, second flash. Le spot de la salle 3 flashe en rouge.');
+  E('Sang qui s\'écrit',3800,()=>bloodWrite('SORTEZ'),'Le mot SORTEZ s\'écrit en rouge sur l\'écran. Lumière rouge sang en staccato (flash, creux, flash).');
+  E('Indice : triple pulsation',3000,()=>{stab();lumSeq([['hint',180],['off',90],['hint',180],['off',90],['hint',1100]])},'Petit son d\'indice et 3 pulsations rosées (courte, courte, longue).');
+  E('Énigme réussie',4500,()=>{lumSuccess();sfx('s_carillon')},'Carillon + double flash blanc puis montée orange tournante (succès).');
+  E('Louis parle',3500,()=>{lumFlash('demon',3200);playSnd('13_respiration_lourde')},'Respiration lourde + rouge intense qui scintille et tourne (présence de Louis).');
+  E('Sursaut + stroboscope',3200,()=>playSnd('17_sursaut_jumpscare'),'Le sursaut : flash, creux, STROBOSCOPE 0,8 s, puis rouge sang.');
+  E('Coupure de lumière (blackout)',3000,()=>flickBlk(1800),'Écran qui grésille et lumière quasi coupée (sombre) pendant ~2 s, puis retour.');
+  E('Bip étrange',1600,()=>bipEvent(0),'Bip électronique + deux petits clignotements rosés.');
+  E('Grondement',2600,()=>bassEvent(0),'Grondement grave + vibration : rouge intense qui monte puis retombe.');
+  LIB.filter(x=>x.id!=='04_battement_coeur_qui_accelere'&&x.id!=='06_rituel_final_montee_et_impact').forEach(x=>L('Sons','Son : '+x.l+(LUMSND[x.id]?' 💡':''),1300,()=>{LFORCE=null;LLAST='';stopAllSnd();playSnd(x.id)},x.id,'Son « '+x.l+' »'+(x.loop?' (ambiance en boucle, 1 s d\'extrait)':'')+'. '+(LUMSND[x.id]?'Lumière associée : '+lumTxt(LUMSND[x.id])+'.':'Pas de lumière associée.')));
+  L('Sécurité','Plein feu blanc (sécurité)',2600,()=>{stopAllSnd();LFORCE='full';LLAST=''},null,'Tous les spots (3 salles, centre compris) en blanc plein : c\'est la lumière de sécurité.');
+  L('Fin','Défaite : noir puis blanc',6500,()=>{LFORCE=null;LO={q:[['noir',3500],['blanc',2800]],t0:now()};LLAST='';playSnd('07_defaite_trop_tard')},null,'Défaite : noir complet 3,5 s (le seul vrai noir du jeu), puis blanc pour libérer la salle.');
+  L('Fin','Victoire : flash, salle 3 rouge, or',12500,()=>{LFORCE=null;LO={q:[['white',650],['vic',7000],['libre',4800]],t0:now()};LLAST='';sfx('05_gong_de_minuit');setTimeout(()=>{try{playSnd('s_carillon')}catch(e){}},1800)},null,'Flash blanc, puis salles 1 et 2 très sombres pendant que le spot de la salle 3 monte en rouge, puis OR doux dans les 3 salles. Gong puis carillon.');
   return A}
 function tstStart(){
   if(ROLE!=='player')return;
@@ -1382,20 +1390,27 @@ function tstGo(i){
   if(TST.i>=0){const pv=TST.steps[TST.i];if(pv.snd&&!TSTR[pv.snd])TST.bad.push(pv.t+' (son non lu)')}
   try{stopAllSnd()}catch(e){}
   if(i>=TST.n){tstEnd();return}
-  TST.i=i;const st=TST.steps[i];TST.t=st.t;TST.g=st.g;logE('Test : '+st.t);
+  TST.i=i;const st=TST.steps[i];TST.t=st.t;TST.g=st.g;TST.d=st.d||'';logE('Test : '+st.t);
   try{st.fn()}catch(e){TST.bad.push(st.t+' (erreur)')}
   tstUI();pushState();TSTT.push(setTimeout(()=>tstGo(i+1),st.ms))}
 function tstEnd(){if(!TST)return;TST.done=true;TST.t='Test terminé';LFORCE=null;LO=null;LRP=0;LLAST='';try{stopAllSnd()}catch(e){}TSTT.forEach(clearTimeout);TSTT=[];logE('Test complet terminé : '+(TST.bad.length?TST.bad.length+' point(s) à revoir : '+TST.bad.join(' ; '):'tout est bon'));tstUI();pushState();setTimeout(()=>{if(TST&&TST.done){TST=null;tstUI();pushState()}},180000)}
 function tstStop(){if(!TST)return;TSTT.forEach(clearTimeout);TSTT=[];TST.done=true;TST.t='Test arrêté';tstEnd()}
 function tstMark(){if(TST&&!TST.done&&TST.i>=0){const t=TST.steps[TST.i].t;if(TST.bad.indexOf(t)<0)TST.bad.push(t);toast('⚠ Noté : '+t);tstUI();pushState()}}
-function tstUI(){const b=$('tstBar');if(!b)return;if(!TST){b.style.display='none';return}b.style.display='block';const rem=Math.max(0,Math.round((TST.end-now())/1000));
-  $('tstTxt').innerHTML=TST.done?'🧪 <b>Test terminé</b> · '+(TST.bad.length?'⚠ à revoir : '+esc(TST.bad.join(' ; ')):'✅ tout est bon'):'🧪 <b>'+esc(TST.g)+'</b> : '+esc(TST.t)+' · étape '+(TST.i+1)+'/'+TST.n+' · reste ≈ '+Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');
-  $('tstFill').style.width=(TST.done?100:Math.round(100*(TST.i+1)/TST.n))+'%';$('tstStop').textContent=TST.done?'Fermer':'⏹ Arrêter'}
+function tstUI(){const b=$('tstBar');if(!b)return;if(!TST){b.style.display='none';return}b.style.display='flex';const rem=Math.max(0,Math.round((TST.end-now())/1000));
+  const st=TST.i>=0&&!TST.done?TST.steps[TST.i]:null;
+  $('tstHead').textContent=TST.done?'🧪 Test terminé':'🧪 '+TST.g+' · étape '+(TST.i+1)+' / '+TST.n+' · reste ≈ '+Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');
+  $('tstTitle').textContent=TST.done?(TST.bad.length?'⚠ '+TST.bad.length+' point(s) à revoir':'✅ Tout est bon'):'n° '+(TST.i+1)+' · '+TST.t;
+  $('tstDesc').textContent=TST.done?(TST.bad.length?TST.bad.join(' · '):'Aucun problème signalé.'):(st&&st.d)||'';
+  $('tstFill').style.width=(TST.done?100:Math.round(100*(TST.i+1)/TST.n))+'%';
+  $('tstBad').style.display=TST.done?'none':'';$('tstStop').textContent=TST.done?'Fermer':'⏹ Arrêter';
+  const sig=TST.i+'|'+TST.bad.length+'|'+TST.done;if($('tstList').dataset.sig!==sig){$('tstList').dataset.sig=sig;
+    $('tstList').innerHTML=TST.steps.map((x,k)=>{const bad=TST.bad.some(m=>m===x.t||m.indexOf(x.t)===0),cur=k===TST.i&&!TST.done,past=k<TST.i||TST.done;return `<div ${cur?'id="tstCur"':''} style="${cur?'color:var(--gold);font-weight:bold;':past?'opacity:.6;':'opacity:.85;'}">${past?(bad?'⚠':'✓'):cur?'▶':'·'} ${k+1}. ${esc(x.t)}</div>`}).join('');
+    const c=$('tstCur');if(c){const L=$('tstList');L.scrollTop=Math.max(0,c.offsetTop-L.offsetTop-30)}}}
 setInterval(()=>{if(TST&&!TST.done)tstUI()},1000);
 $('btnFullTest').onclick=()=>{$('mSet').classList.remove('on');tstStart()};$('tstBad').onclick=tstMark;$('tstStop').onclick=()=>{if(TST&&TST.done){TST=null;tstUI();pushState()}else tstStop()};
 function renderMJTst(){const e=$('mjTst');if(!e)return;const t=MJS&&MJS.tst;if(!t){e.style.display='none';return}e.style.display='block';
   const rem=Math.max(0,Math.round((t.end-(MJS.at||now()))/1000));
-  e.innerHTML=t.done?`<div style="padding:10px;border:1px solid var(--gold);border-radius:10px"><b>🧪 Test terminé</b><br>${t.bad.length?'⚠ À revoir :<br>• '+t.bad.map(esc).join('<br>• '):'✅ Tout est bon !'}</div>`:`<div style="padding:10px;border:1px solid var(--gold);border-radius:10px"><b>🧪 ${esc(t.g)}</b> : ${esc(t.t)}<br><small>étape ${t.i+1} / ${t.n} · ${t.on?'':'⚠ lumières non reliées · '}${t.bad.length} point(s) noté(s)</small><div style="height:6px;background:#3b2b22;border-radius:4px;margin:6px 0"><div style="height:100%;width:${Math.round(100*(t.i+1)/t.n)}%;background:var(--gold);border-radius:4px"></div></div><div class="row" style="justify-content:flex-start"><button class="sm" data-c="testmark" data-a="">⚠ Problème ici</button><button class="sm" data-c="teststop" data-a="">⏹ Arrêter</button></div></div>`}
+  e.innerHTML=t.done?`<div style="padding:10px;border:1px solid var(--gold);border-radius:10px"><b>🧪 Test terminé</b><br>${t.bad.length?'⚠ À revoir :<br>• '+t.bad.map(esc).join('<br>• '):'✅ Tout est bon !'}</div>`:`<div style="padding:10px;border:1px solid var(--gold);border-radius:10px"><b>🧪 ${esc(t.g)}</b> : ${esc(t.t)}<br><small>${esc(t.d||'')}</small><br><small>étape ${t.i+1} / ${t.n} · ${t.on?'':'⚠ lumières non reliées · '}${t.bad.length} point(s) noté(s)</small><div style="height:6px;background:#3b2b22;border-radius:4px;margin:6px 0"><div style="height:100%;width:${Math.round(100*(t.i+1)/t.n)}%;background:var(--gold);border-radius:4px"></div></div><div class="row" style="justify-content:flex-start"><button class="sm" data-c="testmark" data-a="">⚠ Problème ici</button><button class="sm" data-c="teststop" data-a="">⏹ Arrêter</button></div></div>`}
 // ----- assistant de test du matériel (⚙ → 💡 Lumières) -----
 const LWS=[
  {t:'Liaison Bluetooth',d:'Carte allumée (voyant). Touche « Lancer », choisis CABANON-LUM dans la liste.',run:()=>{lumRead();lumConnect()},auto:()=>!!LCHR,ko:'Carte alimentée ? Chrome (pas Safari) ? Bluetooth et position de la tablette activés ? Programme bien envoyé dans l\'ESP32 ?',live:1},
