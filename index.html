@@ -1187,7 +1187,7 @@ function undo(){const p=S.hist.pop();if(!p)return;delete S.solved[p];const si=ST
 const RED=[235,0,0],ORG=[255,45,0],CRI=[215,0,35],DEFFIX='1:1:D,0,0,0,R,G,B,W\n2:9:D,0,0,0,R,G,B,W\n2:17:D,0,0,0,R,G,B,W\n1:25:D,0,0,0,R,G,B,W\n2:33:D,0,0,0,R,G,B,W\n3:41:D,0,0,0,R,G,B,W';
 const LUMSC={
  off:{c:[235,0,0],lvl:.14,fade:600,nomin:1},
- accueil:{c:[255,205,165],lvl:.6,fade:2000,zm:[1,1,0]},
+ accueil:{c:[255,170,105],lvl:.55,fade:2000,zm:[1,1,0]},
  brief:{c:[255,120,85],lvl:.5,fade:2500,zm:[1,.9,0],b:8},
  pause:{c:[255,170,90],lvl:.55,fade:800,zm:[1,1,0]},
  demon:{c:[255,0,0],lvl:1,fade:200,f:.7,uv:1,rg:.6,sw:1.1,swd:.85},
@@ -1249,7 +1249,7 @@ function lumFrame(sc,t,tl,spot){
     if(f.uv){R=G=B=0}else if(f.toks.includes('W')){W=Math.min(R,G,B);if(!sc.keep){R-=W;G-=W;B-=W}}
     const sw26=f.toks.includes('R3'),hm=sw26?lumSwirl(sc,t,3):[1,1,1],rm=sw26?lumSwirl(sc,t,6):[1,1,1,1,1,1];
     let cR=R,cG=G,cB=B,cW=W,rw=W,flv=0;
-    if(f.toks.includes('RW')&&!f.uv){const rl=Math.min(1,(sc.rg||0)*zmv*m+(sc.beat?.5*E:0));rw=Math.max(W,rl*255*mx*(on?1:0))}
+    if(f.toks.includes('RW')&&!f.uv){const wf=sc.c[0]>240&&sc.c[1]>240&&sc.c[2]>240,pk=wf?1:.5*Math.pow(Math.max(0,Math.sin(t/230)),6),rl=Math.min(1,(sc.rg||0)*pk*zmv*m+(sc.beat?.4*E:0));rw=Math.max(W,rl*255*mx*(on?1:0))}
     if(sc.fl&&f.z!==3&&!f.uv&&on&&zmv>0)flv=Math.round(6+sc.fl*249);
     if(f.toks.includes('CR')&&f.z!==3&&!f.uv&&!sc.nocr){const cl=Math.min(1,lumCtr()+.5*E)*mx*(on?1:0);cR=RED[0]*cl;cG=cB=cW=0}
     f.toks.forEach((t2,j)=>{const ch=f.a+j-start;if(ch<0||ch>=arr.length)return;let v=0;
@@ -1348,22 +1348,22 @@ async function lumConnect(){
   catch(e){if(e&&e.name==='NotFoundError'){LST=LCHR?'ok':'off';updLumUI();return}LST='err';updLumUI();toast('⚠ Lumières : '+(e.message||e))}}
 setInterval(lumTick,100);
 
-const APPV=74;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
+const APPV=75;try{document.getElementById('appVer').textContent='0.'+APPV}catch(e){}
 // ----- TEST COMPLET : lumières + sons + effets + fin en ~2 min (bouton du tel MJ ou des réglages) -----
 const LTXT={boom:'flash blanc',off:'creux sombre',surge:'montée orange',demon:'rouge intense qui tourne',hint:'pulsation rosée',blood:'rouge sang',white:'flash blanc',strobe:'stroboscope'};
 function lumTxt(v){if(v==='ok')return 'flash blanc puis or (succès)';if(Array.isArray(v)){const o=[];v.forEach(x=>{const t=LTXT[x[0]]||x[0];if(o[o.length-1]!==t)o.push(t)});return o.slice(0,4).join(' → ')}return 'effet en continu qui suit le rythme du son'}
 function tstSteps(){const A=[],L=(g,t,ms,fn,snd,d)=>A.push({g,t,ms,fn,snd,d});
   const sc=(k,t,ms,d)=>L('Lumières',t,ms,()=>{LFORCE=k;LLAST=''},null,d);
   sc('off','Veille très sombre',2200,'Rouge très sombre dans les salles 1 et 2. Salle 3 éteinte. Le centre de chaque spot reste rouge.');
-  sc('accueil','Accueil',2200,'Blanc chaud doux (salles 1 et 2) pour accueillir les joueurs. Centre rouge fixe.');
+  sc('accueil','Accueil',2200,'Ambre chaud et doux (salles 1 et 2) pour accueillir les joueurs. Centre rouge fixe.');
   sc('brief','Brief',2200,'Orange-rouge qui respire lentement pendant le briefing.');
   sc('pause','Pause',2000,'Orange doux et stable : la partie est en pause.');
   sc('playT0','Jeu : étape 1',2500,'Début de partie : rouge sombre, variations lentes, tourbillon discret.');
   sc('playT1','Jeu : étape 2',2500,'Le rouge monte un peu, plus de variations.');
   sc('playT2','Jeu : étape 3',2500,'Rouge plus vif, scintillements, battements possibles.');
   sc('playT3','Jeu : étape 4 (UV)',2500,'Dernière étape : rouge intense. Le spot UV de la salle 3 s\'allume.');
-  L('Lumières','Cœur qui bat (accélère)',6000,()=>{LFORCE='playT2';LLAST='';const b0=now(),idx=TST.i;const beat=()=>{if(!TST||TST.i!==idx)return;const k=Math.max(0,1-(now()-b0)/6000),t=ac().currentTime;tone(58,t,.22,.5);tone(52,t+.2,.24,.35);vib([55,110,55]);lumBeat();TSTT.push(setTimeout(beat,Math.round(450+k*650)))};beat()},null,'Battements de cœur (son + vibration) de plus en plus rapides. À chaque battement : le rouge pulse, le centre et l\'anneau blanc battent.');
-  L('Lumières','Montée finale du rouge',5000,()=>{LFORCE='rise';LRP=0;LLAST='';const t0=now(),idx=TST.i;const up=()=>{if(!TST||TST.i!==idx)return;LRP=Math.min(1,(now()-t0)/4800);TSTT.push(setTimeout(up,150))};up();playSnd('06_rituel_final_montee_et_impact')},null,'Le rouge monte progressivement, la rotation accélère et l\'anneau blanc s\'allume, avec la montée sonore du rituel.');
+  L('Lumières','Cœur qui bat (accélère)',6000,()=>{LFORCE='playT2';LLAST='';const b0=now(),idx=TST.i;const beat=()=>{if(!TST||TST.i!==idx)return;const k=Math.max(0,1-(now()-b0)/6000),t=ac().currentTime;tone(58,t,.22,.5);tone(52,t+.2,.24,.35);vib([55,110,55]);lumBeat();TSTT.push(setTimeout(beat,Math.round(450+k*650)))};beat()},null,'Battements de cœur (son + vibration) de plus en plus rapides. À chaque battement : le rouge pulse, le centre et un bref éclat de l\'anneau blanc.');
+  L('Lumières','Montée finale du rouge',5000,()=>{LFORCE='rise';LRP=0;LLAST='';const t0=now(),idx=TST.i;const up=()=>{if(!TST||TST.i!==idx)return;LRP=Math.min(1,(now()-t0)/4800);TSTT.push(setTimeout(up,150))};up();playSnd('06_rituel_final_montee_et_impact')},null,'Le rouge monte progressivement, la rotation accélère et l\'anneau blanc donne de brefs éclats, avec la montée sonore du rituel.');
   const E=(t,ms,fn,d)=>L('Effets',t,ms,()=>{LFORCE=null;LRP=0;LLAST='';fn()},null,d);
   E('Impact : double flash',2200,()=>boomEvent(),'Coup sourd + éclair : flash blanc, courte coupure, second flash. Le spot de la salle 3 flashe en rouge.');
   E('Sang qui s\'écrit',3800,()=>bloodWrite('SORTEZ'),'Le mot SORTEZ s\'écrit en rouge sur l\'écran. Lumière rouge sang en staccato (flash, creux, flash).');
